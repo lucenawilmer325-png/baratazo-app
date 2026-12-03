@@ -1,5 +1,5 @@
-const CACHE_NAME = 'baratazo-shell-v1';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'baratazo-v5'
+const ASSETS = ['./', './index.html', './baratazo_app.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).catch(() => {}));
