@@ -1,0 +1,11 @@
+hay fallas en la pp de usuarios, se debn de mostrar las fotos en las fichas de asignacion de viajes, tanto del cliente al 
+conductor y del coductor al clientte mostrar tambien los datos de la moto  color placa y boton para llamar redirigiendo al whatsapp de ambos para mayor comunicacion
+y una opcion de copiar numero por si decean llamar por llamada normal, las calificaciones se hacen solo al finalizar un viaje. y no puede ser posible que un conductoir 
+nuevo posea 5 estrellas, debe ser un proceso acumular buena calificacion, otra cosa hay que añadir una etiqueta de verificado en los perfiles 
+y fichas de asignacion tambien mostrar historiales de viajes realizados y histiales de viajes completatos. calificacion de reputacion, otra cosa al momento de los viaajes el usuario solicita el viaje
+desde alli comienza el conteo regresivo de 59 segundos, a los conductores se les muestra la solicitud del viaje y tienen 15 segundos para aceptar. el primero en aceptar al llegar al segundo cero
+el primero en precionar el boton de aceptar se queda con el servicio, luego se le muestra la ficha a ambos y tienen 10 segundos para aceptar o rechazar el viaje, 
+al conductor aceptar primero debe seleccionar la opcion de ir a ubicacion de origen del cliente donde al precionar el boton se le mostrara la ruta trazada en el mapa guiado por comandos de voz, 
+enviando notificaciones push al cliente de conductor en camino, conductor esta serca mantente atenta etc luego. al llegar al origen y recoger al cliente 
+le aparecera un boton de iniciar ruta al destino mostrantdo el trazado hacia el punto de destino y guiado por comandos de voz,  al llegar al destino solo preciona finalizar viaje y les aparecera viaje completado con exito que barato
+luego se califican y procede el sistema a descontar al cliente el 100 % sumar al conductor el 80% y el 20% al administrador, para viajes ida y vuelta solo muestra al conductor un boton de iniciar vije a origen, destino y retorno
