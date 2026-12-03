@@ -165,7 +165,7 @@
       background: var(--accent);
       color: var(--accent-ink);
     }
-   #user-map, #driver-map, #user-live-map { height: 265px; width: 100%; border-radius: 16px; z-index: 1; }
+   #user-map, #driver-map, #user-live-map, #driver-gps-map { height: 265px; width: 100%; border-radius: 16px; z-index: 1; }
     .pulse-live { animation: pulseLive 1.4s infinite; }
     @keyframes pulseLive {
       0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
@@ -454,9 +454,6 @@
           <a href="https://wa.me/584262333684?text=Hola%20Soporte%20Baratazo%2C%20necesito%20ayuda%20con%20mi%20cuenta." target="_blank" title="Soporte WhatsApp 0426-2333684" class="flex items-center gap-1 text-[11px] bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-2.5 py-1.5 rounded-xl font-extrabold shadow transition">
             <i data-lucide="headphones" class="w-3.5 h-3.5"></i><span>Soporte</span>
           </a>
-          <button id="btn-logout" onclick="logout()" class="hidden flex items-center gap-1 text-[11px] bg-white/10 hover:bg-red-500/80 border border-white/20 px-2.5 py-1.5 rounded-xl font-bold transition">
-            <i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Salir</span>
-          </button>
         </div>
       </div>
     </header>
@@ -1194,6 +1191,12 @@
                 <span id="u-trip-live-coords" class="font-mono text-[10px] bz-muted"></span>
               </div>
               <div id="user-live-map"></div>
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span class="text-[10px] bz-muted">Toca el mapa o arrastra tu pin verde para mostrar dónde estás.</span>
+                <button type="button" onclick="markMyPassengerLivePos()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold shrink-0 flex items-center gap-1 shadow">
+                  <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i> Mi Ubicación
+                </button>
+              </div>
             </div>
             <button id="u-btn-cancel-search" onclick="cancelSearchingTrip()" class="w-full bz-soft py-2 rounded-xl text-xs font-bold">Cancelar Solicitud</button>
           </div>
@@ -1299,9 +1302,31 @@
               </div>
               <button type="button" onclick="VoiceNav.repeatLast()" class="text-[10px] bg-amber-400 text-slate-950 px-2 py-1 rounded-lg font-extrabold shrink-0">Repetir</button>
             </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] bz-muted">🏍️ Tu moto · 🧍 Pasajero en vivo (toca el mapa para fijar tu posición)</span>
+              <button type="button" onclick="markMyDriverLivePos()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0 flex items-center gap-1">
+                <i data-lucide="locate-fixed" class="w-3 h-3"></i> Mi GPS
+              </button>
+            </div>
             <div id="driver-map"></div>
             <!-- Botones secuenciales (Origen → Destino → Retorno [Ida/Vuelta] → Finalizar) -->
             <div id="d-phase-actions" class="space-y-2"></div>
+          </div>
+
+          <!-- MAPA GPS EN TIEMPO REAL DEL CONDUCTOR (MARCAR UBICACIÓN ANTES DE ACEPTAR VIAJES) -->
+          <div id="d-my-gps-card" class="bz-card p-4 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-extrabold text-sm flex items-center gap-1.5">
+                  <i data-lucide="map-pinned" class="w-4 h-4 text-emerald-600"></i> Mi Ubicación en Tiempo Real
+                </h2>
+                <p id="d-gps-hint" class="text-[10px] bz-muted">Toca el mapa o pulsa Mi GPS para que clientes y Admin te vean.</p>
+              </div>
+              <button type="button" onclick="markDriverIdleGPS()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 flex items-center gap-1 shadow">
+                <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i> Mi GPS
+              </button>
+            </div>
+            <div id="driver-gps-map"></div>
           </div>
 
          <div id="d-radar-card" class="bz-card p-4 shadow-sm space-y-3">
@@ -2020,27 +2045,32 @@ let myGpsCoords = null;
 function getMotoMapIcon() {
   return L.divIcon({
     className: '',
-    iconSize: [48, 48],
-    iconAnchor: [24, 24],
-    html: `<div style="position:relative;width:48px;height:48px;display:flex;align-items:center;justify-content:center;">
-      <div class="bz-pin-pulse" style="background:rgba(245,158,11,0.45);border:2px solid #f59e0b;"></div>
-      <svg width="44" height="44" viewBox="0 0 48 48" style="position:relative;z-index:2;filter:drop-shadow(0 5px 8px rgba(15,23,42,0.55));">
-        <defs>
-          <linearGradient id="bzMotoBg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#1e293b"/>
-            <stop offset="100%" stop-color="#020617"/>
-          </linearGradient>
-          <linearGradient id="bzMotoRing" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fde047"/>
-            <stop offset="100%" stop-color="#f59e0b"/>
-          </linearGradient>
-        </defs>
-        <circle cx="24" cy="24" r="21" fill="url(#bzMotoBg)" stroke="url(#bzMotoRing)" stroke-width="3.2"/>
-        <circle cx="15" cy="30" r="4.2" fill="none" stroke="#fbbf24" stroke-width="2.4"/>
-        <circle cx="33" cy="30" r="4.2" fill="none" stroke="#fbbf24" stroke-width="2.4"/>
-        <path d="M15 30 L21 22 L29 22 L33 30 M20 22 L17 17 L23 17 M27 16 L31 19" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="23" cy="14" r="2.2" fill="#fbbf24"/>
-      </svg>
+    iconSize: [52, 52],
+    iconAnchor: [26, 26],
+    html: `<div style="position:relative;width:52px;height:52px;display:flex;align-items:center;justify-content:center;">
+      <div class="bz-pin-pulse" style="width:52px;height:52px;margin:-26px 0 0 -26px;background:rgba(245,158,11,0.45);border:3px solid #ea580c;"></div>
+      <div style="position:relative;z-index:2;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#0f172a,#1e293b);border:3.5px solid #f59e0b;box-shadow:0 6px 14px rgba(0,0,0,0.65),0 0 0 2px #ffffff;display:flex;align-items:center;justify-content:center;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <circle cx="5.5" cy="17.5" r="3" fill="#0f172a" stroke="#fbbf24" stroke-width="2.2"/>
+          <circle cx="18.5" cy="17.5" r="3" fill="#0f172a" stroke="#fbbf24" stroke-width="2.2"/>
+          <path d="M5.5 17.5H10.5L13.5 11.5H16.5L18.5 17.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10.5 11.5L9 8.5H13" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14.5 7.5L17.5 9.5" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="13" cy="6.5" r="1.7" fill="#fbbf24"/>
+        </svg>
+      </div>
+    </div>`
+  });
+}
+
+function getUserGpsDotIcon() {
+  return L.divIcon({
+    className: '',
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
+    html: `<div style="position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;">
+      <div class="bz-pin-pulse" style="width:34px;height:34px;margin:-17px 0 0 -17px;background:rgba(37,99,235,0.45);border:2px solid #2563eb;"></div>
+      <div style="position:relative;z-index:2;width:18px;height:18px;border-radius:50%;background:#2563eb;border:3.5px solid #ffffff;box-shadow:0 3px 10px rgba(37,99,235,0.75);"></div>
     </div>`
   });
 }
@@ -2052,14 +2082,8 @@ function getPersonMapIcon() {
     iconAnchor: [21, 46],
     html: `<div style="position:relative;width:42px;height:50px;">
       <div class="bz-pin-pulse" style="top:42px;width:28px;height:14px;margin:-7px 0 0 -14px;background:rgba(16,185,129,0.45);"></div>
-      <svg width="42" height="50" viewBox="0 0 42 50" style="position:relative;z-index:2;filter:drop-shadow(0 5px 7px rgba(6,78,59,0.45));">
-        <defs>
-          <linearGradient id="bzOrigGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#34d399"/>
-            <stop offset="100%" stop-color="#059669"/>
-          </linearGradient>
-        </defs>
-        <path d="M21 2 C10.5 2 3 9.8 3 20 C3 32.5 21 47 21 47 C21 47 39 32.5 39 20 C39 9.8 31.5 2 21 2 Z" fill="url(#bzOrigGrad)" stroke="#ffffff" stroke-width="2.5"/>
+      <svg width="42" height="50" viewBox="0 0 42 50" style="position:relative;z-index:2;filter:drop-shadow(0 5px 7px rgba(6,78,59,0.5));">
+        <path d="M21 2 C10.5 2 3 9.8 3 20 C3 32.5 21 47 21 47 C21 47 39 32.5 39 20 C39 9.8 31.5 2 21 2 Z" fill="#059669" stroke="#ffffff" stroke-width="2.8"/>
         <circle cx="21" cy="18" r="10.5" fill="#ffffff"/>
         <circle cx="21" cy="15" r="3.4" fill="#059669"/>
         <path d="M15 24 C15.8 20.5 26.2 20.5 27 24" fill="#059669"/>
@@ -2073,14 +2097,8 @@ function getDestMapIcon() {
     className: '',
     iconSize: [42, 50],
     iconAnchor: [21, 46],
-    html: `<svg width="42" height="50" viewBox="0 0 42 50" style="filter:drop-shadow(0 5px 7px rgba(127,29,29,0.45));">
-      <defs>
-        <linearGradient id="bzDestGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#f87171"/>
-          <stop offset="100%" stop-color="#b91c1c"/>
-        </linearGradient>
-      </defs>
-      <path d="M21 2 C10.5 2 3 9.8 3 20 C3 32.5 21 47 21 47 C21 47 39 32.5 39 20 C39 9.8 31.5 2 21 2 Z" fill="url(#bzDestGrad)" stroke="#ffffff" stroke-width="2.5"/>
+    html: `<svg width="42" height="50" viewBox="0 0 42 50" style="filter:drop-shadow(0 5px 7px rgba(127,29,29,0.5));">
+      <path d="M21 2 C10.5 2 3 9.8 3 20 C3 32.5 21 47 21 47 C21 47 39 32.5 39 20 C39 9.8 31.5 2 21 2 Z" fill="#dc2626" stroke="#ffffff" stroke-width="2.8"/>
       <circle cx="21" cy="18" r="10.5" fill="#ffffff"/>
       <path d="M17 12 V25 M17 13 L26 16 L17 19" fill="#dc2626" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`
@@ -2092,20 +2110,13 @@ function getReturnMapIcon() {
     className: '',
     iconSize: [42, 50],
     iconAnchor: [21, 46],
-    html: `<svg width="42" height="50" viewBox="0 0 42 50" style="filter:drop-shadow(0 5px 7px rgba(30,58,138,0.45));">
-      <defs>
-        <linearGradient id="bzRetGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#60a5fa"/>
-          <stop offset="100%" stop-color="#1d4ed8"/>
-        </linearGradient>
-      </defs>
-      <path d="M21 2 C10.5 2 3 9.8 3 20 C3 32.5 21 47 21 47 C21 47 39 32.5 39 20 C39 9.8 31.5 2 21 2 Z" fill="url(#bzRetGrad)" stroke="#ffffff" stroke-width="2.5"/>
+    html: `<svg width="42" height="50" viewBox="0 0 42 50" style="filter:drop-shadow(0 5px 7px rgba(30,58,138,0.5));">
+      <path d="M21 2 C10.5 2 3 9.8 3 20 C3 32.5 21 47 21 47 C21 47 39 32.5 39 20 C39 9.8 31.5 2 21 2 Z" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.8"/>
       <circle cx="21" cy="18" r="10.5" fill="#ffffff"/>
       <path d="M17 17 L13.5 14 L17 11 M14 14 H23 A4 4 0 0 1 23 22 H17" fill="none" stroke="#1d4ed8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`
   });
 }
-
 // Dibuja una ruta profesional con trazo luminoso + flechado direccional animado
 const mapRouteLayers = { user: null, driver: null, userLive: null };
 
@@ -2448,15 +2459,45 @@ let currentTab = 'home';
 let currentHistSub = 'trips';
 let captchas = { login: '', user: '', driver: '' };
 let uploadedUrls = {};
-let userMap = null, driverMap = null, userLiveMap = null;
+let userMap = null, driverMap = null, userLiveMap = null, driverIdleMap = null;
 let originMarker = null, destMarker = null, returnMarker = null, routeLine = null;
-let drvLiveMarker = null, drvTargetMarker = null, drvRouteLine = null;
-let usrLiveMotoMarker = null, usrLivePersonMarker = null, usrLiveRouteLine = null;
+let drvLiveMarker = null, drvPassengerMarker = null, drvTargetMarker = null, drvIdleMarker = null;
+let usrLiveMotoMarker = null, usrLiveMeMarker = null, usrLiveDestMarker = null;
 let originLatLng = null, destLatLng = null, returnLatLng = null;
 let currentKmIda = 0, currentKmVuelta = 0, currentKm = 0, currentFareUsd = 0, appliedPromo = null;
-let uiTickTimer = null, decisionTimer = null, gpsTimer = null;
+let uiTickTimer = null, decisionTimer = null, gpsTimer = null, usrGpsTimer = null;
 let activeMatchTripId = null, pendingRateTripId = null, ratingTripId = null, chosenStars = 5;
 let lastSeenNotifId = null, lastTripPushId = null, lastDriverRouteKey = '';
+let notifListenerArmed = false;
+const seenPushIds = new Set();
+let userGpsMarker = null, userGpsRing = null;
+let toastHideTimer = null;
+// Notificación Push Flotante Profesional (reemplaza alertas planas del navegador)
+function showAppToast(badge, title, body, tone = 'amber', durationMs = 5500, withSound = true) {
+  const el = document.getElementById('push-toast');
+  if (!el) return;
+  const tones = {
+    amber:   { border: 'border-amber-400',   pill: 'bg-amber-400 text-slate-950' },
+    emerald: { border: 'border-emerald-400', pill: 'bg-emerald-400 text-slate-950' },
+    red:     { border: 'border-red-500',     pill: 'bg-red-500 text-white' },
+    sky:     { border: 'border-sky-400',     pill: 'bg-sky-400 text-slate-950' }
+  };
+  const cfg = tones[tone] || tones.amber;
+  el.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[140] w-[92%] max-w-sm bg-slate-900 text-white border-l-4 ${cfg.border} rounded-2xl p-3.5 shadow-2xl transition-all`;
+  const bEl = document.getElementById('toast-badge');
+  if (bEl) {
+    bEl.textContent = badge;
+    bEl.className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full ${cfg.pill}`;
+  }
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-body').textContent = body;
+  el.classList.remove('hidden');
+  clearTimeout(toastHideTimer);
+  toastHideTimer = setTimeout(() => el.classList.add('hidden'), durationMs);
+  if (withSound) AppAudio.playDriverAssignedUser();
+  if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+  refreshIcons();
+}
 
 // =========================================================
 // MOTOR DE COMANDOS DE VOZ (GUÍA PASO A PASO EN ESPAÑOL)
@@ -3031,7 +3072,26 @@ async function refreshTop5Drivers(force = false) {
   } catch (e) { console.warn('Top 5 cache fallback:', e.message); }
 }
 
-// Carga Promociones usando versión remota (0 lecturas si Admin no cambió nada; actualización instantánea si cambió)
+let liveActivePromos = null;
+let livePromosArmed = false;
+const seenActivePromoIds = new Set();
+
+function mergePromotionsWithLive(baseList) {
+  const byId = new Map((baseList || []).map(p => [p.id, { ...p }]));
+  if (liveActivePromos) {
+    const activeIds = new Set(liveActivePromos.map(p => p.id));
+    byId.forEach((p, id) => {
+      if (p.state === 'ACTIVE' && !activeIds.has(id)) {
+        byId.set(id, { ...p, state: 'LOCKED' });
+      }
+    });
+    liveActivePromos.forEach(p => byId.set(p.id, p));
+  }
+  state.promotions = [...byId.values()];
+  LocalCache.set('promotions', state.promotions);
+}
+
+// Carga Promociones usando caché local + mezcla en vivo de las activas
 async function refreshPromotionsSmart(force = false) {
   if (!USE_FIREBASE) return;
   const remoteVer = Number(state.settings.promosUpdatedAt || 0);
@@ -3039,14 +3099,13 @@ async function refreshPromotionsSmart(force = false) {
   const needsSync = force || (remoteVer > localVer);
   const cached = !needsSync ? LocalCache.get('promotions', 24 * 60 * 60 * 1000) : null;
   if (cached && cached.length) {
-    state.promotions = cached;
+    mergePromotionsWithLive(cached);
     scheduleUIUpdate();
     return;
   }
   try {
     const snap = await fsDb.collection('promotions').get();
-    state.promotions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    LocalCache.set('promotions', state.promotions);
+    mergePromotionsWithLive(snap.docs.map(d => ({ id: d.id, ...d.data() })));
     if (remoteVer) localStorage.setItem('bz_promos_ver', String(remoteVer));
     scheduleUIUpdate();
   } catch (e) { console.warn('Promos cache fallback:', e.message); }
@@ -3165,9 +3224,12 @@ function startAuthenticatedSync(role, uid) {
         err => console.error('Error escuchando ficha cliente:', err.message)
       )
     );
+    const cachedRecs = LocalCache.get(`recharges_${uid}`, 24 * 60 * 60 * 1000);
+    if (cachedRecs && !state.recharges.length) state.recharges = cachedRecs;
     unsubListeners.push(
       fsDb.collection('recharges').where('userId', '==', uid).onSnapshot(snap => {
         state.recharges = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        LocalCache.set(`recharges_${uid}`, state.recharges);
         scheduleUIUpdate();
       })
     );
@@ -3424,7 +3486,7 @@ function showPendingVerificationScreen(status, role, rec) {
   document.getElementById('view-driver').classList.add('hidden');
   document.getElementById('view-failed-screen').classList.add('hidden');
   document.getElementById('bottom-nav').classList.add('hidden');
-  document.getElementById('btn-logout').classList.remove('hidden');
+  document.getElementById('btn-logout')?.classList.remove('hidden');
   document.getElementById('view-pending-screen').classList.remove('hidden');
 
   const isPending = status === 'PENDIENTE';
@@ -3667,33 +3729,27 @@ async function doLogin() {
   showAuthLoader('Iniciando sesión...', 'Verificando tus credenciales en Baratazo');
 
   if (USE_FIREBASE) {
+    let uid = null, uDoc = null, dDoc = null;
     try {
       const cred = await fsAuth.signInWithEmailAndPassword(email, pass);
-      const uid = cred.user.uid;
+      uid = cred.user.uid;
       document.getElementById('auth-loader-sub').textContent = 'Cargando tu perfil y datos...';
-
-      // Consulta en PARALELO (reduce el tiempo de inicio de sesión a la mitad)
-      const [uDoc, dDoc] = await Promise.all([
+      [uDoc, dDoc] = await Promise.all([
         fsDb.collection('users').doc(uid).get(),
         fsDb.collection('drivers').doc(uid).get()
       ]);
-
-      if (uDoc.exists) {
-        hideAuthLoader();
-        return startSession('user', uid, { id: uid, ...uDoc.data() });
-      }
-      if (dDoc.exists) {
-        hideAuthLoader();
-        return startSession('driver', uid, { id: uid, ...dDoc.data() });
-      }
-      await fsAuth.signOut();
-      hideAuthLoader();
-      alert('Tu cuenta existe en Auth pero no tiene ficha registrada.');
     } catch (e) {
       hideAuthLoader();
       refreshAllCaptchas();
-      alert('Correo o clave incorrectos.');
+      showAppToast('ACCESO DENEGADO', 'Correo o clave incorrectos', 'Verifica tus datos e intenta nuevamente.', 'red', 5000);
+      return;
     }
+
+    hideAuthLoader();
+    if (uDoc?.exists) return startSession('user', uid, { id: uid, ...uDoc.data() });
+    if (dDoc?.exists) return startSession('driver', uid, { id: uid, ...dDoc.data() });
+    await fsAuth.signOut();
+    showAppToast('CUENTA INCOMPLETA', 'Sin ficha registrada', 'Tu cuenta existe pero no tiene perfil. Escribe a Soporte WhatsApp.', 'amber', 6000);
     return;
   }
 
@@ -3734,7 +3790,7 @@ function startSession(role, id, initialData = null) {
   }
 
   document.getElementById('view-auth').classList.add('hidden');
-  document.getElementById('btn-logout').classList.remove('hidden');
+  document.getElementById('btn-logout')?.classList.remove('hidden');
   // Mantener el portal OCULTO hasta confirmar status === 'VERIFICADO' en onStateUpdated()
   document.getElementById('view-user').classList.add('hidden');
   document.getElementById('view-driver').classList.add('hidden');
@@ -3777,6 +3833,31 @@ function switchAppTab(tab) {
     document.getElementById(`${prefix}-tab-${t}`).classList.toggle('hidden', t !== tab);
     document.getElementById(`bnav-${t}`).classList.toggle('bnav-active', t === tab);
   });
+// Escucha EN VIVO solo promociones ACTIVAS (reflejo inmediato en <1s con mínimo consumo)
+  livePromosArmed = false;
+  seenActivePromoIds.clear();
+  unsubListeners.push(
+    fsDb.collection('promotions').where('state', '==', 'ACTIVE').onSnapshot(
+      snap => {
+        liveActivePromos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const myAudience = role === 'driver' ? 'CONDUCTORES' : 'USUARIOS';
+        if (!livePromosArmed) {
+          liveActivePromos.forEach(p => seenActivePromoIds.add(p.id));
+          livePromosArmed = true;
+        } else {
+          const newlyUnlocked = liveActivePromos.find(p => p.audience === myAudience && !seenActivePromoIds.has(p.id));
+          liveActivePromos.forEach(p => seenActivePromoIds.add(p.id));
+          if (newlyUnlocked) {
+            showAppToast('PROGRAMA ACTIVO', '🎁 ¡Nuevo programa desbloqueado!', newlyUnlocked.title || 'Revisa Promos.', 'emerald', 6500);
+            SystemAlerts.notify('🎁 ¡Nuevo programa Baratazo!', newlyUnlocked.title || 'Revisa la sección de Promos.');
+          }
+        }
+        mergePromotionsWithLive(state.promotions);
+        scheduleUIUpdate();
+      },
+      err => console.warn('Error escuchando promos activas:', err.message)
+    )
+  );
   if (tab === 'promos') refreshPromotionsSmart(false);
   if (tab === 'home' && session?.role === 'user' && userMap) setTimeout(() => userMap.invalidateSize(), 150);
   if (session) renderCurrentActiveTab(session.role, getMe());
@@ -3945,20 +4026,50 @@ function onStateUpdated() {
     switchAppTab(currentTab || 'home');
   }
 
-  // Limpiar automáticamente notificaciones mayores a 24 horas
+ // Limpiar automáticamente notificaciones mayores a 24 horas
   state.notifications = filterLast24hNotifs(state.notifications);
   checkNewPushToast(me);
+  checkActiveTripLiveEvents(me);
 
-  // Actualizar punto verde de promos activas sin re-renderizar toda la pestaña oculta
+  // Actualizar saldo y estado de recarga pendiente en tiempo real en cualquier pestaña
+  if (session.role === 'user') {
+    const bcvNow = state.settings.bcvRate || 52.50;
+    const uBalNow = Number(me.balanceUsd || 0);
+    const balEl = document.getElementById('u-bal-usd');
+    const vesEl = document.getElementById('u-bal-ves');
+    if (balEl) balEl.textContent = uBalNow.toFixed(2);
+    if (vesEl) vesEl.textContent = fmtVes(uBalNow * bcvNow);
+    updatePendingRechargeUI(me);
+  }
+
+  // Actualizar punto verde de promos activas en tiempo real
   const audience = session.role === 'driver' ? 'CONDUCTORES' : 'USUARIOS';
   const activePromosCount = state.promotions.filter(p => p.audience === audience && p.state === 'ACTIVE').length;
   document.getElementById('bnav-promos-dot')?.classList.toggle('hidden', activePromosCount === 0);
 
- // Renderizar SOLO la pestaña activa
+  // Renderizar SOLO la pestaña activa
   renderCurrentActiveTab(session.role, me);
   refreshIcons();
 }
 
+function checkActiveTripLiveEvents(me) {
+  if (!me || !session) return;
+  const active = state.trips.find(t =>
+    (session.role === 'user' ? t.userId === me.id : t.driverId === me.id) &&
+    ['MATCH_10S', 'LOCKED_15S', 'IN_PROGRESS', 'COMPLETED'].includes(t.status)
+  );
+  if (!active || !active.lastPushEvent || !active.lastPushEvent.id) return;
+  if (active.lastPushEvent.id === lastTripPushId) return;
+  if (active.lastPushEvent.at && (Date.now() - active.lastPushEvent.at > 180000)) {
+    lastTripPushId = active.lastPushEvent.id;
+    return;
+  }
+  lastTripPushId = active.lastPushEvent.id;
+  const title = active.lastPushEvent.title || 'Actualización de viaje';
+  const body = active.lastPushEvent.body || '';
+  showAppToast('VIAJE EN VIVO', title, body, 'emerald', 8000, true);
+  SystemAlerts.notify(title, body);
+}
 // =========================================================
 // PERFIL PROFESIONAL: FOTO + 6 TEMAS + FICHA BANCARIA/MOTO
 // =========================================================
@@ -4047,9 +4158,15 @@ function renderProfileView(role, me) {
     <div class="bz-card p-4 space-y-2 text-xs">
       <h3 class="font-extrabold text-sm flex items-center gap-1.5"><i data-lucide="headphones" class="w-4 h-4 text-emerald-600"></i> Soporte Oficial Baratazo</h3>
       <p class="bz-muted">¿Tienes dudas, reclamos o necesitas ayuda con tu cuenta?</p>
-      <a href="https://wa.me/584262333684?text=Hola%20Soporte%20Baratazo%2C%20necesito%20asistencia." target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold flex items-center justify-center gap-2">
+     <a href="https://wa.me/584262333684?text=Hola%20Soporte%20Baratazo%2C%20necesito%20asistencia." target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold flex items-center justify-center gap-2">
         <i data-lucide="message-circle" class="w-4 h-4"></i> Escribir a WhatsApp: 0426-2333684
       </a>
+    </div>
+
+    <div class="bz-card p-4">
+      <button type="button" onclick="logout()" class="w-full bg-red-600/10 hover:bg-red-600 hover:text-white border border-red-500/40 text-red-600 py-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 transition">
+        <i data-lucide="log-out" class="w-4 h-4"></i> Cerrar Sesión de Baratazo
+      </button>
     </div>
   `;
 }
@@ -4065,9 +4182,29 @@ async function updateProfileAvatar(input) {
 // =========================================================
 // CLIENTE: MAPA, COTIZADOR SOLO MOTO Y VIAJE
 // =========================================================
+function showUserGpsOnBookingMap(coords, recenter = true) {
+  if (!userMap || !coords) return;
+  const ll = [coords.lat, coords.lng];
+  if (!userGpsRing) {
+    userGpsRing = L.circle(ll, {
+      radius: 65, color: '#2563eb', fillColor: '#3b82f6', fillOpacity: 0.16, weight: 1.5, interactive: false
+    }).addTo(userMap);
+  } else {
+    userGpsRing.setLatLng(ll);
+  }
+  if (!userGpsMarker) {
+    userGpsMarker = L.marker(ll, { icon: getUserGpsDotIcon(), zIndexOffset: 950 })
+      .addTo(userMap)
+      .bindPopup('<b>📍 Estás aquí (Tu ubicación GPS)</b>');
+  } else {
+    userGpsMarker.setLatLng(ll);
+  }
+  if (recenter) userMap.setView(ll, 15);
+}
+
 function requestMandatoryGPS(silent = false) {
   if (!navigator.geolocation) {
-    if (!silent) alert('Tu navegador no soporta geolocalización GPS.');
+    if (!silent) showAppToast('GPS', 'Sin geolocalización', 'Tu navegador no soporta GPS.', 'amber');
     return;
   }
   navigator.geolocation.getCurrentPosition(
@@ -4077,16 +4214,18 @@ function requestMandatoryGPS(silent = false) {
       const banner = document.getElementById('gps-banner');
       if (banner) {
         banner.className = 'bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs';
-        banner.innerHTML = `<div class="flex items-center gap-2"><i data-lucide="locate-fixed" class="w-4 h-4 text-emerald-600 shrink-0"></i><span class="font-bold text-emerald-700">GPS Activo y Verificado</span></div><span class="text-[10px] font-mono bz-muted">${myGpsCoords.lat.toFixed(4)}, ${myGpsCoords.lng.toFixed(4)}</span>`;
+        banner.innerHTML = `<div class="flex items-center gap-2"><i data-lucide="locate-fixed" class="w-4 h-4 text-emerald-600 shrink-0"></i><span class="font-bold text-emerald-700">GPS Activo · Ubicación visible</span></div><button type="button" onclick="showUserGpsOnBookingMap(myGpsCoords, true)" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg font-extrabold text-[10px] shrink-0">📍 Centrar</button>`;
         refreshIcons();
       }
-      if (userMap) userMap.setView([myGpsCoords.lat, myGpsCoords.lng], 14);
+      showUserGpsOnBookingMap(myGpsCoords, true);
+      if (session?.role === 'user') {
+        saveDoc('users', session.id, { liveCoords: myGpsCoords }).catch(() => {});
+      }
     },
     err => {
       gpsReady = false;
       if (!silent) {
-        const extra = location.protocol === 'file:' ? '\n\nNota: Para usar GPS real abre la app desde localhost o súbela a GitHub Pages / Render (HTTPS).' : '';
-        alert('Debes activar el GPS y conceder permiso de ubicación para usar Baratazo.' + extra);
+        showAppToast('GPS REQUERIDO', 'Activa tu ubicación', 'Concede permiso de GPS en tu navegador para ver tu posición y pedir moto.', 'red', 6000);
       }
     },
     { enableHighAccuracy: true, timeout: 10000 }
@@ -4290,6 +4429,7 @@ function initUserMap() {
   userMap = L.map('user-map').setView([9.5585, -69.2050], 13);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxZoom: 19 }).addTo(userMap);
   requestMandatoryGPS(true);
+  if (myGpsCoords) showUserGpsOnBookingMap(myGpsCoords, true);
 
   userMap.on('click', e => {
     // Evita conflictos si el usuario está usando Selección Manual
@@ -4894,6 +5034,8 @@ async function requestTrip() {
     notes: svcKey === 'moto_delivery' ? (deliveryPkg || 'Encomienda') : (document.getElementById('q-notes')?.value || 'Sin observaciones'),
     origin: { lat: originLatLng.lat, lng: originLatLng.lng },
     dest: { lat: destLatLng.lat, lng: destLatLng.lng },
+    passengerCoords: myGpsCoords || { lat: originLatLng.lat, lng: originLatLng.lng },
+    driverCoords: null,
     liveCoords: myGpsCoords || { lat: originLatLng.lat, lng: originLatLng.lng },
     kmIda: currentKmIda,
     kmVuelta: currentKmVuelta,
@@ -5071,25 +5213,78 @@ function renderUserDashboard(me) {
 
 let lastUserLiveRouteKey = '';
 
+async function pushPassengerLiveCoords(coords, notifyUser = false) {
+  const me = getMe();
+  if (!me || !coords) return;
+  myGpsCoords = coords;
+  const active = state.trips.find(t => t.userId === me.id && t.status === 'IN_PROGRESS');
+  if (!active) return;
+  const patch = { passengerCoords: coords };
+  if (!active.boardingVerified) patch.origin = coords;
+  await saveDoc('trips', active.id, patch);
+  if (notifyUser) {
+    showAppToast('GPS EN VIVO', 'Ubicación actualizada', 'Tu motorizado ya ve tu posición exacta en el mapa.', 'emerald', 3500, false);
+  }
+}
+
+function markMyPassengerLivePos() {
+  if (!navigator.geolocation) return showAppToast('GPS', 'Sin geolocalización', 'Toca el mapa para fijar tu pin manualmente.', 'amber');
+  navigator.geolocation.getCurrentPosition(
+    pos => pushPassengerLiveCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }, true),
+    () => showAppToast('GPS', 'No se obtuvo GPS', 'Toca directamente el mapa o arrastra tu pin verde.', 'amber'),
+    { enableHighAccuracy: true, timeout: 7000 }
+  );
+}
+
 async function updateUserLiveMap(trip) {
-  const motoPos = trip.liveCoords || trip.origin;
+  const motoPos = trip.driverCoords || trip.liveCoords || trip.origin;
+  const passengerPos = trip.passengerCoords || trip.origin;
   const isDest = trip.tripPhase === 'TO_DEST';
   const isRet = trip.tripPhase === 'TO_RETURN';
-  const targetPos = isDest ? trip.dest : (isRet ? (trip.returnPoint || trip.origin) : trip.origin);
-  const targetIcon = isDest ? getDestMapIcon() : (isRet ? getReturnMapIcon() : getPersonMapIcon());
+  const destPoint = isRet ? (trip.returnPoint || trip.origin) : trip.dest;
+  const targetPos = (isDest || isRet) ? destPoint : passengerPos;
   const routeColor = isDest ? '#10b981' : (isRet ? '#3b82f6' : '#f59e0b');
 
   if (!userLiveMap) {
     userLiveMap = L.map('user-live-map').setView([motoPos.lat, motoPos.lng], 14);
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxZoom: 19 }).addTo(userLiveMap);
-    usrLiveMotoMarker = L.marker([motoPos.lat, motoPos.lng], { icon: getMotoMapIcon(), zIndexOffset: 800 }).addTo(userLiveMap).bindPopup(`<b>${trip.driverName}</b>`);
-    usrLivePersonMarker = L.marker([targetPos.lat, targetPos.lng], { icon: targetIcon }).addTo(userLiveMap);
+    usrLiveMotoMarker = L.marker([motoPos.lat, motoPos.lng], { icon: getMotoMapIcon(), zIndexOffset: 900 }).addTo(userLiveMap).bindPopup(`<b>🏍️ ${trip.driverName || 'Conductor'}</b>`);
+    usrLiveMeMarker = L.marker([passengerPos.lat, passengerPos.lng], { icon: getPersonMapIcon(), draggable: true, zIndexOffset: 800 }).addTo(userLiveMap).bindPopup('<b>🧍 Tú (Arrastra para ajustar)</b>');
+    usrLiveDestMarker = L.marker([destPoint.lat, destPoint.lng], { icon: isRet ? getReturnMapIcon() : getDestMapIcon() }).addTo(userLiveMap).bindPopup(`<b>🚩 ${isRet ? 'Retorno' : 'Destino'}</b>`);
+
+    usrLiveMeMarker.on('dragend', () => {
+      const ll = usrLiveMeMarker.getLatLng();
+      pushPassengerLiveCoords({ lat: ll.lat, lng: ll.lng }, true);
+    });
+    userLiveMap.on('click', e => {
+      usrLiveMeMarker.setLatLng(e.latlng);
+      pushPassengerLiveCoords({ lat: e.latlng.lat, lng: e.latlng.lng }, true);
+    });
     setTimeout(() => userLiveMap.invalidateSize(), 200);
- } else {
-    usrLiveMotoMarker.setLatLng([motoPos.lat, motoPos.lng]).setPopupContent(`<b>${trip.driverName || 'Conductor'}</b>`);
-    usrLivePersonMarker.setLatLng([targetPos.lat, targetPos.lng]).setIcon(targetIcon);
+  } else {
+    usrLiveMotoMarker.setLatLng([motoPos.lat, motoPos.lng]).setPopupContent(`<b>🏍️ ${trip.driverName || 'Conductor'}</b>`);
+    usrLiveMeMarker.setLatLng([passengerPos.lat, passengerPos.lng]);
+    usrLiveDestMarker.setLatLng([destPoint.lat, destPoint.lng]).setIcon(isRet ? getReturnMapIcon() : getDestMapIcon());
   }
-  const rKey = `${trip.id}_${trip.tripPhase}_${motoPos.lat.toFixed(3)}_${motoPos.lng.toFixed(3)}`;
+
+  // Envío automático de GPS del pasajero cada 25 s (solo antes de abordar y si se movió >= 20 m)
+  if (!usrGpsTimer && !trip.boardingVerified) {
+    usrGpsTimer = setInterval(() => {
+      const me = getMe();
+      const cur = me ? state.trips.find(t => t.id === trip.id && t.status === 'IN_PROGRESS' && !t.boardingVerified) : null;
+      if (!cur) { clearInterval(usrGpsTimer); usrGpsTimer = null; return; }
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(p => {
+          const coords = { lat: p.coords.latitude, lng: p.coords.longitude };
+          const prev = cur.passengerCoords || cur.origin;
+          const moved = userLiveMap ? userLiveMap.distance(coords, prev) : 999;
+          if (moved >= 20) pushPassengerLiveCoords(coords, false);
+        }, () => {}, { enableHighAccuracy: true, timeout: 7000 });
+      }
+    }, 25000);
+  }
+
+  const rKey = `${trip.id}_${trip.tripPhase}_${motoPos.lat.toFixed(3)}_${motoPos.lng.toFixed(3)}_${targetPos.lat.toFixed(3)}_${targetPos.lng.toFixed(3)}`;
   if (lastUserLiveRouteKey === rKey) return;
   lastUserLiveRouteKey = rKey;
 
@@ -5219,16 +5414,20 @@ function switchGuideTab(tab) {
 // =========================================================
 // RECARGAS CLIENTE (PAGO MÓVIL + BOTONES $1/$3/$5/$10 + ESPERA)
 // =========================================================
-let activeWatchRechargeId = null;
+let activeWatchRechargeId = localStorage.getItem('bz_watch_rec_id') || null;
 
-function openRechargeModal(showWaitingIfPending = false) {
+// Si el cliente tiene una recarga PENDIENTE, al entrar a Recargas siempre vuelve a ver su recarga activa cargando
+function openRechargeModal(forceNewForm = false) {
   const me = getMe();
   const pendingRec = me ? state.recharges.find(r => r.userId === me.id && r.status === 'PENDIENTE') : null;
 
-  if (showWaitingIfPending && pendingRec) {
+  if (pendingRec && !forceNewForm) {
     activeWatchRechargeId = pendingRec.id;
+    localStorage.setItem('bz_watch_rec_id', pendingRec.id);
     showRechargeWaitingState(pendingRec);
   } else {
+    activeWatchRechargeId = null;
+    localStorage.removeItem('bz_watch_rec_id');
     document.getElementById('rec-form-view')?.classList.remove('hidden');
     document.getElementById('rec-waiting-view')?.classList.add('hidden');
     previewRecharge();
@@ -5326,14 +5525,29 @@ function updatePendingRechargeUI(me) {
   if (banner) {
     banner.classList.toggle('hidden', !pending);
     if (pending) {
+      activeWatchRechargeId = pending.id;
+      localStorage.setItem('bz_watch_rec_id', pending.id);
       document.getElementById('u-pending-rec-text').textContent =
         `$${Number(pending.usdAmount || 0).toFixed(2)} USD (Bs. ${fmtVes((pending.usdAmount || 0) * (pending.bcvUsed || state.settings.bcvRate))}) · Ref: ${pending.reference || pending.id}`;
     }
   }
   if (activeWatchRechargeId) {
     const watched = state.recharges.find(r => r.id === activeWatchRechargeId);
-    const modalOpen = !document.getElementById('modal-recharge')?.classList.contains('hidden');
-    if (watched && modalOpen) showRechargeWaitingState(watched);
+    if (watched) {
+      const modalOpen = !document.getElementById('modal-recharge')?.classList.contains('hidden');
+      if (modalOpen) showRechargeWaitingState(watched);
+      if (watched.status !== 'PENDIENTE') {
+        localStorage.removeItem('bz_watch_rec_id');
+        activeWatchRechargeId = null;
+        if (watched.status === 'APROBADA') {
+          AppAudio.playCashRegister();
+          showAppToast('BILLETERA', '✅ ¡Recarga Aprobada!', `Se acreditaron $${Number(watched.usdAmount || 0).toFixed(2)} USD a tu saldo Baratazo.`, 'emerald', 7000, false);
+          SystemAlerts.notify('✅ ¡Recarga Aprobada!', `Se acreditaron $${Number(watched.usdAmount || 0).toFixed(2)} USD en Baratazo.`);
+        } else {
+          showAppToast('BILLETERA', '❌ Recarga Rechazada', 'No se pudo validar tu comprobante. Contacta a Soporte WhatsApp.', 'red', 7000);
+        }
+      }
+    }
   }
 }
 
@@ -5342,8 +5556,8 @@ async function submitRecharge() {
   const cur = document.getElementById('rec-cur').value;
   const usdAmount = +(parseFloat(document.getElementById('rec-amt').value) || 0).toFixed(2);
   const ref = document.getElementById('rec-ref').value.trim();
-  if (!usdAmount || usdAmount <= 0) return alert('Selecciona o escribe una cantidad válida en dólares.');
-  if (!ref) return alert('Ingresa el N° de Referencia del pago.');
+  if (!usdAmount || usdAmount <= 0) return showAppToast('RECARGA', 'Monto inválido', 'Selecciona o escribe una cantidad válida en dólares.', 'amber');
+  if (!ref) return showAppToast('RECARGA', 'Falta referencia', 'Ingresa el N° de Referencia del pago.', 'amber');
   if (!uploadedUrls['rec-proof'] && !confirm('No has adjuntado la captura del comprobante. ¿Deseas enviar solo con el N° de Referencia?')) {
     return;
   }
@@ -5365,11 +5579,16 @@ async function submitRecharge() {
     createdAt: new Date().toISOString()
   };
 
+  // Guardar inmediatamente en memoria y localStorage para persistir incluso si el cliente sale
   activeWatchRechargeId = id;
+  localStorage.setItem('bz_watch_rec_id', id);
+  state.recharges = [recData, ...state.recharges.filter(r => r.id !== id)];
+  LocalCache.set(`recharges_${me.id}`, state.recharges);
+
   showRechargeWaitingState(recData);
+  showAppToast('RECARGA ENVIADA', 'Verificando tu comprobante', `Recarga de $${usdAmount.toFixed(2)} USD en proceso de validación.`, 'sky', 5000);
   await saveDoc('recharges', id, recData);
 
-  // Limpiar campos del formulario para la próxima recarga
   document.getElementById('rec-amt').value = '';
   document.getElementById('rec-ref').value = '';
   uploadedUrls['rec-proof'] = '';
@@ -5378,7 +5597,6 @@ async function submitRecharge() {
   const lbl = document.getElementById('rec-proof-lbl');
   if (lbl) lbl.textContent = 'Subir';
 }
-
 // =========================================================
 // MODAL DE CONFIRMACIÓN MUTUA DE 10 SEGUNDOS (AMBOS LADOS)
 // =========================================================
@@ -5459,6 +5677,7 @@ async function confirmMatch10s(accepted) {
     if (!accepted) {
       activeMatchTripId = null;
       closeModal('modal-match-10s');
+      showAppToast('CONFIRMACIÓN', 'Solicitud liberada', 'La carrera fue rechazada o expiró el tiempo de confirmación.', 'amber', 4500, false);
       const stillValid = trip.poolExpiresAt && trip.poolExpiresAt > Date.now();
       await saveDoc('trips', trip.id, {
         status: stillValid ? 'SEARCHING' : 'EXPIRED',
@@ -5504,6 +5723,7 @@ async function confirmMatch10s(accepted) {
       if (started) {
         activeMatchTripId = null;
         closeModal('modal-match-10s');
+    showAppToast('VIAJE CONFIRMADO', '¡Servicio en marcha!', 'Ya pueden verse en tiempo real en el mapa.', 'emerald', 5000);
       }
     } else {
       const patch = isDrv ? { driverConfirmed10s: true } : { userConfirmed10s: true };
@@ -5582,7 +5802,9 @@ function renderDriverDashboard(me) {
 
   const active = state.trips.find(t => t.status === 'IN_PROGRESS' && t.driverId === me.id);
   document.getElementById('d-active-card').classList.toggle('hidden', !active);
+  document.getElementById('d-my-gps-card')?.classList.toggle('hidden', !verified || !!active);
   document.getElementById('d-radar-card').classList.toggle('hidden', !verified || !!active);
+  if (verified && !active) initDriverIdleMap(me);
 
  if (active) {
     if (active.reassignedFromSos && AppAudio.lastAssignedTripNotified !== active.id + '_rescue') {
@@ -5656,9 +5878,14 @@ function renderDriverPool(me) {
 }
 
 // El PRIMER conductor que presiona Aceptar gana la carrera atómicamente y abre la ficha mutua de 10 segundos
+let claimingTripBusy = false;
+
 async function claimTrip(tripId) {
+  if (claimingTripBusy) return;
+  claimingTripBusy = true;
   const me = getMe();
   const myStats = getPersonStats('driver', me.id, me);
+  const myPos = myGpsCoords || me.lastCoords || null;
   const payload = {
     status: 'MATCH_10S',
     tripPhase: 'MATCH_10S',
@@ -5677,26 +5904,53 @@ async function claimTrip(tripId) {
     driverRating: myStats.ratingAvg,
     driverConfirmed10s: false,
     userConfirmed10s: false,
-    confirmExpiresAt: Date.now() + 10000
+    confirmExpiresAt: Date.now() + 12000
   };
+  if (myPos) {
+    payload.driverCoords = myPos;
+    payload.liveCoords = myPos;
+  }
 
-  if (USE_FIREBASE) {
-    try {
-      await fsDb.runTransaction(async tx => {
+  try {
+    if (USE_FIREBASE) {
+      const outcome = await fsDb.runTransaction(async tx => {
         const ref = fsDb.collection('trips').doc(tripId);
         const doc = await tx.get(ref);
-        if (!doc.exists || doc.data().status !== 'SEARCHING') {
-          throw new Error('Otro motorizado aceptó esta carrera primero.');
+        if (!doc.exists) return 'MISSING';
+        const d = doc.data();
+        // Si este mismo conductor ya la tomó (ej. doble toque en celular), NO mostrar error
+        if (d.driverId === me.id && ['MATCH_10S', 'LOCKED_15S', 'IN_PROGRESS'].includes(d.status)) {
+          return 'ALREADY_MINE';
+        }
+        if (d.status !== 'SEARCHING') return 'TAKEN_BY_OTHER';
+        if (!payload.driverCoords && d.origin) {
+          payload.driverCoords = d.origin;
+          payload.liveCoords = d.origin;
         }
         tx.update(ref, payload);
+        return 'CLAIMED';
       });
-    } catch (e) {
-      alert(e.message || 'Otro motorizado ya tomó esta solicitud.');
+
+      if (outcome === 'CLAIMED') {
+        showAppToast('¡CARRERA TOMADA!', 'Confirma en 10 segundos', 'Revisa la ficha del pasajero y pulsa Aceptar para iniciar.', 'emerald', 4500, false);
+      } else if (outcome === 'TAKEN_BY_OTHER') {
+        showAppToast('RADAR MOTOS', 'Carrera asignada a otra unidad', 'Otro motorizado confirmó esta solicitud primero. Atento a la próxima.', 'amber', 5500);
+      } else if (outcome === 'MISSING') {
+        showAppToast('RADAR MOTOS', 'Solicitud cancelada', 'El pasajero canceló o la solicitud expiró.', 'red', 4500);
+      }
+    } else {
+      const trip = state.trips.find(t => t.id === tripId);
+      if (!trip || trip.status !== 'SEARCHING') {
+        showAppToast('RADAR MOTOS', 'Carrera asignada a otra unidad', 'Otro motorizado tomó esta solicitud primero.', 'amber', 5000);
+        return;
+      }
+      await saveDoc('trips', tripId, payload);
     }
-  } else {
-    const trip = state.trips.find(t => t.id === tripId);
-    if (!trip || trip.status !== 'SEARCHING') return alert('Otro motorizado ya tomó esta carrera.');
-    await saveDoc('trips', tripId, payload);
+  } catch (e) {
+    console.warn('claimTrip aviso:', e.message);
+    showAppToast('RADAR MOTOS', 'Solicitud no disponible', 'La carrera ya fue asignada o expiró en el radar.', 'amber', 5000);
+  } finally {
+    setTimeout(() => { claimingTripBusy = false; }, 1200);
   }
 }
 
@@ -5827,10 +6081,9 @@ function renderDriverActiveTrip(trip) {
       </button>`;
   } else if (phase === 'TO_ORIGIN' || phase === 'NEAR_ORIGIN') {
     actBox.innerHTML = `
-      ${phase === 'TO_ORIGIN' ? `
-        <button onclick="driverAdvancePhase('NEAR_ORIGIN')" class="w-full bg-sky-600 hover:bg-sky-700 text-white py-2.5 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1.5">
-          <i data-lucide="bell-ring" class="w-4 h-4"></i> Avisar al Cliente: "Estoy Cerca, Mantente Atento"
-        </button>` : ''}
+     <button onclick="driverAdvancePhase('NEAR_ORIGIN')" class="w-full bg-sky-600 hover:bg-sky-700 text-white py-2.5 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1.5">
+        <i data-lucide="bell-ring" class="w-4 h-4"></i> ${phase === 'TO_ORIGIN' ? 'Avisar al Cliente: "Voy llegando, mantente atento"' : '🔔 Volver a Avisar: "¡Ya llegué, estoy afuera!"'}
+      </button>
       <div class="bz-soft p-3 space-y-2 border-2 border-emerald-500/50">
         <label class="text-[11px] font-extrabold text-emerald-700 block uppercase text-center">
           🔐 Ingresa el Código de 4 Dígitos del Pasajero
@@ -5860,37 +6113,50 @@ function renderDriverActiveTrip(trip) {
       <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Cancelar Servicio (Solo Conductor)
     </button>`;}
 
-  // Mapa del conductor + Trazado de ruta y comandos de voz según etapa
-  const pos = trip.liveCoords || myGpsCoords || trip.origin;
+  // Mapa mutuo del conductor: ve su propia moto (arrastrable), al pasajero en vivo y el destino
+  const pos = trip.driverCoords || myGpsCoords || trip.liveCoords || trip.origin;
+  const paxPos = trip.passengerCoords || trip.origin;
   if (!driverMap) {
     driverMap = L.map('driver-map').setView([pos.lat, pos.lng], 14);
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxZoom: 19 }).addTo(driverMap);
-    drvLiveMarker = L.marker([pos.lat, pos.lng], { icon: getMotoMapIcon() }).addTo(driverMap).bindPopup('Tu Moto');
+    drvLiveMarker = L.marker([pos.lat, pos.lng], { icon: getMotoMapIcon(), draggable: true, zIndexOffset: 900 }).addTo(driverMap).bindPopup('<b>🏍️ Tu Moto (Arrastra para ajustar)</b>');
+    drvPassengerMarker = L.marker([paxPos.lat, paxPos.lng], { icon: getPersonMapIcon(), zIndexOffset: 800 }).addTo(driverMap).bindPopup(`<b>🧍 Pasajero: ${trip.userName}</b>`);
+    drvLiveMarker.on('dragend', () => {
+      const ll = drvLiveMarker.getLatLng();
+      pushDriverLiveCoords({ lat: ll.lat, lng: ll.lng }, true);
+    });
+    driverMap.on('click', e => {
+      drvLiveMarker.setLatLng(e.latlng);
+      pushDriverLiveCoords({ lat: e.latlng.lat, lng: e.latlng.lng }, true);
+    });
     setTimeout(() => driverMap.invalidateSize(), 200);
   } else {
     drvLiveMarker.setLatLng([pos.lat, pos.lng]);
+    if (drvPassengerMarker) drvPassengerMarker.setLatLng([paxPos.lat, paxPos.lng]).setPopupContent(`<b>🧍 Pasajero: ${trip.userName}</b>`);
   }
 
-  if (phase === 'TO_ORIGIN') {
-    drawDriverOsrmRouteAndSpeak(trip, pos, trip.origin, `Iniciando ruta hacia el pasajero ${trip.userName} en ${trip.originName}.`);
+  if (phase === 'TO_ORIGIN' || phase === 'NEAR_ORIGIN') {
+    drawDriverOsrmRouteAndSpeak(trip, pos, paxPos, `Iniciando ruta hacia el pasajero ${trip.userName} en ${trip.originName}.`);
   } else if (phase === 'TO_DEST') {
-    drawDriverOsrmRouteAndSpeak(trip, trip.origin, trip.dest, `Ruta iniciada hacia el destino ${trip.destName}.`);
+    drawDriverOsrmRouteAndSpeak(trip, pos, trip.dest, `Ruta iniciada hacia el destino ${trip.destName}.`);
   } else if (phase === 'TO_RETURN') {
-    drawDriverOsrmRouteAndSpeak(trip, trip.dest, trip.returnPoint || trip.origin, `Iniciando ruta de retorno hacia ${trip.returnName || trip.originName}.`);
+    drawDriverOsrmRouteAndSpeak(trip, pos, trip.returnPoint || trip.origin, `Iniciando ruta de retorno hacia ${trip.returnName || trip.originName}.`);
   }
 
-  // Actualización de GPS cada 30 segundos (ahorra Firebase)
+  // Actualización de GPS cada 25 segundos (ahorra Firebase: solo escribe si se movió >= 20 m)
   if (!gpsTimer) {
     gpsTimer = setInterval(async () => {
       const cur = state.trips.find(t => t.id === trip.id && t.status === 'IN_PROGRESS');
       if (!cur) { clearInterval(gpsTimer); gpsTimer = null; return; }
       const pushGps = async (coords) => {
-        // Ahorro de escrituras Firebase: si se movió menos de 20 metros y no hay cambio de fase, no escribir
-        const movedMeters = (cur.liveCoords && driverMap) ? driverMap.distance(coords, cur.liveCoords) : 999;
-        const nearOriginNow = cur.tripPhase === 'TO_ORIGIN' && driverMap && driverMap.distance(coords, cur.origin) < 250;
+        const prev = cur.driverCoords || cur.liveCoords;
+        const targetPax = cur.passengerCoords || cur.origin;
+        const movedMeters = (prev && driverMap) ? driverMap.distance(coords, prev) : 999;
+        const nearOriginNow = cur.tripPhase === 'TO_ORIGIN' && driverMap && driverMap.distance(coords, targetPax) < 250;
         if (movedMeters < 20 && !nearOriginNow) return;
 
-        const update = { liveCoords: coords };
+        myGpsCoords = coords;
+        const update = { driverCoords: coords, liveCoords: coords };
         if (nearOriginNow) {
           update.tripPhase = 'NEAR_ORIGIN';
           update.lastPushEvent = {
@@ -5906,12 +6172,76 @@ function renderDriverActiveTrip(trip) {
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           p => pushGps({ lat: p.coords.latitude, lng: p.coords.longitude }),
-          () => pushGps(cur.liveCoords || cur.origin),
+          () => {},
           { enableHighAccuracy: true, timeout: 8000 }
         );
       }
-    }, 30000);
+    }, 25000);
   }
+}
+
+async function pushDriverLiveCoords(coords, notifyDriver = false) {
+  const me = getMe();
+  if (!me || !coords) return;
+  myGpsCoords = coords;
+  await saveDoc('drivers', me.id, { lastCoords: coords });
+  const active = state.trips.find(t => t.driverId === me.id && t.status === 'IN_PROGRESS');
+  if (active) {
+    await saveDoc('trips', active.id, { driverCoords: coords, liveCoords: coords });
+  }
+  if (notifyDriver) {
+    showAppToast('GPS EN VIVO', 'Ubicación actualizada', 'El pasajero y Administración ya ven tu posición exacta.', 'emerald', 3500, false);
+  }
+}
+
+function markMyDriverLivePos() {
+  if (!navigator.geolocation) return showAppToast('GPS', 'Sin GPS', 'Toca el mapa o arrastra tu moto para marcar tu ubicación.', 'amber');
+  navigator.geolocation.getCurrentPosition(
+    pos => pushDriverLiveCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }, true),
+    () => showAppToast('GPS', 'No se obtuvo GPS', 'Toca el mapa o arrastra tu ícono de moto manualmente.', 'amber'),
+    { enableHighAccuracy: true, timeout: 7000 }
+  );
+}
+
+function initDriverIdleMap(me) {
+  const el = document.getElementById('driver-gps-map');
+  if (!el) return;
+  const pos = myGpsCoords || me.lastCoords || { lat: 9.5585, lng: -69.2050 };
+  if (!driverIdleMap) {
+    driverIdleMap = L.map('driver-gps-map').setView([pos.lat, pos.lng], 14);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxZoom: 19 }).addTo(driverIdleMap);
+    drvIdleMarker = L.marker([pos.lat, pos.lng], { icon: getMotoMapIcon(), draggable: true }).addTo(driverIdleMap).bindPopup('<b>🏍️ Tu ubicación actual</b>');
+    drvIdleMarker.on('dragend', () => {
+      const ll = drvIdleMarker.getLatLng();
+      pushDriverLiveCoords({ lat: ll.lat, lng: ll.lng }, true);
+    });
+    driverIdleMap.on('click', e => {
+      drvIdleMarker.setLatLng(e.latlng);
+      pushDriverLiveCoords({ lat: e.latlng.lat, lng: e.latlng.lng }, true);
+    });
+    setTimeout(() => driverIdleMap.invalidateSize(), 250);
+  } else {
+    drvIdleMarker.setLatLng([pos.lat, pos.lng]);
+    setTimeout(() => driverIdleMap.invalidateSize(), 150);
+  }
+}
+
+function markDriverIdleGPS() {
+  if (!navigator.geolocation) return showAppToast('GPS', 'Sin geolocalización', 'Toca el mapa para fijar tu punto manualmente.', 'amber');
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      if (driverIdleMap && drvIdleMarker) {
+        drvIdleMarker.setLatLng([coords.lat, coords.lng]);
+        driverIdleMap.setView([coords.lat, coords.lng], 15);
+      }
+      pushDriverLiveCoords(coords, true);
+      const hint = document.getElementById('d-gps-hint');
+      if (hint) hint.textContent = `✅ Ubicación marcada: ${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`;
+    },
+    () => showAppToast('GPS', 'Permiso GPS requerido', 'Activa el GPS del teléfono o toca el mapa para fijar tu ubicación.', 'amber'),
+    { enableHighAccuracy: true, timeout: 7000 }
+  );
 }
 
 async function cancelTripByDriver(tripId) {
@@ -6143,8 +6473,7 @@ function renderPromosForRole(role) {
     </div>`;
   }).join('') : '<div class="bz-card p-6 text-center text-xs bz-muted">Sin promociones publicadas aún.</div>';
 }
-let notifListenerArmed = false;
-const seenPushIds = new Set();
+
 
 function getMyNotifs(role, me) {
   const targetRole = role === 'driver' ? 'CONDUCTORES' : 'USUARIOS';
