@@ -9,7 +9,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
  <meta name="apple-mobile-web-app-title" content="Baratazo" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
+  <!-- Puente nativo Cordova (en web se ignora sin error; en APK activa funciones nativas) -->
+  <script src="cordova.js"></script>
   <title>Baratazo — Viajes desde $0.80 ¡Qué barato!</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -458,8 +462,24 @@
       </div>
     </header>
 
+   <!-- BOTÓN PERMANENTE DE DESCARGA APK (LOGIN + PANTALLA PRINCIPAL · SE OCULTA AL DESCARGAR O DENTRO DE LA APK) -->
+    <div id="apk-download-bar" class="px-4 pt-3">
+      <a id="btn-download-apk" href="./baratazo.apk" download="Baratazo.apk" onclick="onApkDownloadClick()" class="w-full rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs shadow-md transition">
+        <div class="flex items-center gap-2.5 text-left">
+          <div class="w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center shrink-0">
+            <i data-lucide="download" class="w-5 h-5 text-amber-200"></i>
+          </div>
+          <div>
+            <b class="block leading-tight text-sm">Descargar App Android (APK)</b>
+            <span class="text-[10px] text-white/90">Instalación rápida · Más fluida · Con tu ícono oficial</span>
+          </div>
+        </div>
+        <span class="bg-amber-400 text-slate-950 px-3 py-1.5 rounded-xl font-black text-[11px] shrink-0 shadow">APK ↓</span>
+      </a>
+    </div>
+
     <!-- BARRA RÁPIDA: INSTALAR EN PANTALLA PRINCIPAL Y PERMISOS 2DO PLANO -->
-    <div id="pwa-top-bar" class="px-4 pt-3">
+    <div id="pwa-top-bar" class="px-4 pt-2.5">
       <button type="button" onclick="openPwaSetupModal()" class="w-full bz-card px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs border-amber-400/70 shadow-sm hover:border-amber-500 transition">
         <div class="flex items-center gap-2.5 text-left">
           <div class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 shadow">
@@ -492,10 +512,10 @@
               Baratazo, viajes desde 0.80 ¡Qué barato!
             </span>
             <h2 class="text-lg font-extrabold leading-snug">
-              Tu red profesional de Moto Taxi y Moto Delivery en Acarigua–Araure.
+              Tu Web profesional de Moto Taxi y Moto Delivery en Acarigua–Araure. Facil de usar, Tambien pueden descargar la apk para mas facilidad.
             </h2>
             <p class="text-xs text-white/80">
-              Conductores verificados con Carnet INTT, rutas guiadas y precios transparentes en USD y Bolívares BCV.
+              Conductores verificados por la Administracion, rutas guiadas y precios transparentes en USD y Bolívares BCV tasa del dia.
             </p>
 
             <!-- Pista animada con moto en movimiento -->
@@ -2202,7 +2222,7 @@ if (USE_FIREBASE) {
   fsDb = userApp.firestore();
   fsDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
   fsAuth = userApp.auth();
-  fsAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});
+  fsAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 }
 
 // =========================================================
@@ -2393,6 +2413,46 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && BackgroundGuard.active) BackgroundGuard.enable();
 });
 
+function isRunningInsideApk() {
+  return Boolean(
+    window.cordova ||
+    window.Capacitor ||
+    location.protocol === 'file:' ||
+    (location.hostname === 'localhost' && /Android/i.test(navigator.userAgent))
+  );
+}
+
+function updateApkBannerVisibility() {
+  const apkBar = document.getElementById('apk-download-bar');
+  const pwaBar = document.getElementById('pwa-top-bar');
+  const inApk = isRunningInsideApk();
+  const alreadyDownloaded = localStorage.getItem('baratazo_apk_downloaded') === '1';
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  if (apkBar) {
+    // Ocultar si ya está dentro de la APK, si ya la descargó, o si es iPhone (iOS no instala .apk)
+    apkBar.classList.toggle('hidden', inApk || alreadyDownloaded || isIos);
+  }
+  if (pwaBar && inApk) {
+    // Dentro de la APK no hace falta "Añadir a pantalla principal"
+    pwaBar.classList.add('hidden');
+  }
+}
+
+function onApkDownloadClick() {
+  localStorage.setItem('baratazo_apk_downloaded', '1');
+  setTimeout(() => {
+    updateApkBannerVisibility();
+    showAppToast(
+      'DESCARGANDO APK',
+      '📲 Instalando Baratazo Android',
+      'Cuando termine la descarga, abre el archivo Baratazo.apk y toca "Instalar" (si Android pide permiso, activa "Permitir desde esta fuente").',
+      'emerald',
+      9000,
+      true
+    );
+  }, 600);
+}
 function openPwaSetupModal() {
   refreshPermissionsUI();
   openModal('modal-pwa-setup');
@@ -3314,6 +3374,32 @@ function startAuthenticatedSync(role, uid) {
     )
   );
 
+  // Escucha EN VIVO solo promociones ACTIVAS (reflejo inmediato en <1s con mínimo consumo)
+  livePromosArmed = false;
+  seenActivePromoIds.clear();
+  unsubListeners.push(
+    fsDb.collection('promotions').where('state', '==', 'ACTIVE').onSnapshot(
+      snap => {
+        liveActivePromos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const myAudience = role === 'driver' ? 'CONDUCTORES' : 'USUARIOS';
+        if (!livePromosArmed) {
+          liveActivePromos.forEach(p => seenActivePromoIds.add(p.id));
+          livePromosArmed = true;
+        } else {
+          const newlyUnlocked = liveActivePromos.find(p => p.audience === myAudience && !seenActivePromoIds.has(p.id));
+          liveActivePromos.forEach(p => seenActivePromoIds.add(p.id));
+          if (newlyUnlocked) {
+            showAppToast('PROGRAMA ACTIVO', '🎁 ¡Nuevo programa desbloqueado!', newlyUnlocked.title || 'Revisa Promos.', 'emerald', 6500);
+            SystemAlerts.notify('🎁 ¡Nuevo programa Baratazo!', newlyUnlocked.title || 'Revisa la sección de Promos.');
+          }
+        }
+        mergePromotionsWithLive(state.promotions);
+        scheduleUIUpdate();
+      },
+      err => console.warn('Error escuchando promos activas:', err.message)
+    )
+  );
+
   refreshPromotionsSmart(false);
 }
 // =========================================================
@@ -3552,7 +3638,7 @@ async function registerClient() {
 showAuthLoader('Creando tu cuenta...', 'Guardando tu perfil y documentos verificables');
     let id = 'u_' + Date.now();
     if (USE_FIREBASE) {
-      await fsAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+      await fsAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
       const cred = await fsAuth.createUserWithEmailAndPassword(email, pass);
       id = cred.user.uid;
     }
@@ -3659,7 +3745,7 @@ try {
     showAuthLoader('Registrando conductor...', 'Enviando tu expediente y evaluación vial');
     let id = 'd_' + Date.now();
     if (USE_FIREBASE) {
-      await fsAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+      await fsAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
       const cred = await fsAuth.createUserWithEmailAndPassword(email, pass);
       id = cred.user.uid;
     }
@@ -3833,32 +3919,8 @@ function switchAppTab(tab) {
     document.getElementById(`${prefix}-tab-${t}`).classList.toggle('hidden', t !== tab);
     document.getElementById(`bnav-${t}`).classList.toggle('bnav-active', t === tab);
   });
-// Escucha EN VIVO solo promociones ACTIVAS (reflejo inmediato en <1s con mínimo consumo)
-  livePromosArmed = false;
-  seenActivePromoIds.clear();
-  unsubListeners.push(
-    fsDb.collection('promotions').where('state', '==', 'ACTIVE').onSnapshot(
-      snap => {
-        liveActivePromos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const myAudience = role === 'driver' ? 'CONDUCTORES' : 'USUARIOS';
-        if (!livePromosArmed) {
-          liveActivePromos.forEach(p => seenActivePromoIds.add(p.id));
-          livePromosArmed = true;
-        } else {
-          const newlyUnlocked = liveActivePromos.find(p => p.audience === myAudience && !seenActivePromoIds.has(p.id));
-          liveActivePromos.forEach(p => seenActivePromoIds.add(p.id));
-          if (newlyUnlocked) {
-            showAppToast('PROGRAMA ACTIVO', '🎁 ¡Nuevo programa desbloqueado!', newlyUnlocked.title || 'Revisa Promos.', 'emerald', 6500);
-            SystemAlerts.notify('🎁 ¡Nuevo programa Baratazo!', newlyUnlocked.title || 'Revisa la sección de Promos.');
-          }
-        }
-        mergePromotionsWithLive(state.promotions);
-        scheduleUIUpdate();
-      },
-      err => console.warn('Error escuchando promos activas:', err.message)
-    )
-  );
   if (tab === 'promos') refreshPromotionsSmart(false);
+  if (tab === 'push' && session) markMyNotifsAsRead(session.role, getMe());
   if (tab === 'home' && session?.role === 'user' && userMap) setTimeout(() => userMap.invalidateSize(), 150);
   if (session) renderCurrentActiveTab(session.role, getMe());
   refreshIcons();
@@ -6489,22 +6551,53 @@ function getMyNotifs(role, me) {
     .sort((a, b) => new Date(b.sentAt || 0) - new Date(a.sentAt || 0));
 }
 
+function getReadNotifIds(uid) {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(`bz_read_notifs_${uid}`) || '[]'));
+  } catch (_) { return new Set(); }
+}
+
+function markMyNotifsAsRead(role, me) {
+  if (!me) return;
+  const mine = getMyNotifs(role, me);
+  const readSet = getReadNotifIds(me.id);
+  mine.forEach(n => readSet.add(n.id));
+  // Guardar solo los IDs vigentes de las últimas 24h para mantener localStorage limpio
+  const activeIds = new Set(mine.map(n => n.id));
+  const cleanList = [...readSet].filter(id => activeIds.has(id));
+  localStorage.setItem(`bz_read_notifs_${me.id}`, JSON.stringify(cleanList));
+
+  const badge = document.getElementById('bnav-push-count');
+  if (badge) {
+    badge.textContent = '0';
+    badge.classList.add('hidden');
+  }
+}
+
 function checkNewPushToast(me) {
+  if (!me || !session) return;
   const mine = getMyNotifs(session.role, me);
-  document.getElementById('bnav-push-count').textContent = mine.length;
-  document.getElementById('bnav-push-count').classList.toggle('hidden', mine.length === 0);
+  const badge = document.getElementById('bnav-push-count');
+
+  // Si el usuario ya está dentro de la pestaña Avisos, marcar todo como leído y ocultar el globo rojo
+  if (currentTab === 'push') {
+    markMyNotifsAsRead(session.role, me);
+  } else {
+    const readSet = getReadNotifIds(me.id);
+    const unreadCount = mine.filter(n => !readSet.has(n.id)).length;
+    if (badge) {
+      badge.textContent = unreadCount;
+      badge.classList.toggle('hidden', unreadCount === 0);
+    }
+  }
+
   if (!mine.length || !notifListenerArmed) return;
 
   const unseen = mine.find(n => !seenPushIds.has(n.id));
   if (unseen) {
     mine.forEach(n => seenPushIds.add(n.id));
-    document.getElementById('toast-badge').textContent = unseen.type || 'AVISO';
-    document.getElementById('toast-title').textContent = unseen.title;
-    document.getElementById('toast-body').textContent = unseen.body;
-    document.getElementById('push-toast').classList.remove('hidden');
-    AppAudio.playDriverAssignedUser();
+    showAppToast(unseen.type || 'AVISO', unseen.title, unseen.body, 'amber', 7000, true);
     SystemAlerts.notify(`🔔 ${unseen.title}`, unseen.body);
-    setTimeout(() => document.getElementById('push-toast').classList.add('hidden'), 7000);
   }
 }
 
@@ -6651,6 +6744,8 @@ function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 })();
 
 // ARRANQUE INICIAL
+updateApkBannerVisibility();
+document.addEventListener('deviceready', () => updateApkBannerVisibility(), false);
 applyTheme(localStorage.getItem('baratazo_theme') || 'light');
 populateSelects();
 refreshAllCaptchas();
