@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="manifest" href="manifest.json">
   <!-- Puente nativo Cordova (en web se ignora sin error; en APK activa funciones nativas) -->
-  <script src="cordova.js" defer></scri
+ <script src="cordova.js"></script>
   <title>Baratazo — Viajes desde $0.80 ¡Qué barato!</title>
  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
@@ -2553,10 +2553,19 @@ const SystemAlerts = {
     if (perm === 'granted') {
       this.notify('🔔 Alertas Baratazo Activadas', 'Recibirás avisos con sonido cuando lleguen viajes o cambie tu servicio.');
       AppAudio.playDriverAssignedUser();
-    } else {
+   } else {
       showAppToast('PERMISOS', 'Permiso denegado', 'Actívalo en el candado junto a la barra de dirección del navegador.', 'red', 6000);
     }
   },
+  notify(title, body) {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        new Notification(title, { body, vibrate: [250, 120, 250], renotify: true, tag: 'baratazo-live' });
+      } catch (_) {}
+    }
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  }
+};
 
 // Mantiene la pantalla despierta (WakeLock) y un pulso de audio silencioso para que el timbre suene en 2do plano/bloqueado
 const BackgroundGuard = {
@@ -4974,8 +4983,12 @@ async function requestMandatoryGPS(silent = false) {
       enforceMandatoryGpsGate();
       showAppToast('GPS REQUERIDO', 'Activa tu ubicación', 'Concede permiso de GPS en tu dispositivo para ver tu posición y solicitar viajes.', 'red', 6000);
     }
-  }
+ }
 }
+
+let routeInputMode = 'pin';     // 'pin' | 'manual'
+let activePinTarget = 'origin'; // 'origin' | 'dest' | 'return'
+
 function selectServiceType(svcKey) {
   document.getElementById('req-service').value = svcKey;
   ['moto_taxi', 'moto_ida_vuelta', 'moto_delivery'].forEach(k => {
