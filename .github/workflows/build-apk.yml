@@ -1,4 +1,5 @@
-name: Compilar APK Baratazo (Cordova)
+name: Compilar APK Baratazo (Cordova Release)
+
 on:
   workflow_dispatch:
 
@@ -6,7 +7,8 @@ jobs:
   build-android:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
 
       - name: Configurar Node.js 20
         uses: actions/setup-node@v4
@@ -19,7 +21,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Preparar proyecto Cordova y compilar APK
+      - name: Preparar proyecto Cordova y compilar APK Release firmada
         run: |
           npm install -g cordova
           cordova create build_cordova com.baratazo.motos "Baratazo"
@@ -28,12 +30,42 @@ jobs:
           mkdir -p build_cordova/res
           cp icon-512.png build_cordova/res/icon.png
           cp config.xml build_cordova/config.xml
+
+          # Reusar tu llave baratazo.keystore si ya la subiste al repo; si no, crear una nueva
+          if [ -f baratazo.keystore ]; then
+            cp baratazo.keystore build_cordova/baratazo.keystore
+          else
+            keytool -genkey -v -keystore build_cordova/baratazo.keystore \
+              -alias baratazo -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass Baratazo2026Key -keypass Baratazo2026Key \
+              -dname "CN=Baratazo, OU=Movilidad, O=Baratazo Motos, L=Acarigua, S=Portuguesa, C=VE"
+          fi
+
+          cat << 'EOF' > build_cordova/build.json
+          {
+            "android": {
+              "release": {
+                "keystore": "baratazo.keystore",
+                "storePassword": "Baratazo2026Key",
+                "alias": "baratazo",
+                "password": "Baratazo2026Key",
+                "keystoreType": "",
+                "packageType": "apk"
+              }
+            }
+          }
+          EOF
+
           cd build_cordova
           cordova platform add android
-          cordova build android
+          cordova build android --release
+          cp platforms/android/app/build/outputs/apk/release/app-release.apk ../baratazo.apk
+          cp baratazo.keystore ../baratazo.keystore
 
-      - name: Subir APK lista para descargar
+      - name: Subir APK Release y llave de firma
         uses: actions/upload-artifact@v4
         with:
-          name: Baratazo-APK
-          path: build_cordova/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          name: Baratazo-Release-APK
+          path: |
+            baratazo.apk
+            baratazo.keystore
