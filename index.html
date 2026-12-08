@@ -529,21 +529,71 @@
           </div>
         </div>
 
-        <!-- Tarjeta Auth -->
+        <!-- Tarjeta Auth (Flujo en 2 Pasos: Rol -> Iniciar Sesión / Registrarse) -->
         <div class="auth-card-anim bz-card p-4 shadow-md space-y-4">
-          <div class="grid grid-cols-3 gap-1 bz-soft p-1 text-xs font-bold">
-            <button id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl bz-btn-primary shadow-sm flex items-center justify-center gap-1">
-              <i data-lucide="log-in" class="w-3.5 h-3.5"></i><span>Ingresar</span>
-            </button>
-            <button id="tab-user" onclick="switchAuthTab('user')" class="py-2.5 rounded-xl bz-muted flex items-center justify-center gap-1">
-              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>Cliente</span>
-            </button>
-            <button id="tab-driver" onclick="switchAuthTab('driver')" class="py-2.5 rounded-xl bz-muted flex items-center justify-center gap-1">
-              <i data-lucide="bike" class="w-3.5 h-3.5"></i><span>Moto</span>
-            </button>
+
+          <!-- PASO 1: ELEGIR PASAJEROS O CONDUCTORES -->
+          <div id="auth-role-picker" class="space-y-3">
+            <div class="text-center space-y-0.5">
+              <h3 class="font-extrabold text-sm">¿Cómo deseas entrar a Baratazo?</h3>
+              <p class="text-[11px] bz-muted">Selecciona tu perfil para iniciar sesión o registrarte</p>
+            </div>
+            <div class="grid grid-cols-1 gap-2.5">
+              <button type="button" onclick="selectAuthRole('user')" class="svc-card text-left flex items-center justify-between gap-3 hover:border-amber-400">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow">
+                    <i data-lucide="user" class="w-6 h-6"></i>
+                  </div>
+                  <div>
+                    <div class="font-extrabold text-base leading-tight">Pasajeros</div>
+                    <div class="text-xs bz-muted mt-0.5">Pide moto taxi o delivery desde $0.80</div>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 bz-muted shrink-0"></i>
+              </button>
+
+              <button type="button" onclick="selectAuthRole('driver')" class="svc-card text-left flex items-center justify-between gap-3 hover:border-amber-400">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow">
+                    <i data-lucide="bike" class="w-6 h-6"></i>
+                  </div>
+                  <div>
+                    <div class="font-extrabold text-base leading-tight">Conductores</div>
+                    <div class="text-xs bz-muted mt-0.5">Trabaja con tu moto y gana el 80% neto</div>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 bz-muted shrink-0"></i>
+              </button>
+            </div>
+
+            <a href="https://wa.me/584262333684?text=Hola%20Soporte%20Baratazo%2C%20necesito%20ayuda%20para%20ingresar." target="_blank" class="w-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> Soporte WhatsApp: 0426-2333684
+            </a>
           </div>
-<!-- 1A. INICIAR SESIÓN CON CORREO ELECTRÓNICO -->
-          <div id="form-login" class="space-y-3">
+
+          <!-- PASO 2: OPCIONES DEL ROL ELEGIDO (INICIAR SESIÓN / REGISTRARSE) -->
+          <div id="auth-action-shell" class="hidden space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="backToAuthRoles()" class="bz-soft px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 hover:border-amber-400">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Cambiar
+              </button>
+              <span id="auth-selected-role-pill" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-900">
+                Pasajeros
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 bz-soft p-1 text-xs font-extrabold">
+              <button type="button" id="tab-action-login" onclick="switchRoleAction('login')" class="py-2.5 rounded-xl bz-btn-primary shadow-sm flex items-center justify-center gap-1.5">
+                <i data-lucide="log-in" class="w-3.5 h-3.5"></i><span>Iniciar Sesión</span>
+              </button>
+              <button type="button" id="tab-action-register" onclick="switchRoleAction('register')" class="py-2.5 rounded-xl bz-muted flex items-center justify-center gap-1.5">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>Registrarse</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 1A. INICIAR SESIÓN CON CORREO ELECTRÓNICO -->
+          <div id="form-login" class="hidden space-y-3">
             <div>
               <label class="text-[11px] font-bold bz-muted uppercase block mb-1">Correo Electrónico Registrado</label>
               <input id="login-email" type="email" placeholder="ejemplo@gmail.com" class="bz-input font-semibold" />
@@ -551,6 +601,11 @@
             <div>
               <label class="text-[11px] font-bold bz-muted uppercase block mb-1">Clave de Acceso</label>
               <input id="login-pass" type="password" placeholder="Ingresa tu clave" class="bz-input" />
+              <div class="flex justify-end mt-1.5">
+                <button type="button" onclick="openResetPassModal()" class="text-[11px] font-extrabold text-amber-600 hover:underline flex items-center gap-1">
+                  <i data-lucide="key-round" class="w-3 h-3"></i> ¿Olvidaste tu contraseña?
+                </button>
+              </div>
             </div>
 
             <!-- CAPTCHA -->
@@ -1947,6 +2002,73 @@
           <i data-lucide="send" class="w-4 h-4"></i>
         </button>
       </form>
+    </div>
+  </div>
+<!-- ===================================================== -->
+  <!-- MODAL: RECUPERAR / ACTUALIZAR CONTRASEÑA (FIREBASE)   -->
+  <!-- ===================================================== -->
+  <div id="modal-reset-pass" class="hidden fixed inset-0 bg-slate-950/85 z-[95] flex items-center justify-center p-4">
+    <div class="bz-card max-w-sm w-full p-5 space-y-3.5 border-t-4 border-amber-500 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-sm flex items-center gap-1.5">
+          <i data-lucide="key-round" class="w-4 h-4 text-amber-500"></i> Recuperar Contraseña
+        </h3>
+        <button type="button" onclick="closeModal('modal-reset-pass')" class="bz-muted font-bold text-lg">✕</button>
+      </div>
+
+      <p class="text-xs bz-muted leading-relaxed">
+        Escribe el <b>correo electrónico</b> con el que te registraste en Baratazo. Firebase te enviará un enlace seguro para crear una contraseña nueva.
+      </p>
+
+      <div>
+        <label class="text-[11px] font-bold bz-muted uppercase block mb-1">Correo Electrónico</label>
+        <input id="reset-pass-email" type="email" placeholder="tucorreo@gmail.com" class="bz-input font-semibold" />
+      </div>
+
+      <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 text-[11px] bz-muted">
+        💡 Si no ves el correo en tu bandeja principal tras 1 minuto, revisa la carpeta de <b>Spam / Correo no deseado</b>.
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('modal-reset-pass')" class="flex-1 bz-soft py-2.5 rounded-xl text-xs font-bold">
+          Cancelar
+        </button>
+        <button type="button" id="btn-send-reset" onclick="sendPasswordReset()" class="flex-1 bz-btn-primary py-2.5 rounded-xl text-xs font-extrabold shadow">
+          Enviar Enlace
+        </button>
+      </div>
+    </div>
+  </div>
+<!-- ===================================================== -->
+  <!-- PANTALLA OBLIGATORIA: ACTIVAR GPS AL INICIAR SESIÓN   -->
+  <!-- ===================================================== -->
+  <div id="modal-gps-gate" class="hidden fixed inset-0 bg-slate-950/92 backdrop-blur-sm z-[160] flex items-center justify-center p-5">
+    <div class="bz-card max-w-sm w-full p-6 text-center space-y-4 border-t-4 border-emerald-500 shadow-2xl">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
+        <i data-lucide="locate-fixed" class="w-9 h-9"></i>
+      </div>
+
+      <span class="inline-block text-[10px] font-black bg-emerald-600 text-white px-3 py-1 rounded-full uppercase tracking-wider">
+        Paso Obligatorio
+      </span>
+
+      <h3 class="font-extrabold text-lg leading-snug">
+        Activa tu GPS y marca tu ubicación
+      </h3>
+
+      <p class="text-xs bz-muted leading-relaxed">
+        Para poder solicitar viajes, ver tu posición real en el mapa y conectarte con conductores en Acarigua–Araure, debes activar la ubicación GPS primero.
+      </p>
+
+      <div id="gps-gate-error" class="hidden bg-red-500/15 border border-red-500/40 text-red-600 rounded-xl p-3 text-xs font-semibold text-left"></div>
+
+      <button type="button" id="btn-gps-gate-activate" onclick="activateMandatoryGpsFromGate()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-xl font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition">
+        <i data-lucide="map-pin" class="w-4 h-4"></i> Activar GPS y Marcar Mi Ubicación
+      </button>
+
+      <button type="button" onclick="logout()" class="text-[11px] bz-muted underline font-semibold">
+        Cerrar sesión
+      </button>
     </div>
   </div>
 <script>
@@ -3608,17 +3730,111 @@ function refreshAllCaptchas() {
   drawCaptcha('cap-driver', 'driver');
 }
 
-function switchAuthTab(tab) {
-  ['login', 'user', 'driver'].forEach(t => {
-    document.getElementById(`form-${t}`).classList.toggle('hidden', t !== tab);
-    const btn = document.getElementById(`tab-${t}`);
-    btn.className = t === tab
-      ? 'py-2.5 rounded-xl bz-btn-primary shadow-sm flex items-center justify-center gap-1'
-      : 'py-2.5 rounded-xl bz-muted flex items-center justify-center gap-1';
+let selectedAuthRole = null; // 'user' | 'driver'
+
+function selectAuthRole(role, defaultAction = 'login') {
+  selectedAuthRole = role;
+  document.getElementById('auth-role-picker')?.classList.add('hidden');
+  document.getElementById('auth-action-shell')?.classList.remove('hidden');
+
+  const pill = document.getElementById('auth-selected-role-pill');
+  if (pill) {
+    if (role === 'driver') {
+      pill.textContent = '🏍️ Conductores';
+      pill.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-900';
+    } else {
+      pill.textContent = '🧍 Pasajeros';
+      pill.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+    }
+  }
+  switchRoleAction(defaultAction);
+}
+
+function backToAuthRoles() {
+  selectedAuthRole = null;
+  document.getElementById('auth-role-picker')?.classList.remove('hidden');
+  document.getElementById('auth-action-shell')?.classList.add('hidden');
+  ['form-login', 'form-user', 'form-driver'].forEach(id => {
+    document.getElementById(id)?.classList.add('hidden');
   });
-  refreshAllCaptchas();
-  if (tab === 'driver') renderRandomDriverQuiz();
   refreshIcons();
+}
+
+function switchRoleAction(action) {
+  const role = selectedAuthRole || 'user';
+  const showLogin = action === 'login';
+
+  document.getElementById('form-login')?.classList.toggle('hidden', !showLogin);
+  document.getElementById('form-user')?.classList.toggle('hidden', showLogin || role !== 'user');
+  document.getElementById('form-driver')?.classList.toggle('hidden', showLogin || role !== 'driver');
+
+  const btnLogin = document.getElementById('tab-action-login');
+  const btnReg = document.getElementById('tab-action-register');
+  if (btnLogin && btnReg) {
+    btnLogin.className = showLogin
+      ? 'py-2.5 rounded-xl bz-btn-primary shadow-sm flex items-center justify-center gap-1.5'
+      : 'py-2.5 rounded-xl bz-muted flex items-center justify-center gap-1.5';
+    btnReg.className = !showLogin
+      ? 'py-2.5 rounded-xl bz-btn-primary shadow-sm flex items-center justify-center gap-1.5'
+      : 'py-2.5 rounded-xl bz-muted flex items-center justify-center gap-1.5';
+  }
+
+  refreshAllCaptchas();
+  if (!showLogin && role === 'driver') {
+    setDriverPhase(1);
+    renderRandomDriverQuiz();
+  }
+  refreshIcons();
+}
+
+// Compatibilidad automática con enlaces de referidos (?ref=ID)
+function switchAuthTab(tab) {
+  if (tab === 'user') return selectAuthRole('user', 'register');
+  if (tab === 'driver') return selectAuthRole('driver', 'register');
+  return selectAuthRole(selectedAuthRole || 'user', 'login');
+}
+
+function openResetPassModal() {
+  const typedEmail = document.getElementById('login-email')?.value.trim() || '';
+  const resetInput = document.getElementById('reset-pass-email');
+  if (resetInput) resetInput.value = typedEmail;
+  openModal('modal-reset-pass');
+  setTimeout(() => resetInput?.focus(), 150);
+}
+
+async function sendPasswordReset() {
+  const email = (document.getElementById('reset-pass-email')?.value || '').trim().toLowerCase();
+  if (!email || !email.includes('@')) {
+    return showAppToast('RECUPERAR CLAVE', 'Correo inválido', 'Ingresa un correo electrónico válido para enviar el enlace.', 'amber', 4500);
+  }
+  if (!USE_FIREBASE || !fsAuth) {
+    return showAppToast('MODO LOCAL', 'Firebase inactivo', 'La recuperación por correo solo funciona con Firebase activo.', 'amber', 5000);
+  }
+
+  const btn = document.getElementById('btn-send-reset');
+  if (btn) { btn.disabled = true; btn.textContent = 'Enviando...'; }
+
+  try {
+    fsAuth.languageCode = 'es';
+    await fsAuth.sendPasswordResetEmail(email);
+    closeModal('modal-reset-pass');
+    showAppToast(
+      'CORREO ENVIADO',
+      '✅ Revisa tu correo electrónico',
+      `Enviamos un enlace a ${email} para crear tu nueva contraseña. Revisa también Spam.`,
+      'emerald',
+      8500,
+      true
+    );
+  } catch (e) {
+    let msg = 'No se pudo enviar el correo. Intenta de nuevo en unos minutos.';
+    if (e.code === 'auth/user-not-found') msg = 'Ese correo no está registrado en Baratazo.';
+    else if (e.code === 'auth/invalid-email') msg = 'El formato del correo electrónico no es válido.';
+    else if (e.code === 'auth/too-many-requests') msg = 'Demasiados intentos. Espera unos minutos antes de reintentar.';
+    showAppToast('RECUPERAR CLAVE', 'No se pudo enviar', msg, 'red', 6500);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Enviar Enlace'; }
+  }
 }
 
 function setDriverPhase(step) {
@@ -4203,6 +4419,7 @@ function onStateUpdated() {
       setTimeout(() => { if (userMap) userMap.invalidateSize(); }, 250);
     }
     switchAppTab(currentTab || 'home');
+    enforceMandatoryGpsGate();
   }
 
  // Limpiar automáticamente notificaciones mayores a 24 horas
@@ -4389,6 +4606,117 @@ function showUserGpsOnBookingMap(coords, recenter = true) {
   if (recenter) userMap.setView(ll, 15);
 }
 
+function applyVerifiedGpsCoords(coords, showSuccessToast = false) {
+  gpsReady = true;
+  myGpsCoords = { lat: coords.lat, lng: coords.lng };
+
+  // Cerrar bloqueo obligatorio y limpiar posibles errores previos
+  closeModal('modal-gps-gate');
+  document.getElementById('gps-gate-error')?.classList.add('hidden');
+
+  const banner = document.getElementById('gps-banner');
+  if (banner) {
+    banner.className = 'bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs';
+    banner.innerHTML = `<div class="flex items-center gap-2"><i data-lucide="locate-fixed" class="w-4 h-4 text-emerald-600 shrink-0"></i><span class="font-bold text-emerald-700">GPS Activo · Ubicación marcada</span></div><button type="button" onclick="showUserGpsOnBookingMap(myGpsCoords, true)" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg font-extrabold text-[10px] shrink-0">📍 Centrar</button>`;
+  }
+
+  if (session?.role === 'user') {
+    saveDoc('users', session.id, { liveCoords: myGpsCoords }).catch(() => {});
+    if (window.L) {
+      if (!userMap) initUserMap();
+      showUserGpsOnBookingMap(myGpsCoords, true);
+      // Marca automáticamente su ubicación real como Pin 1 (Origen) si aún no ha marcado uno
+      if (userMap && !originLatLng) {
+        placeOriginMarker(L.latLng(myGpsCoords.lat, myGpsCoords.lng), 'Mi Ubicación Actual (GPS)');
+        setActivePinTarget('dest');
+        const hint = document.getElementById('map-hint');
+        if (hint) {
+          hint.innerHTML = '✅ Tu ubicación actual (<b>1. Origen</b>) ya está marcada. Ahora toca el mapa para fijar tu <b>2. Destino</b>.';
+        }
+      }
+      setTimeout(() => userMap?.invalidateSize(), 200);
+    }
+  } else if (session?.role === 'driver') {
+    saveDoc('drivers', session.id, { lastCoords: myGpsCoords }).catch(() => {});
+    if (window.L && driverIdleMap && drvIdleMarker) {
+      drvIdleMarker.setLatLng([myGpsCoords.lat, myGpsCoords.lng]);
+      driverIdleMap.setView([myGpsCoords.lat, myGpsCoords.lng], 15);
+    }
+  }
+
+  if (showSuccessToast) {
+    showAppToast('GPS ACTIVADO', '📍 Ubicación marcada en el mapa', 'Tu posición real ya está fijada. Listo para usar Baratazo.', 'emerald', 4500, false);
+  }
+  refreshIcons();
+}
+
+function enforceMandatoryGpsGate() {
+  if (!session) return;
+  const me = getMe();
+  if (!me || me.status !== 'VERIFICADO') return;
+
+  if (gpsReady && myGpsCoords) {
+    applyVerifiedGpsCoords(myGpsCoords, false);
+    return;
+  }
+
+  // Mostrar pantalla obligatoria e intentar detectar GPS automáticamente al abrir
+  openModal('modal-gps-gate');
+  requestMandatoryGPS(true);
+}
+
+function activateMandatoryGpsFromGate() {
+  const btn = document.getElementById('btn-gps-gate-activate');
+  const errBox = document.getElementById('gps-gate-error');
+  if (errBox) errBox.classList.add('hidden');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '📡 Obteniendo ubicación GPS...';
+  }
+
+  if (!navigator.geolocation) {
+    if (errBox) {
+      errBox.textContent = 'Tu navegador o dispositivo no soporta geolocalización GPS.';
+      errBox.classList.remove('hidden');
+    }
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="map-pin" class="w-4 h-4"></i> Reintentar Activar GPS';
+      refreshIcons();
+    }
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="map-pin" class="w-4 h-4"></i> Activar GPS y Marcar Mi Ubicación';
+      }
+      applyVerifiedGpsCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }, true);
+    },
+    err => {
+      gpsReady = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="map-pin" class="w-4 h-4"></i> Reintentar Activar GPS';
+      }
+      if (errBox) {
+        let msg = 'No se pudo obtener tu ubicación. Enciende la Ubicación (GPS) en tu celular y pulsa Reintentar.';
+        if (err.code === 1) {
+          msg = 'Permiso de ubicación denegado. Toca el candado/ajustes arriba en tu navegador o en Ajustes de Android → Aplicaciones → Baratazo → Permisos → Ubicación (Permitir).';
+        } else if (err.code === 3) {
+          msg = 'El GPS tardó demasiado. Muévete cerca de una ventana o zona abierta y pulsa Reintentar.';
+        }
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+      }
+      refreshIcons();
+    },
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+  );
+}
+
 function requestMandatoryGPS(silent = false) {
   if (!navigator.geolocation) {
     if (!silent) showAppToast('GPS', 'Sin geolocalización', 'Tu navegador no soporta GPS.', 'amber');
@@ -4396,26 +4724,16 @@ function requestMandatoryGPS(silent = false) {
   }
   navigator.geolocation.getCurrentPosition(
     pos => {
-      gpsReady = true;
-      myGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      const banner = document.getElementById('gps-banner');
-      if (banner) {
-        banner.className = 'bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs';
-        banner.innerHTML = `<div class="flex items-center gap-2"><i data-lucide="locate-fixed" class="w-4 h-4 text-emerald-600 shrink-0"></i><span class="font-bold text-emerald-700">GPS Activo · Ubicación visible</span></div><button type="button" onclick="showUserGpsOnBookingMap(myGpsCoords, true)" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg font-extrabold text-[10px] shrink-0">📍 Centrar</button>`;
-        refreshIcons();
-      }
-      showUserGpsOnBookingMap(myGpsCoords, true);
-      if (session?.role === 'user') {
-        saveDoc('users', session.id, { liveCoords: myGpsCoords }).catch(() => {});
-      }
+      applyVerifiedGpsCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }, !silent);
     },
     err => {
       gpsReady = false;
       if (!silent) {
-        showAppToast('GPS REQUERIDO', 'Activa tu ubicación', 'Concede permiso de GPS en tu navegador para ver tu posición y pedir moto.', 'red', 6000);
+        enforceMandatoryGpsGate();
+        showAppToast('GPS REQUERIDO', 'Activa tu ubicación', 'Concede permiso de GPS para ver tu posición y solicitar viajes.', 'red', 6000);
       }
     },
-    { enableHighAccuracy: true, timeout: 10000 }
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
   );
 }
 let routeInputMode = 'pin';     // 'pin' | 'manual'
@@ -5139,9 +5457,9 @@ function clearAppliedPromo() {
 async function requestTrip() {
   const me = getMe();
   if (me.status !== 'VERIFICADO') return alert('Tu cuenta aún espera aprobación.');
-  if (!gpsReady) {
-    requestMandatoryGPS();
-    return alert('Debes activar tu GPS obligatoriamente antes de solicitar un viaje.');
+ if (!gpsReady || !myGpsCoords) {
+    enforceMandatoryGpsGate();
+    return showAppToast('GPS OBLIGATORIO', 'Activa tu GPS primero', 'Debes activar tu GPS y marcar tu ubicación antes de pedir moto.', 'red', 5500);
   }
   const svcKey = document.getElementById('req-service').value;
   const svc = SERVICE_RATES[svcKey];
