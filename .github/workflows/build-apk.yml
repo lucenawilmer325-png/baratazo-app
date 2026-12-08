@@ -21,7 +21,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Preparar proyecto Cordova y compilar APK Release firmada
+      - name: Preparar proyecto Cordova con plugins nativos y compilar APK Release
         run: |
           npm install -g cordova
           cordova create build_cordova com.baratazo.motos "Baratazo"
@@ -31,7 +31,6 @@ jobs:
           cp icon-512.png build_cordova/res/icon.png
           cp config.xml build_cordova/config.xml
 
-          # Reusar tu llave baratazo.keystore si ya la subiste al repo; si no, crear una nueva
           if [ -f baratazo.keystore ]; then
             cp baratazo.keystore build_cordova/baratazo.keystore
           else
@@ -58,6 +57,8 @@ jobs:
 
           cd build_cordova
           cordova platform add android
+          cordova plugin add cordova-plugin-geolocation
+          cordova plugin add cordova-plugin-android-permissions
           cordova build android --release
           cp platforms/android/app/build/outputs/apk/release/app-release.apk ../baratazo.apk
           cp baratazo.keystore ../baratazo.keystore
