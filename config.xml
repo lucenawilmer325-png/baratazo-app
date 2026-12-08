@@ -1,9 +1,16 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.baratazo.motos" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/cordova">
+<widget id="com.baratazo.motos" version="1.0.1" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/cordova">
     <name>Baratazo</name>
     <description>Moto Taxi y Moto Delivery en Acarigua-Araure desde $0.80</description>
     <author email="soporte@baratazo.app">Baratazo</author>
     <content src="index.html" />
+
+    <!-- Arranque instantáneo con tu logo de Baratazo (sin logo de Cordova) -->
+    <preference name="SplashScreenDelay" value="0" />
+    <preference name="AutoHideSplashScreen" value="true" />
+    <preference name="FadeSplashScreen" value="false" />
+    <preference name="AndroidWindowSplashScreenBackground" value="#0f172a" />
+    <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/icon.png" />
 
     <preference name="Scheme" value="https" />
     <preference name="Hostname" value="localhost" />
