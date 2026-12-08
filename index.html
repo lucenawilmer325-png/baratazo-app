@@ -13,16 +13,20 @@
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="manifest" href="manifest.json">
   <!-- Puente nativo Cordova (en web se ignora sin error; en APK activa funciones nativas) -->
-  <script src="cordova.js"></script>
+  <script src="cordova.js" defer></script>
   <title>Baratazo — Viajes desde $0.80 ¡Qué barato!</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+ <link rel="preconnect" href="https://cdn.tailwindcss.com" />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente en segundo plano: no frena el inicio de la APK -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- Iconos vectoriales profesionales Lucide -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <!-- Iconos Lucide sin bloquear el arranque -->
+  <script src="https://unpkg.com/lucide@latest" defer onload="if(window.lucide) lucide.createIcons();"></script>
   <!-- Firebase v10 Compat SDK (App + Auth + Firestore) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1870,7 +1874,42 @@
       </div>
     </div>
   </div>
-
+<!-- ===================================================== -->
+  <!-- MODAL: GUÍA RÁPIDA DE INSTALACIÓN APK (SIN ENREDOS)   -->
+  <!-- ===================================================== -->
+  <div id="modal-apk-help" class="hidden fixed inset-0 bg-slate-950/85 z-[90] flex items-center justify-center p-4">
+    <div class="bz-card max-w-sm w-full p-5 space-y-3 border-t-4 border-emerald-500 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-sm flex items-center gap-1.5 text-emerald-600">
+          <i data-lucide="download" class="w-4 h-4"></i> Descargando Baratazo.apk...
+        </h3>
+        <button onclick="closeModal('modal-apk-help')" class="bz-muted font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs bz-muted">Sigue estos 3 pasos rápidos para instalarla en segundos:</p>
+      <div class="space-y-2 text-xs">
+        <div class="bz-soft p-2.5">
+          <b>1. Abre el archivo descargado</b>
+          <p class="bz-muted text-[11px]">Cuando termine la descarga arriba, toca <b>Abrir</b> en <b>Baratazo.apk</b>.</p>
+        </div>
+        <div class="bz-soft p-2.5">
+          <b>2. Permite la instalación</b>
+          <p class="bz-muted text-[11px]">Si Android pregunta por Chrome, activa <b>"Permitir desde esta fuente"</b> y vuelve atrás.</p>
+        </div>
+        <div class="bz-soft p-2.5 border-l-4 border-amber-500">
+          <b>3. Si aparece aviso de Play Protect</b>
+          <p class="bz-muted text-[11px]">No necesitas pausarlo: solo toca <b>"Más detalles"</b> y luego <b>"Instalar de todas formas"</b>.</p>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <a href="./baratazo.apk" download="Baratazo.apk" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-extrabold text-center">
+          Descargar de nuevo
+        </a>
+        <button type="button" onclick="closeModal('modal-apk-help')" class="flex-1 bz-btn-primary py-2.5 rounded-xl text-xs font-extrabold">
+          ¡Entendido!
+        </button>
+      </div>
+    </div>
+  </div>
 <script>
 // =========================================================
 // CONFIGURACIÓN FIREBASE (BARATAZ0) Y CLOUDINARY (DBBUJ97TI)
@@ -2417,8 +2456,7 @@ function isRunningInsideApk() {
   return Boolean(
     window.cordova ||
     window.Capacitor ||
-    location.protocol === 'file:' ||
-    (location.hostname === 'localhost' && /Android/i.test(navigator.userAgent))
+    (/Android/i.test(navigator.userAgent) && location.hostname === 'localhost')
   );
 }
 
@@ -2426,32 +2464,23 @@ function updateApkBannerVisibility() {
   const apkBar = document.getElementById('apk-download-bar');
   const pwaBar = document.getElementById('pwa-top-bar');
   const inApk = isRunningInsideApk();
-  const alreadyDownloaded = localStorage.getItem('baratazo_apk_downloaded') === '1';
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
+  // En la web (Login y Pantalla Principal) el botón APK permanece SIEMPRE visible en Android y PC.
+  // Solo se oculta cuando el usuario ya está abriendo la App instalada (APK) o desde iPhone.
   if (apkBar) {
-    // Ocultar si ya está dentro de la APK, si ya la descargó, o si es iPhone (iOS no instala .apk)
-    apkBar.classList.toggle('hidden', inApk || alreadyDownloaded || isIos);
+    apkBar.classList.toggle('hidden', inApk || isIos);
   }
   if (pwaBar && inApk) {
-    // Dentro de la APK no hace falta "Añadir a pantalla principal"
     pwaBar.classList.add('hidden');
   }
 }
 
 function onApkDownloadClick() {
-  localStorage.setItem('baratazo_apk_downloaded', '1');
+  // Abre la guía visual de 3 pasos mientras se descarga baratazo.apk (sin ocultar el botón)
   setTimeout(() => {
-    updateApkBannerVisibility();
-    showAppToast(
-      'DESCARGANDO APK',
-      '📲 Instalando Baratazo Android',
-      'Cuando termine la descarga, abre el archivo Baratazo.apk y toca "Instalar" (si Android pide permiso, activa "Permitir desde esta fuente").',
-      'emerald',
-      9000,
-      true
-    );
-  }, 600);
+    openModal('modal-apk-help');
+  }, 450);
 }
 function openPwaSetupModal() {
   refreshPermissionsUI();
@@ -6779,4 +6808,4 @@ else {
 }
 </script>
 </body>
-</html>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+</html>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
