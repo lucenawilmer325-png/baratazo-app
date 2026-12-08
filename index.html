@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="manifest" href="manifest.json">
   <!-- Puente nativo Cordova (en web se ignora sin error; en APK activa funciones nativas) -->
-  <script src="cordova.js" defer></script>
+  <script src="cordova.js" defer></scri
   <title>Baratazo — Viajes desde $0.80 ¡Qué barato!</title>
  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
@@ -2533,26 +2533,23 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 }
 
 const SystemAlerts = {
-  async requestNotifPermission() {
-    if (!('Notification' in window)) return alert('Tu navegador no soporta notificaciones del sistema.');
+ async requestNotifPermission() {
+    if (isRunningInsideApk()) {
+      await NativePerms.requestAllExtendedPermissions();
+      showAppToast('PERMISOS ANDROID', '✅ Permisos solicitados', 'Verifica que Notificaciones y Ubicación (Todo el tiempo) estén activas en Baratazo.', 'emerald', 6000);
+      refreshPermissionsUI();
+      return;
+    }
+    if (!('Notification' in window)) return showAppToast('ALERTAS', 'No compatible', 'Tu navegador no soporta notificaciones del sistema.', 'amber');
     const perm = await Notification.requestPermission();
     refreshPermissionsUI();
     if (perm === 'granted') {
       this.notify('🔔 Alertas Baratazo Activadas', 'Recibirás avisos con sonido cuando lleguen viajes o cambie tu servicio.');
       AppAudio.playDriverAssignedUser();
     } else {
-      alert('Permiso denegado. Actívalo en el candado junto a la barra de dirección del navegador.');
+      showAppToast('PERMISOS', 'Permiso denegado', 'Actívalo en el candado junto a la barra de dirección del navegador.', 'red', 6000);
     }
   },
-  notify(title, body) {
-    if ('Notification' in window && Notification.permission === 'granted') {
-      try {
-        new Notification(title, { body, vibrate: [250, 120, 250], renotify: true, tag: 'baratazo-live' });
-      } catch (_) {}
-    }
-    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-  }
-};
 
 // Mantiene la pantalla despierta (WakeLock) y un pulso de audio silencioso para que el timbre suene en 2do plano/bloqueado
 const BackgroundGuard = {
@@ -2691,6 +2688,113 @@ async function downloadBaratazoApk(event) {
   document.body.removeChild(link);
 
   setTimeout(() => openModal('modal-apk-help'), 450);
+}
+// =========================================================
+// GESTOR DE PERMISOS NATIVOS ANDROID (APK CORDOVA)
+// =========================================================
+let cordovaDeviceReady = false;
+document.addEventListener('deviceready', () => {
+  cordovaDeviceReady = true;
+  updateApkBannerVisibility();
+}, false);
+
+function waitForCordovaReady(timeoutMs = 3500) {
+  if (!isRunningInsideApk() || cordovaDeviceReady) return Promise.resolve();
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    document.addEventListener('deviceready', finish, { once: true });
+    setTimeout(finish, timeoutMs);
+  });
+}
+
+const NativePerms = {
+  getApi() {
+    return window.cordova?.plugins?.permissions || null;
+  },
+  requestList(list) {
+    return new Promise(resolve => {
+      const api = this.getApi();
+      if (!api) return resolve(true);
+      try {
+        api.requestPermissions(
+          list,
+          status => resolve(!!status?.hasPermission),
+          () => resolve(false)
+        );
+      } catch (_) {
+        resolve(false);
+      }
+    });
+  },
+  requestOne(perm) {
+    return new Promise(resolve => {
+      const api = this.getApi();
+      if (!api) return resolve(true);
+      try {
+        api.checkPermission(
+          perm,
+          st => {
+            if (st?.hasPermission) return resolve(true);
+            api.requestPermission(
+              perm,
+              res => resolve(!!res?.hasPermission),
+              () => resolve(false)
+            );
+          },
+          () => resolve(false)
+        );
+      } catch (_) {
+        resolve(false);
+      }
+    });
+  },
+  // 1. Pide GPS preciso + aproximado antes de consultar coordenadas en la APK
+  async ensureGpsPermission() {
+    await waitForCordovaReady();
+    if (!this.getApi()) return true;
+    const fineOk = await this.requestOne('android.permission.ACCESS_FINE_LOCATION');
+    if (fineOk) return true;
+    return await this.requestOne('android.permission.ACCESS_COARSE_LOCATION');
+  },
+  // 2. Pide Notificaciones (Android 13+), Cámara y Ubicación en 2do Plano
+  async requestAllExtendedPermissions() {
+    await waitForCordovaReady();
+    if (!this.getApi()) return;
+    await this.requestList([
+      'android.permission.POST_NOTIFICATIONS',
+      'android.permission.CAMERA'
+    ]);
+    // Android 11+ exige pedir ACCESS_BACKGROUND_LOCATION en un paso aparte, solo después de aprobar el GPS normal
+    await this.requestOne('android.permission.ACCESS_BACKGROUND_LOCATION');
+  }
+};
+
+// Obtiene ubicación con respaldo automático (primero GPS satelital preciso; si tarda bajo techo, usa ubicación por red/Wi-Fi)
+async function getGeoPositionSmart(timeoutHigh = 9000) {
+  const permOk = await NativePerms.ensureGpsPermission();
+  if (!permOk) {
+    const err = new Error('Permiso de ubicación denegado por Android.');
+    err.code = 1;
+    throw err;
+  }
+  if (!navigator.geolocation) {
+    const err = new Error('Geolocalización no disponible.');
+    err.code = 2;
+    throw err;
+  }
+
+  const readOnce = (opts) => new Promise((res, rej) => {
+    navigator.geolocation.getCurrentPosition(res, rej, opts);
+  });
+
+  try {
+    return await readOnce({ enableHighAccuracy: true, timeout: timeoutHigh, maximumAge: 15000 });
+  } catch (e) {
+    if (e && e.code === 1) throw e; // Si el usuario rechazó el permiso, no reintentar
+    // Respaldo rápido por red/Wi-Fi para interiores
+    return await readOnce({ enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+  }
 }
 function openPwaSetupModal() {
   refreshPermissionsUI();
@@ -4665,80 +4769,59 @@ function enforceMandatoryGpsGate() {
   requestMandatoryGPS(true);
 }
 
-function activateMandatoryGpsFromGate() {
+async function activateMandatoryGpsFromGate() {
   const btn = document.getElementById('btn-gps-gate-activate');
   const errBox = document.getElementById('gps-gate-error');
   if (errBox) errBox.classList.add('hidden');
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = '📡 Obteniendo ubicación GPS...';
+    btn.innerHTML = '📡 Activando GPS y permisos...';
   }
 
-  if (!navigator.geolocation) {
-    if (errBox) {
-      errBox.textContent = 'Tu navegador o dispositivo no soporta geolocalización GPS.';
-      errBox.classList.remove('hidden');
+  try {
+    const pos = await getGeoPositionSmart(10000);
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="map-pin" class="w-4 h-4"></i> Activar GPS y Marcar Mi Ubicación';
     }
+    applyVerifiedGpsCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }, true);
+
+    // En APK, tras activar el GPS normal, pedir también Notificaciones Push, Cámara y 2do Plano
+    if (isRunningInsideApk()) {
+      setTimeout(() => NativePerms.requestAllExtendedPermissions(), 900);
+    }
+  } catch (err) {
+    gpsReady = false;
     if (btn) {
       btn.disabled = false;
       btn.innerHTML = '<i data-lucide="map-pin" class="w-4 h-4"></i> Reintentar Activar GPS';
-      refreshIcons();
     }
-    return;
+    if (errBox) {
+      let msg = 'No se pudo obtener tu ubicación. Enciende la Ubicación (GPS) en la barra superior de tu teléfono y pulsa Reintentar.';
+      if (err?.code === 1) {
+        msg = 'Permiso de ubicación denegado. En tu celular abre Ajustes → Aplicaciones → Baratazo → Permisos → Ubicación y selecciona "Permitir todo el tiempo" o "Mientras se usa".';
+      } else if (err?.code === 3) {
+        msg = 'El GPS tardó demasiado. Activa la Ubicación en tu celular, acércate a una zona abierta y pulsa Reintentar.';
+      }
+      errBox.textContent = msg;
+      errBox.classList.remove('hidden');
+    }
+    refreshIcons();
   }
-
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="map-pin" class="w-4 h-4"></i> Activar GPS y Marcar Mi Ubicación';
-      }
-      applyVerifiedGpsCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }, true);
-    },
-    err => {
-      gpsReady = false;
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="map-pin" class="w-4 h-4"></i> Reintentar Activar GPS';
-      }
-      if (errBox) {
-        let msg = 'No se pudo obtener tu ubicación. Enciende la Ubicación (GPS) en tu celular y pulsa Reintentar.';
-        if (err.code === 1) {
-          msg = 'Permiso de ubicación denegado. Toca el candado/ajustes arriba en tu navegador o en Ajustes de Android → Aplicaciones → Baratazo → Permisos → Ubicación (Permitir).';
-        } else if (err.code === 3) {
-          msg = 'El GPS tardó demasiado. Muévete cerca de una ventana o zona abierta y pulsa Reintentar.';
-        }
-        errBox.textContent = msg;
-        errBox.classList.remove('hidden');
-      }
-      refreshIcons();
-    },
-    { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
-  );
 }
 
-function requestMandatoryGPS(silent = false) {
-  if (!navigator.geolocation) {
-    if (!silent) showAppToast('GPS', 'Sin geolocalización', 'Tu navegador no soporta GPS.', 'amber');
-    return;
+async function requestMandatoryGPS(silent = false) {
+  try {
+    const pos = await getGeoPositionSmart(9000);
+    applyVerifiedGpsCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }, !silent);
+  } catch (err) {
+    gpsReady = false;
+    if (!silent) {
+      enforceMandatoryGpsGate();
+      showAppToast('GPS REQUERIDO', 'Activa tu ubicación', 'Concede permiso de GPS en tu dispositivo para ver tu posición y solicitar viajes.', 'red', 6000);
+    }
   }
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      applyVerifiedGpsCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }, !silent);
-    },
-    err => {
-      gpsReady = false;
-      if (!silent) {
-        enforceMandatoryGpsGate();
-        showAppToast('GPS REQUERIDO', 'Activa tu ubicación', 'Concede permiso de GPS para ver tu posición y solicitar viajes.', 'red', 6000);
-      }
-    },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-  );
 }
-let routeInputMode = 'pin';     // 'pin' | 'manual'
-let activePinTarget = 'origin'; // 'origin' | 'dest' | 'return'
-
 function selectServiceType(svcKey) {
   document.getElementById('req-service').value = svcKey;
   ['moto_taxi', 'moto_ida_vuelta', 'moto_delivery'].forEach(k => {
