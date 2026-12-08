@@ -1889,6 +1889,66 @@
       </div>
     </div>
   </div>
+<!-- ===================================================== -->
+  <!-- BOTÓN FLOTANTE: BARATAZO COPILOT (ASISTENTE IA)       -->
+  <!-- ===================================================== -->
+  <button type="button" id="bz-copilot-fab" onclick="BaratazoCopilot.open()" title="Asistente Baratazo Copilot"
+    class="fixed bottom-20 right-4 z-[95] flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-amber-300 border-2 border-amber-400/80 pl-3 pr-3.5 py-2.5 rounded-full shadow-2xl transition active:scale-95">
+    <span class="relative flex h-3 w-3">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+    </span>
+    <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+    <span class="text-xs font-extrabold tracking-tight text-white">Asistente</span>
+  </button>
+
+  <!-- ===================================================== -->
+  <!-- MODAL CHAT: BARATAZO COPILOT                          -->
+  <!-- ===================================================== -->
+  <div id="modal-copilot" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-[130] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bz-card w-full max-w-md h-[86dvh] sm:h-[600px] flex flex-col overflow-hidden shadow-2xl rounded-b-none sm:rounded-3xl border-t-4 border-amber-400">
+
+      <!-- Cabecera Copilot -->
+      <div class="app-header text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shadow-lg shrink-0">
+            <i data-lucide="bot" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h3 class="font-extrabold text-sm leading-none">Baratazo Copilot</h3>
+              <span class="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-1.5 py-0.5 rounded-full font-bold">EN LÍNEA</span>
+            </div>
+            <p class="text-[11px] text-white/75 mt-1">Asistente experto 24/7 · Acarigua–Araure</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="BaratazoCopilot.escalateNow()" title="Hablar directo con Administración"
+            class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold flex items-center gap-1 shadow">
+            <i data-lucide="headphones" class="w-3.5 h-3.5"></i> Admin
+          </button>
+          <button type="button" onclick="BaratazoCopilot.close()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Chips de preguntas rápidas (se adaptan según Cliente / Conductor / Visitante) -->
+      <div id="copilot-chips" class="px-3 py-2 border-b flex gap-1.5 overflow-x-auto shrink-0" style="border-color: var(--border-col); background: var(--bg-soft)"></div>
+
+      <!-- Área de conversación -->
+      <div id="copilot-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs"></div>
+
+      <!-- Barra de escritura -->
+      <form onsubmit="BaratazoCopilot.handleSubmit(event)" class="p-3 border-t flex items-center gap-2 shrink-0" style="border-color: var(--border-col); background: var(--bg-card)">
+        <input id="copilot-input" type="text" autocomplete="off" placeholder="Pregúntame lo que necesites de Baratazo..."
+          class="bz-input py-2.5 text-xs flex-1" />
+        <button type="submit" class="bz-btn-primary w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </div>
 <script>
 // =========================================================
 // CONFIGURACIÓN FIREBASE (BARATAZ0) Y CLOUDINARY (DBBUJ97TI)
@@ -6807,7 +6867,340 @@ function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     }
   } catch (_) {}
 })();
+// =========================================================
+// BARATAZO COPILOT — ASISTENTE EXPERTO CON ESCALAMIENTO ADMIN
+// =========================================================
+const BaratazoCopilot = {
+  initialized: false,
+  adminPhone: '584262333684',
 
+  normalize(txt) {
+    return String(txt || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  },
+
+  escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  },
+
+  buildAdminWaLink(userQuestion) {
+    const me = typeof getMe === 'function' ? getMe() : null;
+    const roleLabel = session?.role === 'driver' ? 'Conductor Moto' : (session?.role === 'user' ? 'Cliente' : 'Visitante');
+    const who = me ? `${me.name} (${roleLabel} · Tel: ${me.phone || '--'})` : roleLabel;
+    const msg = `Hola Administración Baratazo, vengo del Asistente Copilot.\nUsuario: ${who}\nConsulta / Caso: ${userQuestion || 'Necesito atención directa de un administrador.'}`;
+    return `https://wa.me/${this.adminPhone}?text=${encodeURIComponent(msg)}`;
+  },
+
+  open() {
+    openModal('modal-copilot');
+    this.renderChips();
+    if (!this.initialized) {
+      this.initialized = true;
+      const me = typeof getMe === 'function' ? getMe() : null;
+      const saludo = me ? `¡Hola <b>${this.escapeHtml(me.name.split(' ')[0])}</b>! ` : '¡Hola! ';
+      this.appendBotMessage(
+        `${saludo}Soy <b>Baratazo Copilot</b> 🤖.<br><br>Conozco todo sobre tarifas, BCV, recargas Pago Móvil, cómo pedir moto o delivery, código PIN, nómina de conductores, referidos, APK y emergencias. ¿En qué te ayudo hoy?`
+      );
+    }
+    setTimeout(() => document.getElementById('copilot-input')?.focus(), 180);
+  },
+
+  close() {
+    closeModal('modal-copilot');
+  },
+
+  escalateNow() {
+    const url = this.buildAdminWaLink('Solicito hablar directamente con Administración.');
+    window.open(url, '_blank');
+  },
+
+  renderChips() {
+    const box = document.getElementById('copilot-chips');
+    if (!box) return;
+    const role = session?.role || 'guest';
+    const chips = role === 'driver'
+      ? [
+          ['💰 Mi nómina 80%', '¿Cómo funciona la nómina del 80% y pagos en efectivo?'],
+          ['🔐 Código 4 dígitos', '¿Cómo uso el código de 4 dígitos y las etapas del viaje?'],
+          ['🚨 Botón SOS', '¿Cómo funciona el botón SOS y la reasignación?'],
+          ['🏆 Top 5 y Bonos', '¿Cómo funcionan los bonos y el Top 5 de conductores?'],
+          ['👨‍💼 Hablar con Admin', 'Quiero hablar con el administrador']
+        ]
+      : role === 'user'
+        ? [
+            ['💵 Tarifas y BCV', '¿Cuáles son las tarifas y la tasa BCV de hoy?'],
+            ['💳 Cómo recargar', '¿Cómo recargo saldo por Pago Móvil?'],
+            ['🏍️ Pedir Moto / PIN', '¿Cómo pido moto y para qué es el código de 4 dígitos?'],
+            ['🎁 Viajes gratis', '¿Cómo gano viajes gratis con referidos y promociones?'],
+            ['📲 Instalar APK', '¿Cómo descargo e instalo la APK en Android?']
+          ]
+        : [
+            ['💵 Tarifas', '¿Cuánto cuestan los viajes en Baratazo?'],
+            ['📝 Cómo registrarme', '¿Cómo me registro como cliente o conductor de moto?'],
+            ['📲 Descargar APK', '¿Cómo descargo e instalo la APK si sale Play Protect?'],
+            ['💳 Pago Móvil', '¿Cuáles son los datos de Pago Móvil y recargas?'],
+            ['👨‍💼 Hablar con Admin', 'Quiero hablar con el administrador']
+          ];
+
+    box.innerHTML = chips.map(([lbl, q]) => `
+      <button type="button" onclick="BaratazoCopilot.send('${q.replace(/'/g, "\\'")}')"
+        class="shrink-0 bz-card px-2.5 py-1.5 text-[11px] font-bold hover:border-amber-400 transition whitespace-nowrap">
+        ${lbl}
+      </button>`).join('');
+  },
+
+  handleSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById('copilot-input');
+    const txt = (input?.value || '').trim();
+    if (!txt) return;
+    input.value = '';
+    this.send(txt);
+  },
+
+  appendUserMessage(text) {
+    const area = document.getElementById('copilot-messages');
+    if (!area) return;
+    const div = document.createElement('div');
+    div.className = 'flex justify-end';
+    div.innerHTML = `<div class="max-w-[84%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 font-semibold shadow-xs" style="background: var(--accent); color: var(--accent-ink);">${this.escapeHtml(text)}</div>`;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+  },
+
+  appendBotMessage(html, actions = []) {
+    const area = document.getElementById('copilot-messages');
+    if (!area) return;
+    const actHtml = actions.length ? `<div class="flex flex-wrap gap-1.5 pt-2 mt-2 border-t" style="border-color: var(--border-col)">
+      ${actions.map(a => a.href
+        ? `<a href="${a.href}" target="_blank" class="${a.cls || 'bg-emerald-600 hover:bg-emerald-700 text-white'} px-3 py-2 rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 shadow-xs">${a.label}</a>`
+        : `<button type="button" onclick="${a.onclick}" class="${a.cls || 'bz-btn-primary'} px-3 py-2 rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 shadow-xs">${a.label}</button>`
+      ).join('')}
+    </div>` : '';
+
+    const div = document.createElement('div');
+    div.className = 'flex justify-start';
+    div.innerHTML = `<div class="max-w-[90%] bz-soft px-3.5 py-2.5 leading-relaxed space-y-1 shadow-xs">${html}${actHtml}</div>`;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+    refreshIcons();
+  },
+
+  showTyping() {
+    const area = document.getElementById('copilot-messages');
+    if (!area) return;
+    const el = document.createElement('div');
+    el.id = 'copilot-typing';
+    el.className = 'flex justify-start';
+    el.innerHTML = `<div class="bz-soft px-3.5 py-2.5 text-[11px] bz-muted font-bold flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-full bg-amber-500 animate-bounce"></span>
+      <span class="w-2 h-2 rounded-full bg-amber-500 animate-bounce" style="animation-delay:.12s"></span>
+      <span class="w-2 h-2 rounded-full bg-amber-500 animate-bounce" style="animation-delay:.24s"></span>
+      <span>Analizando...</span>
+    </div>`;
+    area.appendChild(el);
+    area.scrollTop = area.scrollHeight;
+  },
+
+  hideTyping() {
+    document.getElementById('copilot-typing')?.remove();
+  },
+
+  // Detector de casos extremos, urgencias o solicitud expresa de hablar con humano/Admin
+  isExtremeOrEscalation(norm) {
+    const extremeTerms = [
+      'accidente', 'choque', 'choco', 'herido', 'ambulancia', 'policia', 'robo', 'robaron', 'asalto', 'peligro', 'amenaza',
+      'estafa', 'estafaron', 'fraude', 'denuncia', 'reclamo grave', 'queja grave', 'maltrato', 'acoso',
+      'objeto olvidado', 'olvide mi', 'se me quedo', 'perdi mi', 'deje mi', 'no me acredit', 'no llego mi recarga',
+      'no me depositaron', 'no me pagaron', 'cuenta suspendida', 'me suspendieron', 'me rechazaron', 'rechazado',
+      'bloquearon', 'sabotaje', 'devolucion', 'reembolso', 'hablar con admin', 'hablar con el admin',
+      'hablar con administrador', 'hablar con un humano', 'hablar con soporte', 'atencion humana', 'operador', 'asesor', 'contacto directo'
+    ];
+    return extremeTerms.some(t => norm.includes(t));
+  },
+
+  // Base de conocimiento completa y en vivo de toda la App Baratazo
+  getKnowledgeBase() {
+    const bcv = Number(state.settings?.bcvRate || 52.50);
+    const minMoto = Number(state.settings?.minMotoFareUsd || 0.80);
+    const me = typeof getMe === 'function' ? getMe() : null;
+    const role = session?.role || 'guest';
+
+    return [
+      {
+        id: 'saludo',
+        keywords: ['hola', 'buenas', 'buenos dias', 'buenas tardes', 'buenas noches', 'saludos', 'que tal', 'hey'],
+        answer: () => `¡Hola! Soy <b>Baratazo Copilot</b>. Pregúntame sobre tarifas, tasa BCV (hoy <b>Bs. ${bcv.toFixed(2)}</b>), recargas, registro, viajes, delivery, nómina o instalación de la APK.`
+      },
+      {
+        id: 'mi_cuenta_en_vivo',
+        keywords: ['mi saldo', 'cuanto tengo', 'mi cuenta', 'mi estado', 'estoy verificado', 'mi calificacion', 'mis viajes gratis', 'cuanto llevo'],
+        answer: () => {
+          if (!me) return `Aún no has iniciado sesión. Inicia sesión en la pestaña <b>Ingresar</b> con tu correo y clave para consultar tu saldo y estado en vivo.`;
+          if (role === 'driver') {
+            const bal = Number(me.dailyEarningsUsd || 0);
+            return `<b>Tu estado en vivo (Conductor):</b><br>• Estado: <b>${me.status}</b> (${me.isOnline ? '🟢 En Línea' : '⚪ Desconectado'})<br>• Nómina acumulada hoy (80%): <b>$${bal.toFixed(2)}</b> (Bs. ${fmtVes(bal * bcv)})<br>• Carreras hoy: <b>${me.tripsToday || 0}</b> · Moto: <b>${me.brandModel || 'Moto'} (${me.plate || '--'})</b>`;
+          }
+          const bal = Number(me.balanceUsd || 0);
+          const pendingRec = (state.recharges || []).find(r => r.userId === me.id && r.status === 'PENDIENTE');
+          return `<b>Tu estado en vivo (Cliente):</b><br>• Estado: <b>${me.status}</b><br>• Saldo disponible: <b>$${bal.toFixed(2)}</b> (Bs. ${fmtVes(bal * bcv)})<br>• Viajes gratis por referidos: <b>${Number(me.freeReferralTrips || 0)}</b>${pendingRec ? `<br>• ⏳ Tienes una recarga pendiente de <b>$${Number(pendingRec.usdAmount).toFixed(2)}</b> en verificación.` : ''}`;
+        }
+      },
+      {
+        id: 'tarifas_bcv',
+        keywords: ['tarifa', 'precio', 'cuesta', 'vale', 'bcv', 'dolar', 'bolivares', 'tasa', 'cuanto sale', 'barato', '0 80', '1 80'],
+        answer: () => `<b>Tarifas oficiales Baratazo (Acarigua–Araure):</b><br>• 🏍️ <b>Moto Taxi (Solo Ida):</b> $${minMoto.toFixed(2)} (Bs. ${fmtVes(minMoto * bcv)})<br>• 🔁 <b>Viaje Ida y Vuelta:</b> $1.80 (Bs. ${fmtVes(1.80 * bcv)})<br>• 📦 <b>Moto Delivery / Encomienda:</b> $1.00 (Bs. ${fmtVes(1.00 * bcv)})<br><br>💱 <b>Tasa BCV actual en la app:</b> Bs. ${bcv.toFixed(2)} por dólar.`
+      },
+      {
+        id: 'recargas_pago_movil',
+        keywords: ['recarga', 'recargar', 'pago movil', 'banco', 'venezuela', 'comprobante', 'referencia', 'billetera', 'saldo', 'pagar saldo', 'pendiente'],
+        answer: () => `<b>Cómo recargar tu saldo Baratazo:</b><br>1. En tu panel de Cliente pulsa <b>+ Recargar</b>.<br>2. Transfiere por <b>Pago Móvil</b>:<br>• Banco: <b>0102 · Banco de Venezuela</b><br>• Cédula: <b>V-27145645</b><br>• Teléfono: <b>04262333684</b><br>3. Elige el monto rápido (<b>$1, $3, $5 o $10</b>) para ver el monto exacto en Bolívares BCV, escribe el <b>N° de referencia</b> y sube la captura.<br>4. Tu recarga quedará en verificación (incluso si sales de la app) y al ser aprobada por Administración se acredita en tiempo real.<br><br><i>Nota: Las recargas acreditadas son de uso exclusivo en la app y no admiten devolución en efectivo.</i>`,
+        actions: () => role === 'user' ? [{ label: '💳 Abrir Recargas', onclick: 'BaratazoCopilot.close(); openRechargeModal();' }] : []
+      },
+      {
+        id: 'pedir_moto_ruta',
+        keywords: ['pedir moto', 'solicitar', 'como viajo', 'pin en mapa', 'seleccion manual', 'origen', 'destino', 'gps', '59', '10 segundos', 'confirmacion'],
+        answer: () => `<b>Cómo pedir un viaje paso a paso:</b><br>1. Activa tu <b>GPS</b> (es obligatorio para ver tu punto azul en el mapa).<br>2. Elige el servicio: <b>Moto Taxi ($0.80)</b>, <b>Ida y Vuelta ($1.80)</b> o <b>Delivery ($1.00)</b>.<br>3. Marca tu ruta con <b>Pin en Mapa</b> (tocando o arrastrando pines) o con <b>Selección Manual</b> de zonas de Acarigua–Araure.<br>4. Elige pagar con <b>Saldo Baratazo</b> (se descuenta solo al finalizar) o <b>Efectivo</b>.<br>5. Al pedir moto corre un conteo de <b>59 segundos</b>. Al asignarse el motorizado verás su foto, placa y reputación, y ambos tienen <b>10 segundos</b> para confirmar.`
+      },
+      {
+        id: 'pin_codigo_cancelar',
+        keywords: ['codigo', '4 digitos', 'pin', 'abordaje', 'cancelar', 'cancelacion', 'anular viaje'],
+        answer: () => `<b>Código de Seguridad (4 dígitos) y Cancelación:</b><br>• Al iniciar el viaje el cliente ve un <b>código único de 4 dígitos</b>.<br>• Dáselo al motorizado <b>únicamente cuando esté frente a ti</b> para que inicie la ruta al destino.<br>• <b>Regla de cancelación:</b> El cliente solo puede cancelar mientras el motorizado <b>no haya validado el PIN</b>. Una vez validado el PIN, únicamente el conductor puede cancelar el servicio en caso de inconveniente.`
+      },
+      {
+        id: 'delivery_encomienda',
+        keywords: ['delivery', 'encomienda', 'paquete', 'envio', 'negocio', 'local', 'receptor', 'tienda'],
+        answer: () => `<b>Moto Delivery / Encomiendas ($1.00):</b><br>Selecciona <b>Moto Delivery</b>, marca el punto de recogida y el de entrega, e indica:<br>• Nombre del <b>negocio o local</b>.<br>• Descripción de lo que se recoge y entrega.<br>• <b>Nombre y teléfono</b> de la persona que recibe.<br>El motorizado solo entrega a la persona autorizada y puedes seguir la moto en vivo en el mapa.`
+      },
+      {
+        id: 'ida_y_vuelta',
+        keywords: ['ida y vuelta', 'retorno', 'vuelta', 'regreso', '3 pines', 'tercer pin'],
+        answer: () => `<b>Viaje Ida y Vuelta ($1.80):</b><br>Incluye 3 puntos obligatorios: <b>1. Origen (Verde)</b>, <b>2. Destino (Rojo)</b> y <b>3. Retorno (Azul)</b>. Puedes tocar el mapa para el 3er pin o pulsar <i>"regresas al mismo punto de Origen"</i>. El conductor avanza etapa por etapa con navegación por voz.`
+      },
+      {
+        id: 'registro_cliente',
+        keywords: ['registrar cliente', 'crear cuenta', 'registro pasajero', 'requisitos cliente', 'selfie', 'cedula', 'verificacion', 'pendiente'],
+        answer: () => `<b>Registro de Cliente (Sin SMS):</b><br>1. En la portada toca la pestaña <b>Cliente</b>.<br>2. Ingresa nombre, cédula (máx. 8 dígitos), teléfono VE (prefijo + 7 dígitos), correo y clave.<br>3. Sube únicamente tu <b>Foto Selfie</b> y tu <b>Foto de Cédula</b>, acepta los Términos y el CAPTCHA.<br>4. Verás una pantalla giratoria mientras Administración verifica tu cuenta; apenas te aprueben, tu portal se desbloquea automáticamente en tiempo real.`
+      },
+      {
+        id: 'registro_conductor_examen',
+        keywords: ['conductor', 'motorizado', 'trabajar', 'registrar moto', 'requisitos moto', 'carnet', 'intt', 'licencia', 'medico', 'examen', 'evaluacion', 'reprobe', 'reprobado', '24 horas', '60'],
+        answer: () => `<b>Registro de Conductor de Moto (3 Pasos):</b><br>• <b>Paso 1:</b> Datos personales, foto de perfil, cédula y <b>datos bancarios de Pago Móvil</b> (para pagarte tu 80%).<br>• <b>Paso 2:</b> Datos de la moto (modelo, año, placa, color, chasis) + fotos de <b>Carnet de Circulación INTT</b>, <b>Foto de la moto</b>, <b>Licencia 2do grado</b> y <b>Certificado Médico</b>.<br>• <b>Paso 3:</b> Evaluación vial de 5 preguntas (Ley de Transporte Terrestre). Nota mínima aprobatoria: <b>60%</b>. Si repruebas, aplica un bloqueo automático de <b>24 horas</b> antes de volver a intentar.`
+      },
+      {
+        id: 'nomina_efectivo_sabotaje',
+        keywords: ['nomina', '80', '20', 'comision', 'ganancia', 'efectivo', 'negativo', 'menos 10', 'liquidacion', 'cuando pagan'],
+        answer: () => `<b>Nómina de Conductores (80% / 20%) y Reglas de Efectivo:</b><br>• En viajes pagados con <b>Saldo Baratazo</b>, sumas tu <b>80% neto</b> a tu nómina diaria (20% comisión plataforma) y Administración te liquida al cierre del día a tu Pago Móvil registrado.<br>• En viajes pagados en <b>Efectivo</b>, tú recibes el dinero directo del pasajero y el monto se descuenta de tu saldo de plataforma.<br>• ⚠️ <b>Importante:</b> Superar <b>-$10.00 en saldo negativo</b> suspende la cuenta automáticamente y envía una alerta a Administración.`
+      },
+      {
+        id: 'sos_emergencia',
+        keywords: ['sos', 'caucho', 'espichado', 'falla mecanica', 'averio', 'reasignar', 'reasignacion', 'emergencia'],
+        answer: () => `<b>Botón de Emergencia SOS y Reasignación:</b><br>• Si un motorizado sufre un incidente (accidente, caucho espichado/falla mecánica o seguridad), pulsa <b>🚨 SOS</b> en su panel.<br>• Su ubicación GPS titila con sirena en Administración. El Admin verifica el motivo y puede <b>reasignar al instante la unidad libre más cercana</b> para rescatar al pasajero o encomienda sin costo adicional.`
+      },
+      {
+        id: 'promos_referidos_top5',
+        keywords: ['promo', 'promocion', 'descuento', 'referido', 'invitar', 'enlace', 'viaje gratis', 'gratis', 'bono', 'top 5', 'ranking', 'estrella'],
+        answer: () => `<b>Promos, Referidos y Top 5:</b><br>• <b>Promos y Programas:</b> En la pestaña inferior <b>Promos</b> ves todos los beneficios; cuando Administración desbloquea uno, se activa en tiempo real.<br>• <b>Referidos:</b> Cuando el programa está activo, compartes tu enlace personalizado y ganas <b>1 viaje gratis</b> cada vez que un amigo se verifica y completa su 1er viaje.<br>• <b>Top 5 Conductores:</b> Se actualiza según tu calificación real de estrellas y viajes completados. Acumular más de 3 calificaciones bajas (1-2 estrellas) suspende la cuenta.`
+      },
+      {
+        id: 'apk_pwa_instalar',
+        keywords: ['apk', 'descargar', 'instalar', 'play protect', 'pantalla principal', 'iphone', 'android', 'icono', 'alertas', 'segundo plano', 'pantalla apagada'],
+        answer: () => `<b>Instalar Baratazo (APK Android o Pantalla Principal):</b><br>• <b>Android (APK):</b> Toca el botón verde <b>Descargar App Android (APK)</b>, abre <b>Baratazo.apk</b>, activa <i>"Permitir desde esta fuente"</i> y si aparece Play Protect pulsa <b>"Más detalles → Instalar de todas formas"</b>.<br>• <b>iPhone (Safari):</b> Abre el enlace en Safari → <b>Compartir (↑) → Añadir a pantalla de inicio</b>.<br>• Para recibir alertas con pantalla apagada, activa <b>Audio Persistente y Segundo Plano</b> en <i>Instalar App y Activar Alertas</i>.`,
+        actions: () => [{ label: '📲 Ver Guía de Instalación APK', onclick: 'BaratazoCopilot.close(); openModal("modal-apk-help");' }]
+      },
+      {
+        id: 'zonas_cobertura',
+        keywords: ['zona', 'zonas', 'donde trabajan', 'cobertura', 'acarigua', 'araure', 'barrio', 'urbanizacion', 'horario'],
+        answer: () => `<b>Cobertura Baratazo:</b><br>Operamos en toda el área urbana de <b>Acarigua y Araure</b> (Plazas Bolívar, Buenaventura, Llano Mall, Terminal, Hospital Casal Ramos, Baraure, Villa Araure, Durigua, La Corteza, La Goajira, Curpa, Zona Industrial y más). Puedes marcar cualquier punto exacto con el pin en el mapa.`
+      },
+      {
+        id: 'perfil_temas_salir',
+        keywords: ['perfil', 'tema', 'oscuro', 'color', 'foto', 'cambiar foto', 'cerrar sesion', 'salir', 'guia', 'avisos', 'notificacion'],
+        answer: () => `<b>Perfil, Temas y Navegación:</b><br>• En la pestaña inferior <b>Perfil</b> puedes cambiar tu foto (tocando el ícono de cámara), elegir entre <b>6 temas visuales</b> (Claro, Oscuro, Azul, Verde, Rojo y Rosa), abrir la <b>Guía</b>, escribir a <b>Soporte</b> o <b>Cerrar Sesión</b>.<br>• Las notificaciones Push duran 24 horas y el punto rojo en <b>Avisos</b> se limpia automáticamente apenas entras a leerlas.`
+      },
+      {
+        id: 'senal_mantenimiento',
+        keywords: ['internet', 'senal', 'lento', 'mantenimiento', 'apagado', 'no carga', 'mapa en vivo', 'voz'],
+        answer: () => `<b>Señal, Mapas en Vivo y Mantenimiento:</b><br>• Si tienes poca señal, la app guarda caché local para no cerrarse y sincroniza apenas recupera datos.<br>• Tanto el pasajero como el conductor pueden verse en tiempo real y tocar el mapa o pulsar <b>Mi GPS / Mi Ubicación</b> para ajustar su posición.<br>• El conductor cuenta con <b>guía de voz en español</b> (botón Voz ON/OFF). Si ves la pantalla de mantenimiento, el sistema volverá solo al terminar el ajuste.`
+      }
+    ];
+  },
+
+  findBestAnswer(rawText) {
+    const norm = this.normalize(rawText);
+    const adminBtn = {
+      label: '💬 Hablar directamente con Admin (WhatsApp)',
+      href: this.buildAdminWaLink(rawText),
+      cls: 'bg-emerald-600 hover:bg-emerald-700 text-white'
+    };
+
+    // 1. Si es caso extremo, emergencia o el usuario pide hablar con un humano/Admin -> escalar de inmediato
+    if (this.isExtremeOrEscalation(norm)) {
+      const isEmergency = ['accidente', 'choque', 'herido', 'robo', 'asalto', 'peligro', 'amenaza'].some(k => norm.includes(k));
+      const html = isEmergency
+        ? `<b class="text-red-600">🚨 Caso Prioritario / Emergencia Detectada</b><br>Tu seguridad es primero. Si eres conductor en vía, activa también el botón <b>🚨 SOS</b>. Pulsa el botón de abajo para comunicarte <b>directamente con Administración</b> ahora mismo:`
+        : `<b>Conexión directa con Administración</b><br>Este caso requiere revisión directa de un administrador humano para ayudarte rápido. Pulsa el botón de abajo y se enviará tu consulta directo al WhatsApp oficial (<b>0426-2333684</b>):`;
+      return { html, actions: [adminBtn] };
+    }
+
+    // 2. Buscar mejor coincidencia en la base de conocimiento completa
+    const kb = this.getKnowledgeBase();
+    const words = norm.split(' ').filter(w => w.length >= 3);
+    let best = null;
+    let bestScore = 0;
+
+    for (const item of kb) {
+      let score = 0;
+      for (const kw of item.keywords) {
+        if (norm.includes(kw)) {
+          score += kw.includes(' ') ? 5 : 3;
+        } else if (words.some(w => kw.includes(w) && w.length >= 4)) {
+          score += 1;
+        }
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = item;
+      }
+    }
+
+    if (best && bestScore >= 3) {
+      const extraActions = typeof best.actions === 'function' ? best.actions() : [];
+      return {
+        html: best.answer(),
+        actions: extraActions
+      };
+    }
+
+    // 3. Pregunta fuera del alcance del asistente -> escalar con botón directo a Admin
+    return {
+      html: `Esa consulta específica está fuera de mi alcance automático o requiere validación personal.<br><br>Pulsa el botón de abajo para <b>hablar directamente con Administración</b> y tu pregunta se enviará ya escrita para atenderte al instante:`,
+      actions: [adminBtn]
+    };
+  },
+
+  send(customText) {
+    const text = String(customText || '').trim();
+    if (!text) return;
+    this.appendUserMessage(text);
+    this.showTyping();
+
+    setTimeout(() => {
+      this.hideTyping();
+      const reply = this.findBestAnswer(text);
+      this.appendBotMessage(reply.html, reply.actions || []);
+    }, 320);
+  }
+};
 // ARRANQUE INICIAL
 updateApkBannerVisibility();
 document.addEventListener('deviceready', () => updateApkBannerVisibility(), false);
