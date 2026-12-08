@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baratazo-v5'
+const CACHE_NAME = 'baratazo-v6'
 const ASSETS = ['./', './index.html', './baratazo_app.html'];
 
 self.addEventListener('install', e => {
