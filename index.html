@@ -164,6 +164,21 @@
       transition: border-color 0.15s ease;
     }
     .upload-box:hover { border-color: var(--accent); }
+    .bz-field-error {
+      border-color: #dc2626 !important;
+      background-color: rgba(220, 38, 38, 0.08) !important;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2);
+    }
+    #bz-copilot-fab {
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    #bz-copilot-fab.is-dragging {
+      cursor: grabbing;
+      opacity: 0.92;
+      transform: scale(1.04);
+    }
     .bnav-bar {
       background: var(--bg-card);
       border-top: 1px solid var(--border-col);
@@ -734,43 +749,43 @@
               <div id="drv-step-bar" class="h-full bg-amber-500 transition-all duration-300" style="width: 33%"></div>
             </div>
 
-            <!-- PASO 1: IDENTIDAD + DATOS BANCARIOS PARA NÓMINA -->
+          <!-- PASO 1: IDENTIDAD + DATOS BANCARIOS PARA NÓMINA -->
             <div id="d-f1" class="space-y-2.5">
               <p class="text-xs font-extrabold flex items-center gap-1.5">
                 <i data-lucide="user-round" class="w-4 h-4 text-amber-500"></i> 1. Datos Personales y Foto de Perfil
               </p>
               <input id="d-name" type="text" placeholder="Nombre y Apellido completo" class="bz-input" />
-<input id="d-email" type="email" placeholder="Correo electrónico (Obligatorio para iniciar sesión)" class="bz-input font-semibold" />
+              <input id="d-email" type="email" placeholder="Correo electrónico (Obligatorio para iniciar sesión)" class="bz-input font-semibold" />
               <div class="grid grid-cols-2 gap-2">
                 <div class="flex gap-1">
-                  <select id="d-ced-type" class="bz-input w-16 px-1.5 font-bold shrink-0">
+                  <select id="d-ced-type" onchange="checkDriverBankMatch()" class="bz-input w-16 px-1.5 font-bold shrink-0">
                     <option value="V">V-</option>
                     <option value="E">E-</option>
                   </select>
-                  <input id="d-ced-num" type="tel" inputmode="numeric" maxlength="8" oninput="onlyDigits(this, 8)" placeholder="Cédula (8 díg)" class="bz-input flex-1 font-bold" />
+                  <input id="d-ced-num" type="tel" inputmode="numeric" maxlength="8" oninput="onlyDigits(this, 8); checkDriverBankMatch();" placeholder="Cédula (8 díg)" class="bz-input flex-1 font-bold" />
                 </div>
-                <input id="d-pass" type="password" placeholder="Clave acceso" class="bz-input" />
+                <input id="d-pass" type="password" placeholder="Clave acceso (mín 6)" class="bz-input" />
               </div>
               <div>
                 <label class="text-[10px] font-bold bz-muted uppercase block mb-1">Teléfono Personal (Prefijo + 7 dígitos)</label>
                 <div class="flex gap-2">
-                  <select id="d-tel-pref" class="bz-input w-28 font-bold shrink-0"></select>
-                  <input id="d-tel-num" type="tel" inputmode="numeric" maxlength="7" oninput="onlyDigits(this, 7)" placeholder="7 dígitos" class="bz-input flex-1 font-bold" />
+                  <select id="d-tel-pref" onchange="checkDriverBankMatch()" class="bz-input w-28 font-bold shrink-0"></select>
+                  <input id="d-tel-num" type="tel" inputmode="numeric" maxlength="7" oninput="onlyDigits(this, 7); checkDriverBankMatch();" placeholder="7 dígitos" class="bz-input flex-1 font-bold" />
                 </div>
               </div>
 
               <div class="grid grid-cols-2 gap-2 text-xs">
-                <label class="upload-box p-2.5 text-center cursor-pointer block">
+                <label id="box-d-avatar" class="upload-box p-2.5 text-center cursor-pointer block">
                   <i data-lucide="camera" class="w-4 h-4 mx-auto text-amber-500 mb-0.5"></i>
                   <span class="font-bold block">Foto de Perfil</span>
-                  <span id="d-avatar-lbl" class="text-[10px] bz-muted">Rostro claro</span>
+                  <span id="d-avatar-lbl" class="text-[10px] bz-muted">Obligatoria</span>
                   <input type="file" accept="image/*" capture="user" class="hidden" onchange="handleImageUpload(this, 'd-avatar', 'd-avatar-prev', 'd-avatar-lbl')" />
                   <img id="d-avatar-prev" class="hidden mt-1.5 h-14 w-full object-cover rounded-lg" />
                 </label>
-                <label class="upload-box p-2.5 text-center cursor-pointer block">
+                <label id="box-d-id" class="upload-box p-2.5 text-center cursor-pointer block">
                   <i data-lucide="id-card" class="w-4 h-4 mx-auto text-sky-500 mb-0.5"></i>
                   <span class="font-bold block">Foto Cédula</span>
-                  <span id="d-id-lbl" class="text-[10px] bz-muted">Legible</span>
+                  <span id="d-id-lbl" class="text-[10px] bz-muted">Obligatoria</span>
                   <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'd-id', 'd-id-prev', 'd-id-lbl')" />
                   <img id="d-id-prev" class="hidden mt-1.5 h-14 w-full object-cover rounded-lg" />
                 </label>
@@ -781,150 +796,142 @@
                 <p class="text-xs font-extrabold flex items-center gap-1.5 text-emerald-700">
                   <i data-lucide="landmark" class="w-4 h-4"></i> Datos Bancarios (Pago Móvil / Nómina)
                 </p>
-                <p class="text-[10px] bz-muted">Se guardarán en tu ficha para depositarte tu 80% al cierre del día.</p>
+                <p class="text-[10px] bz-muted">Tu cédula y teléfono bancario deben ser exactamente los mismos de tus datos personales.</p>
                 <select id="d-bank" class="bz-input text-xs font-semibold"></select>
                 <div class="grid grid-cols-1 gap-2">
                   <div class="flex gap-1.5">
-                    <select id="d-bank-tel-pref" class="bz-input w-24 font-bold shrink-0 text-xs"></select>
-                    <input id="d-bank-tel-num" type="tel" inputmode="numeric" maxlength="7" oninput="onlyDigits(this, 7)" placeholder="Teléfono Pago Móvil (7 díg)" class="bz-input flex-1 text-xs font-bold" />
+                    <select id="d-bank-tel-pref" onchange="checkDriverBankMatch()" class="bz-input w-24 font-bold shrink-0 text-xs"></select>
+                    <input id="d-bank-tel-num" type="tel" inputmode="numeric" maxlength="7" oninput="onlyDigits(this, 7); checkDriverBankMatch();" placeholder="Teléfono Pago Móvil (7 díg)" class="bz-input flex-1 text-xs font-bold" />
                   </div>
                   <div class="flex gap-1.5">
-                    <select id="d-bank-ced-type" class="bz-input w-16 px-1.5 font-bold shrink-0 text-xs">
+                    <select id="d-bank-ced-type" onchange="checkDriverBankMatch()" class="bz-input w-16 px-1.5 font-bold shrink-0 text-xs">
                       <option value="V">V-</option>
                       <option value="E">E-</option>
                     </select>
-                    <input id="d-bank-ced-num" type="tel" inputmode="numeric" maxlength="8" oninput="onlyDigits(this, 8)" placeholder="Cédula titular banco (máx 8 díg)" class="bz-input flex-1 text-xs font-bold" />
+                    <input id="d-bank-ced-num" type="tel" inputmode="numeric" maxlength="8" oninput="onlyDigits(this, 8); checkDriverBankMatch();" placeholder="Cédula titular banco (máx 8 díg)" class="bz-input flex-1 text-xs font-bold" />
                   </div>
+                </div>
+
+                <!-- AVISO ROJO EN VIVO SI NO COINCIDEN -->
+                <div id="d-bank-mismatch-alert" class="hidden bg-red-600/15 border-2 border-red-600 text-red-700 dark:text-red-400 rounded-xl p-2.5 text-[11px] font-extrabold flex items-center gap-2">
+                  <i data-lucide="alert-octagon" class="w-4 h-4 shrink-0 text-red-600"></i>
+                  <span>Datos personales y bancarios no coinciden. Verifica que tu Cédula y Teléfono sean idénticos en ambos campos.</span>
                 </div>
               </div>
 
-              <button onclick="setDriverPhase(2)" class="w-full bz-btn-primary py-2.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-1.5">
+              <button type="button" onclick="setDriverPhase(2)" class="w-full bz-btn-primary py-2.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-1.5">
                 <span>Siguiente: Datos de tu Moto</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>
               </button>
             </div>
 
-            <!-- PASO 2: MOTO + CARNET DE CIRCULACIÓN VENEZOLANO CON EJEMPLO -->
+           <!-- PASO 2: MOTO, LISTAS DESPLEGABLES Y 6 FOTOS OBLIGATORIAS -->
             <div id="d-f2" class="hidden space-y-2.5">
               <p class="text-xs font-extrabold flex items-center gap-1.5">
-                <i data-lucide="bike" class="w-4 h-4 text-amber-500"></i> 2. Información de tu Moto y Carnet INTT
+                <i data-lucide="bike" class="w-4 h-4 text-amber-500"></i> 2. Información de tu Moto y Documentos
               </p>
 
-              <div class="grid grid-cols-2 gap-2">
-                <input id="d-model" type="text" placeholder="Marca y Modelo (Ej: Bera SBR)" class="bz-input text-xs" />
-                <input id="d-year" type="tel" inputmode="numeric" maxlength="4" oninput="onlyDigits(this, 4)" placeholder="Año (Ej: 2024)" class="bz-input text-xs font-bold" />
+              <!-- Marca y Modelo (Lista completa de motos en Venezuela) -->
+              <div>
+                <label class="text-[10px] font-bold bz-muted uppercase block mb-1">Marca y Modelo de Moto (Obligatorio)</label>
+                <select id="d-model" class="bz-input text-xs font-bold"></select>
               </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[10px] font-bold bz-muted uppercase block mb-1">Año (2005 - 2027)</label>
+                  <select id="d-year" class="bz-input text-xs font-bold"></select>
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold bz-muted uppercase block mb-1">Color</label>
+                  <select id="d-color" class="bz-input text-xs font-bold"></select>
+                </div>
+              </div>
+
               <div class="grid grid-cols-2 gap-2">
                 <input id="d-plate" type="text" maxlength="8" placeholder="Placa (Ej: AB123CD)" class="bz-input text-xs uppercase font-bold" />
-                <input id="d-color" type="text" placeholder="Color (Ej: Rojo/Negro)" class="bz-input text-xs" />
-              </div>
-              <input id="d-chassis" type="text" maxlength="20" placeholder="Serial de Chasis / NIV (Tal como sale en el carnet)" class="bz-input text-xs uppercase font-mono font-bold" />
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="text-[10px] font-bold bz-muted block mb-1">Años conduciendo moto</label>
-                  <select id="d-exp-years" class="bz-input text-xs font-bold">
-                    <option value="1">1 año</option>
-                    <option value="2">2 años</option>
-                    <option value="3" selected>3 años</option>
-                    <option value="4">4 años</option>
-                    <option value="5+">5 o más años</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="text-[10px] font-bold bz-muted block mb-1">Categoría / Confort</label>
-                  <select id="d-comfort" class="bz-input text-xs font-semibold">
-                    <option value="estandar">Moto Estándar</option>
-                    <option value="superior">Moto Nueva / Parrilla / Casco VIP</option>
-                  </select>
-                </div>
+                <select id="d-exp-years" class="bz-input text-xs font-bold">
+                  <option value="">Años conduciendo...</option>
+                  <option value="1">1 año de experiencia</option>
+                  <option value="2">2 años de experiencia</option>
+                  <option value="3">3 años de experiencia</option>
+                  <option value="4">4 años de experiencia</option>
+                  <option value="5+">5 o más años</option>
+                </select>
               </div>
 
-              <!-- IMAGEN DE EJEMPLO DEL CARNET DE CIRCULACIÓN VENEZOLANO -->
+              <input id="d-chassis" type="text" maxlength="20" placeholder="Serial de Chasis / NIV (Obligatorio)" class="bz-input text-xs uppercase font-mono font-bold" />
+
+              <div>
+                <label class="text-[10px] font-bold bz-muted uppercase block mb-1">Categoría / Estado de la Moto</label>
+                <select id="d-comfort" class="bz-input text-xs font-bold">
+                  <option value="">-- Selecciona la categoría de tu moto --</option>
+                  <option value="totalmente_nueva">Moto totalmente nueva</option>
+                  <option value="nueva_conservada">Moto nueva conservada</option>
+                  <option value="usada_conservada">Moto usada conservada</option>
+                  <option value="vieja_conservada">Moto vieja conservada</option>
+                </select>
+              </div>
+
+              <!-- 6 FOTOS OBLIGATORIAS (SIN EJEMPLO SVG) -->
               <div class="bz-soft p-3 space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold flex items-center gap-1 text-sky-700">
-                    <i data-lucide="info" class="w-3.5 h-3.5"></i> Ejemplo: Cómo subir tu Carnet de Circulación
-                  </span>
+                <span class="text-[11px] font-extrabold flex items-center gap-1.5 text-amber-600">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i> Fotos Obligatorias (Todas son requeridas para avanzar)
+                </span>
+
+                <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+                  <label id="box-d-carnet" class="upload-box p-2.5 text-center cursor-pointer block">
+                    <i data-lucide="file-badge" class="w-4 h-4 mx-auto text-emerald-600 mb-0.5"></i>
+                    <span class="font-bold block leading-tight">Carnet de Circulación o Certificado de Origen</span>
+                    <span id="d-carnet-lbl" class="text-[10px] bz-muted">Obligatorio</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'd-carnet', 'd-carnet-prev', 'd-carnet-lbl')" />
+                    <img id="d-carnet-prev" class="hidden mt-1.5 h-14 w-full object-cover rounded-lg" />
+                  </label>
+
+                  <label id="box-d-veh" class="upload-box p-2.5 text-center cursor-pointer block">
+                    <i data-lucide="bike" class="w-4 h-4 mx-auto text-amber-500 mb-0.5"></i>
+                    <span class="font-bold block leading-tight">Foto de Frente y Lateral Derecho</span>
+                    <span id="d-veh-lbl" class="text-[10px] bz-muted">Obligatoria</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'd-veh', 'd-veh-prev', 'd-veh-lbl')" />
+                    <img id="d-veh-prev" class="hidden mt-1.5 h-14 w-full object-cover rounded-lg" />
+                  </label>
+
+                  <label id="box-d-veh-back" class="upload-box p-2.5 text-center cursor-pointer block">
+                    <i data-lucide="bike" class="w-4 h-4 mx-auto text-indigo-500 mb-0.5"></i>
+                    <span class="font-bold block leading-tight">Foto Trasera y Lateral Izquierdo</span>
+                    <span id="d-veh-back-lbl" class="text-[10px] bz-muted">Placa visible</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'd-veh-back', 'd-veh-back-prev', 'd-veh-back-lbl')" />
+                    <img id="d-veh-back-prev" class="hidden mt-1.5 h-14 w-full object-cover rounded-lg" />
+                  </label>
+
+                  <label id="box-d-helmets" class="upload-box p-2.5 text-center cursor-pointer block">
+                    <i data-lucide="hard-hat" class="w-4 h-4 mx-auto text-orange-500 mb-0.5"></i>
+                    <span class="font-bold block leading-tight">Foto de los 2 Cascos</span>
+                    <span id="d-helmets-lbl" class="text-[10px] bz-muted">Obligatoria</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'd-helmets', 'd-helmets-prev', 'd-helmets-lbl')" />
+                    <img id="d-helmets-prev" class="hidden mt-1.5 h-14 w-full object-cover rounded-lg" />
+                  </label>
+
+                  <label id="box-d-lic" class="upload-box p-2.5 text-center cursor-pointer block">
+                    <i data-lucide="credit-card" class="w-4 h-4 mx-auto text-sky-600 mb-0.5"></i>
+                    <span class="font-bold block leading-tight">Licencia 2do Grado</span>
+                    <span id="d-lic-lbl" class="text-[10px] bz-muted">Obligatorio</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'd-lic', 'd-lic-prev', 'd-lic-lbl')" />
+                    <img id="d-lic-prev" class="hidden mt-1.5 h-14 w-full object-cover rounded-lg" />
+                  </label>
+
+                  <label id="box-d-med" class="upload-box p-2.5 text-center cursor-pointer block">
+                    <i data-lucide="heart-pulse" class="w-4 h-4 mx-auto text-rose-500 mb-0.5"></i>
+                    <span class="font-bold block leading-tight">Certificado Médico</span>
+                    <span id="d-med-lbl" class="text-[10px] bz-muted">Obligatorio</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'd-med', 'd-med-prev', 'd-med-lbl')" />
+                    <img id="d-med-prev" class="hidden mt-1.5 h-14 w-full object-cover rounded-lg" />
+                  </label>
                 </div>
-                <!-- Ilustración SVG profesional estilo Carnet de Circulación INTT Venezuela -->
-                <svg viewBox="0 0 360 190" class="w-full rounded-xl shadow border border-slate-300 bg-white">
-                  <defs>
-                    <linearGradient id="veFlag" x1="0" x2="1" y1="0" y2="0">
-                      <stop offset="0%" stop-color="#facc15" />
-                      <stop offset="50%" stop-color="#1d4ed8" />
-                      <stop offset="100%" stop-color="#dc2626" />
-                    </linearGradient>
-                  </defs>
-                  <!-- Fondo suave tipo certificado -->
-                  <rect width="360" height="190" rx="10" fill="#f8fafc" />
-                  <rect x="0" y="0" width="360" height="8" fill="url(#veFlag)" />
-                  <!-- Guías de encuadre de cámara -->
-                  <path d="M12 28 L12 16 L24 16 M348 28 L348 16 L336 16 M12 162 L12 174 L24 174 M348 162 L348 174 L336 174" stroke="#10b981" stroke-width="2.5" fill="none" />
-                  <text x="180" y="29" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0f172a">REPÚBLICA BOLIVARIANA DE VENEZUELA — INTT</text>
-                  <text x="180" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="#1d4ed8">CERTIFICADO DE REGISTRO DE VEHÍCULO (CARNET)</text>
-                  <line x1="20" y1="50" x2="340" y2="50" stroke="#cbd5e1" stroke-width="1" />
-                  <!-- Campos de ejemplo resaltados -->
-                  <rect x="22" y="58" width="102" height="28" rx="4" fill="#fef3c7" stroke="#f59e0b" />
-                  <text x="28" y="69" font-size="7" font-weight="700" fill="#92400e">PLACA</text>
-                  <text x="28" y="81" font-size="10" font-weight="800" fill="#0f172a">AB123CD</text>
-
-                  <rect x="132" y="58" width="206" height="28" rx="4" fill="#dcfce7" stroke="#10b981" />
-                  <text x="138" y="69" font-size="7" font-weight="700" fill="#065f46">SERIAL DE CHASIS / NIV (LEGIBLE)</text>
-                  <text x="138" y="81" font-size="9.5" font-weight="800" font-family="monospace" fill="#0f172a">8YVBR1502R0045891</text>
-
-                  <rect x="22" y="93" width="150" height="28" rx="4" fill="#f1f5f9" stroke="#cbd5e1" />
-                  <text x="28" y="104" font-size="7" font-weight="700" fill="#475569">MARCA / MODELO / TIPO</text>
-                  <text x="28" y="116" font-size="9" font-weight="700" fill="#0f172a">BERA / SBR 150 / MOTO</text>
-
-                  <rect x="180" y="93" width="75" height="28" rx="4" fill="#f1f5f9" stroke="#cbd5e1" />
-                  <text x="186" y="104" font-size="7" font-weight="700" fill="#475569">COLOR</text>
-                  <text x="186" y="116" font-size="9" font-weight="700" fill="#0f172a">ROJO</text>
-
-                  <rect x="263" y="93" width="75" height="28" rx="4" fill="#f1f5f9" stroke="#cbd5e1" />
-                  <text x="269" y="104" font-size="7" font-weight="700" fill="#475569">AÑO</text>
-                  <text x="269" y="116" font-size="9" font-weight="700" fill="#0f172a">2024</text>
-
-                  <rect x="22" y="128" width="316" height="26" rx="4" fill="#e0f2fe" stroke="#38bdf8" />
-                  <text x="28" y="139" font-size="7" font-weight="700" fill="#0369a1">PROPIETARIO Y CÉDULA</text>
-                  <text x="28" y="150" font-size="8.5" font-weight="700" fill="#0f172a">NOMBRE DEL TITULAR · V-19888777</text>
-
-                  <text x="180" y="176" text-anchor="middle" font-size="8" font-weight="700" fill="#059669">✓ Encuadra las 4 esquinas · Buena luz · Sin flash directo ni dedos</text>
-                </svg>
-
-               <div class="grid grid-cols-2 gap-2 text-xs pt-1">
-               <label class="upload-box p-2.5 text-center cursor-pointer block">
-                 <i data-lucide="file-badge" class="w-4 h-4 mx-auto text-emerald-600 mb-0.5"></i>
-                 <span class="font-bold block">Carnet Circulación</span>
-                 <span id="d-carnet-lbl" class="text-[10px] bz-muted">Obligatorio</span>
-                 <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'd-carnet', 'd-carnet-prev', 'd-carnet-lbl')" />
-                 <img id="d-carnet-prev" class="hidden mt-1.5 h-14 w-full object-cover rounded-lg" />
-               </label>
-               <label class="upload-box p-2.5 text-center cursor-pointer block">
-                 <i data-lucide="bike" class="w-4 h-4 mx-auto text-amber-500 mb-0.5"></i>
-                 <span class="font-bold block">Foto de tu Moto</span>
-                 <span id="d-veh-lbl" class="text-[10px] bz-muted">Placa visible</span>
-                 <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'd-veh', 'd-veh-prev', 'd-veh-lbl')" />
-                 <img id="d-veh-prev" class="hidden mt-1.5 h-14 w-full object-cover rounded-lg" />
-               </label>
-               <label class="upload-box p-2.5 text-center cursor-pointer block">
-                 <i data-lucide="credit-card" class="w-4 h-4 mx-auto text-sky-600 mb-0.5"></i>
-                 <span class="font-bold block">Licencia 2do Grado</span>
-                 <span id="d-lic-lbl" class="text-[10px] bz-muted">Obligatorio</span>
-                 <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'd-lic', 'd-lic-prev', 'd-lic-lbl')" />
-                 <img id="d-lic-prev" class="hidden mt-1.5 h-14 w-full object-cover rounded-lg" />
-               </label>
-               <label class="upload-box p-2.5 text-center cursor-pointer block">
-                 <i data-lucide="heart-pulse" class="w-4 h-4 mx-auto text-rose-500 mb-0.5"></i>
-                 <span class="font-bold block">Certificado Médico</span>
-                 <span id="d-med-lbl" class="text-[10px] bz-muted">Obligatorio</span>
-                 <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'd-med', 'd-med-prev', 'd-med-lbl')" />
-                 <img id="d-med-prev" class="hidden mt-1.5 h-14 w-full object-cover rounded-lg" />
-               </label>
-             </div>
               </div>
 
               <div class="flex gap-2">
-                <button onclick="setDriverPhase(1)" class="w-1/3 bz-soft py-2.5 rounded-xl text-xs font-bold">← Atrás</button>
-                <button onclick="setDriverPhase(3)" class="w-2/3 bz-btn-primary py-2.5 rounded-xl text-sm font-extrabold">Siguiente: Evaluación Vial →</button>
+                <button type="button" onclick="setDriverPhase(1)" class="w-1/3 bz-soft py-2.5 rounded-xl text-xs font-bold">← Atrás</button>
+                <button type="button" onclick="setDriverPhase(3)" class="w-2/3 bz-btn-primary py-2.5 rounded-xl text-sm font-extrabold">Siguiente: Evaluación Vial →</button>
               </div>
             </div>
 
@@ -1947,7 +1954,7 @@
 <!-- ===================================================== -->
   <!-- BOTÓN FLOTANTE: BARATAZO COPILOT (ASISTENTE IA)       -->
   <!-- ===================================================== -->
-  <button type="button" id="bz-copilot-fab" onclick="BaratazoCopilot.open()" title="Asistente Baratazo Copilot"
+ <button type="button" id="bz-copilot-fab" title="Asistente Baratazo Copilot (Arrastra para mover)"
     class="fixed bottom-20 right-4 z-[95] flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-amber-300 border-2 border-amber-400/80 pl-3 pr-3.5 py-2.5 rounded-full shadow-2xl transition active:scale-95">
     <span class="relative flex h-3 w-3">
       <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -3266,6 +3273,72 @@ function populateSelects() {
       VE_BANKS.map(b => `<option value="${b}">${b}</option>`).join('');
   }
   const qBox = document.getElementById('quiz-container');
+// Catálogo completo de marcas y modelos de motos en Venezuela
+  const VE_MOTO_CATALOG = {
+    'Empire Keeway (EK)': [
+      'EK Express 150', 'EK Horse 150', 'EK Horse II 150', 'EK Owen 150', 'EK Owen GS 150',
+      'EK Arsen II 150', 'EK TX 200', 'EK RKV 200', 'EK Outlook 150', 'EK Superlight 200',
+      'EK Speed 200', 'EK Matrix 150', 'EK Super Shadow', 'EK Cruiser'
+    ],
+    'Bera Motorcycles': [
+      'Bera SBR 150', 'Bera Socialista 150', 'Bera BR-200', 'Bera León 150/200', 'Bera Corvette 150',
+      'Bera Kavak 150', 'Bera Merú 150', 'Bera DT 200', 'Bera Runner 150', 'Bera Cobra 150',
+      'Bera Mustang 150', 'Bera New Jaguar 150', 'Bera Porche 150', 'Bera Milano 150', 'Bera BWS 150'
+    ],
+    'Toro Motorcycles': [
+      'Toro Rex 150', 'Toro Jaguar 150', 'Toro León 150/200', 'Toro Power 150',
+      'Toro TR-150', 'Toro TR-200', 'Toro Fox 150', 'Toro Cruiser'
+    ],
+    'MD / Haojin': [
+      'MD Águila 150', 'MD Haojin 150', 'MD Lechuza 150', 'MD Alacrán 150',
+      'MD Cóndor 150', 'MD Gavilán 150', 'MD Trepa 200', 'MD Halcón 150'
+    ],
+    'Skygo / Ava / Escuda / Mishozuki': [
+      'Skygo SG 150', 'Skygo Executive 200', 'Skygo 150 Paseo',
+      'Ava Tigre 150', 'Ava León 150', 'Ava Jaguar 150',
+      'Escuda 150', 'Mishozuki 150', 'Loncin 150/200', 'Haojue KA 150', 'Haojue Express 125/150'
+    ],
+    'Suzuki / Yamaha / Honda / Bajaj / TVS': [
+      'Suzuki GN 125', 'Suzuki EN 125', 'Suzuki AX 100', 'Suzuki DR 200', 'Suzuki V-Strom',
+      'Yamaha YBR 125', 'Yamaha FZ 150', 'Yamaha DT 175', 'Yamaha XT / XTZ 125-150', 'Yamaha Crux',
+      'Honda CGL 125', 'Honda CB 125 / 150', 'Honda XR 150 / 190', 'Honda Navi',
+      'Bajaj Boxer 150', 'Bajaj Pulsar 150/200', 'TVS HLX 150', 'TVS Apache 160/200'
+    ],
+    'Otras Marcas': [
+      'Otra marca / modelo de moto'
+    ]
+  };
+
+  const modelEl = document.getElementById('d-model');
+  if (modelEl) {
+    let mHtml = '<option value="">-- Selecciona Marca y Modelo de Moto --</option>';
+    Object.entries(VE_MOTO_CATALOG).forEach(([brand, models]) => {
+      mHtml += `<optgroup label="${brand}">`;
+      models.forEach(m => { mHtml += `<option value="${m}">${m}</option>`; });
+      mHtml += '</optgroup>';
+    });
+    modelEl.innerHTML = mHtml;
+  }
+
+  const yearEl = document.getElementById('d-year');
+  if (yearEl) {
+    let yHtml = '<option value="">-- Año --</option>';
+    for (let y = 2027; y >= 2005; y--) {
+      yHtml += `<option value="${y}">${y}</option>`;
+    }
+    yearEl.innerHTML = yHtml;
+  }
+
+  const colorEl = document.getElementById('d-color');
+  if (colorEl) {
+    const colors = [
+      'Negro', 'Rojo', 'Azul', 'Blanco', 'Gris / Plata', 'Amarillo', 'Verde',
+      'Naranja', 'Vinotinto', 'Dorado', 'Negro / Rojo', 'Negro / Azul',
+      'Negro / Amarillo', 'Negro / Verde', 'Blanco / Rojo', 'Blanco / Azul', 'Otro'
+    ];
+    colorEl.innerHTML = '<option value="">-- Color --</option>' +
+      colors.map(c => `<option value="${c}">${c}</option>`).join('');
+  }
   renderRandomDriverQuiz();
   // Cargar listas de Barrios, Comunidades, Plazas y Locales de Acarigua - Araure
   const buildPlaceOptions = (includeGps) => {
@@ -3941,30 +4014,109 @@ async function sendPasswordReset() {
   }
 }
 
+function setFieldError(id, hasError) {
+  document.getElementById(id)?.classList.toggle('bz-field-error', !!hasError);
+}
+
+// Verifica en vivo si Cédula y Teléfono personal coinciden con los Datos Bancarios
+function checkDriverBankMatch(forceShow = false) {
+  const cedType = document.getElementById('d-ced-type')?.value || '';
+  const cedNum  = document.getElementById('d-ced-num')?.value.trim() || '';
+  const bCedType = document.getElementById('d-bank-ced-type')?.value || '';
+  const bCedNum  = document.getElementById('d-bank-ced-num')?.value.trim() || '';
+
+  const telPref = document.getElementById('d-tel-pref')?.value || '';
+  const telNum  = document.getElementById('d-tel-num')?.value.trim() || '';
+  const bTelPref = document.getElementById('d-bank-tel-pref')?.value || '';
+  const bTelNum  = document.getElementById('d-bank-tel-num')?.value.trim() || '';
+
+  const cedFilled = cedNum.length > 0 && bCedNum.length > 0;
+  const telFilled = telNum.length > 0 && bTelNum.length > 0;
+
+  const cedMismatch = (forceShow || cedFilled) && (`${cedType}-${cedNum}` !== `${bCedType}-${bCedNum}`);
+  const telMismatch = (forceShow || telFilled) && (`${telPref}${telNum}` !== `${bTelPref}${bTelNum}`);
+
+  ['d-ced-type', 'd-ced-num', 'd-bank-ced-type', 'd-bank-ced-num'].forEach(id => setFieldError(id, cedMismatch));
+  ['d-tel-pref', 'd-tel-num', 'd-bank-tel-pref', 'd-bank-tel-num'].forEach(id => setFieldError(id, telMismatch));
+
+  const alertBox = document.getElementById('d-bank-mismatch-alert');
+  if (alertBox) alertBox.classList.toggle('hidden', !(cedMismatch || telMismatch));
+
+  return !(cedMismatch || telMismatch);
+}
+
 function setDriverPhase(step) {
+  // Limpiar errores visuales previos
+  ['d-name','d-email','d-pass','d-bank','box-d-avatar','box-d-id',
+   'd-model','d-year','d-color','d-plate','d-chassis','d-exp-years','d-comfort',
+   'box-d-carnet','box-d-veh','box-d-veh-back','box-d-helmets','box-d-lic','box-d-med'
+  ].forEach(id => setFieldError(id, false));
+
   if (step === 2) {
+    const missing = [];
     const name = document.getElementById('d-name').value.trim();
     const email = document.getElementById('d-email').value.trim();
     const ced = document.getElementById('d-ced-num').value.trim();
+    const pass = document.getElementById('d-pass').value.trim();
     const tel = document.getElementById('d-tel-num').value.trim();
     const bank = document.getElementById('d-bank').value;
     const bTel = document.getElementById('d-bank-tel-num').value.trim();
     const bCed = document.getElementById('d-bank-ced-num').value.trim();
-    if (!name || !email.includes('@')) return alert('Ingresa tu nombre completo y un correo electrónico válido.');
-    if (ced.length < 6 || ced.length > 8) return alert('Ingresa una cédula válida (6 a 8 dígitos).');
-    if (tel.length !== 7) return alert('El teléfono personal debe tener prefijo + exactamente 7 dígitos.');
-    if (!bank || bTel.length !== 7 || bCed.length < 6) return alert('Completa todos los datos bancarios (Banco, Teléfono de 7 dígitos y Cédula) para tu nómina.');
-  }
-  if (step === 3) {
-    const model = document.getElementById('d-model').value.trim();
-    const year = document.getElementById('d-year').value.trim();
-    const plate = document.getElementById('d-plate').value.trim();
-    const chassis = document.getElementById('d-chassis').value.trim();
-    const color = document.getElementById('d-color').value.trim();
-    if (!model || year.length !== 4 || !plate || chassis.length < 6 || !color) {
-      return alert('Completa Modelo, Año (4 dígitos), Placa, Color y Serial de Chasis de tu moto.');
+
+    if (!name) { setFieldError('d-name', true); missing.push('Nombre completo'); }
+    if (!email.includes('@')) { setFieldError('d-email', true); missing.push('Correo válido'); }
+    if (ced.length < 6 || ced.length > 8) { setFieldError('d-ced-num', true); missing.push('Cédula (6-8 dígitos)'); }
+    if (pass.length < 6) { setFieldError('d-pass', true); missing.push('Clave (mín. 6 caracteres)'); }
+    if (tel.length !== 7) { setFieldError('d-tel-num', true); missing.push('Teléfono personal (7 dígitos)'); }
+    if (!uploadedUrls['d-avatar']) { setFieldError('box-d-avatar', true); missing.push('Foto de Perfil'); }
+    if (!uploadedUrls['d-id']) { setFieldError('box-d-id', true); missing.push('Foto Cédula'); }
+    if (!bank) { setFieldError('d-bank', true); missing.push('Banco Pago Móvil'); }
+    if (bTel.length !== 7) { setFieldError('d-bank-tel-num', true); missing.push('Teléfono Pago Móvil (7 dígitos)'); }
+    if (bCed.length < 6 || bCed.length > 8) { setFieldError('d-bank-ced-num', true); missing.push('Cédula titular banco'); }
+
+    if (missing.length) {
+      showAppToast('PASO 1 INCOMPLETO', 'Faltan campos o fotos obligatorias', `Completa: ${missing.join(', ')}.`, 'red', 6500);
+      return;
+    }
+
+    // Validación obligatoria: Cédula y Teléfono personal == Datos Bancarios
+    if (!checkDriverBankMatch(true)) {
+      showAppToast('DATOS NO COINCIDEN', 'Datos personales y bancarios no coinciden', 'La cédula y el teléfono personal deben ser exactamente los mismos del Pago Móvil.', 'red', 7000);
+      return;
     }
   }
+
+  if (step === 3) {
+    const missing2 = [];
+    const model = document.getElementById('d-model').value;
+    const year = document.getElementById('d-year').value;
+    const color = document.getElementById('d-color').value;
+    const plate = document.getElementById('d-plate').value.trim();
+    const exp = document.getElementById('d-exp-years').value;
+    const chassis = document.getElementById('d-chassis').value.trim();
+    const comfort = document.getElementById('d-comfort').value;
+
+    if (!model) { setFieldError('d-model', true); missing2.push('Marca y Modelo'); }
+    if (!year) { setFieldError('d-year', true); missing2.push('Año'); }
+    if (!color) { setFieldError('d-color', true); missing2.push('Color'); }
+    if (!plate) { setFieldError('d-plate', true); missing2.push('Placa'); }
+    if (!exp) { setFieldError('d-exp-years', true); missing2.push('Años conduciendo'); }
+    if (chassis.length < 6) { setFieldError('d-chassis', true); missing2.push('Serial de Chasis'); }
+    if (!comfort) { setFieldError('d-comfort', true); missing2.push('Categoría de la moto'); }
+
+    if (!uploadedUrls['d-carnet']) { setFieldError('box-d-carnet', true); missing2.push('Carnet o Certificado de Origen'); }
+    if (!uploadedUrls['d-veh']) { setFieldError('box-d-veh', true); missing2.push('Foto Frente y Lateral Derecho'); }
+    if (!uploadedUrls['d-veh-back']) { setFieldError('box-d-veh-back', true); missing2.push('Foto Trasera y Lateral Izquierdo'); }
+    if (!uploadedUrls['d-helmets']) { setFieldError('box-d-helmets', true); missing2.push('Foto de los 2 Cascos'); }
+    if (!uploadedUrls['d-lic']) { setFieldError('box-d-lic', true); missing2.push('Licencia 2do Grado'); }
+    if (!uploadedUrls['d-med']) { setFieldError('box-d-med', true); missing2.push('Certificado Médico'); }
+
+    if (missing2.length) {
+      showAppToast('PASO 2 INCOMPLETO', 'Faltan datos o fotos de tu moto', `Completa: ${missing2.join(', ')}.`, 'red', 7500);
+      return;
+    }
+  }
+
   [1, 2, 3].forEach(s => document.getElementById(`d-f${s}`).classList.toggle('hidden', s !== step));
   document.getElementById('drv-step-badge').textContent = `Paso ${step}/3`;
   document.getElementById('drv-step-bar').style.width = step === 1 ? '33%' : step === 2 ? '66%' : '100%';
@@ -4204,6 +4356,8 @@ try {
       idPhoto: uploadedUrls['d-id'] || '',
       carnetPhoto: uploadedUrls['d-carnet'] || '',
       vehiclePhoto: uploadedUrls['d-veh'] || '',
+      vehicleBackPhoto: uploadedUrls['d-veh-back'] || '',
+      helmetsPhoto: uploadedUrls['d-helmets'] || '',
       licensePhoto: uploadedUrls['d-lic'] || '',
       medicalPhoto: uploadedUrls['d-med'] || '',
       examScore: score,
@@ -7602,6 +7756,94 @@ const BaratazoCopilot = {
     }, 320);
   }
 };
+function initDraggableCopilotFab() {
+  const fab = document.getElementById('bz-copilot-fab');
+  if (!fab || fab.dataset.dragReady) return;
+  fab.dataset.dragReady = '1';
+
+  const clampPos = (x, y) => {
+    const pad = 8;
+    const maxX = Math.max(pad, window.innerWidth - fab.offsetWidth - pad);
+    const maxY = Math.max(pad, window.innerHeight - fab.offsetHeight - pad);
+    return {
+      x: Math.min(Math.max(pad, x), maxX),
+      y: Math.min(Math.max(pad, y), maxY)
+    };
+  };
+
+  // Restaurar la última posición donde el usuario dejó el botón
+  try {
+    const saved = JSON.parse(localStorage.getItem('bz_copilot_pos') || 'null');
+    if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
+      const p = clampPos(saved.x, saved.y);
+      fab.style.left = `${p.x}px`;
+      fab.style.top = `${p.y}px`;
+      fab.style.right = 'auto';
+      fab.style.bottom = 'auto';
+    }
+  } catch (_) {}
+
+  let startX = 0, startY = 0, origX = 0, origY = 0;
+  let dragging = false, moved = false;
+
+  const getPoint = e => (e.touches && e.touches[0]) ? e.touches[0] : e;
+
+  const onStart = e => {
+    const pt = getPoint(e);
+    const rect = fab.getBoundingClientRect();
+    startX = pt.clientX;
+    startY = pt.clientY;
+    origX = rect.left;
+    origY = rect.top;
+    dragging = true;
+    moved = false;
+    fab.classList.add('is-dragging');
+  };
+
+  const onMove = e => {
+    if (!dragging) return;
+    const pt = getPoint(e);
+    const dx = pt.clientX - startX;
+    const dy = pt.clientY - startY;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+    if (!moved) return;
+    if (e.cancelable) e.preventDefault();
+    const p = clampPos(origX + dx, origY + dy);
+    fab.style.left = `${p.x}px`;
+    fab.style.top = `${p.y}px`;
+    fab.style.right = 'auto';
+    fab.style.bottom = 'auto';
+  };
+
+  const onEnd = () => {
+    if (!dragging) return;
+    dragging = false;
+    fab.classList.remove('is-dragging');
+    if (moved) {
+      const rect = fab.getBoundingClientRect();
+      try { localStorage.setItem('bz_copilot_pos', JSON.stringify({ x: Math.round(rect.left), y: Math.round(rect.top) })); } catch (_) {}
+    } else {
+      BaratazoCopilot.open();
+    }
+  };
+
+  fab.addEventListener('touchstart', onStart, { passive: true });
+  window.addEventListener('touchmove', onMove, { passive: false });
+  window.addEventListener('touchend', onEnd);
+
+  fab.addEventListener('mousedown', onStart);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onEnd);
+
+  // Recolocar dentro de pantalla si gira el celular
+  window.addEventListener('resize', () => {
+    if (fab.style.left && fab.style.top) {
+      const p = clampPos(parseFloat(fab.style.left), parseFloat(fab.style.top));
+      fab.style.left = `${p.x}px`;
+      fab.style.top = `${p.y}px`;
+    }
+  });
+}
 // ARRANQUE INICIAL
 updateApkBannerVisibility();
 document.addEventListener('deviceready', () => updateApkBannerVisibility(), false);
@@ -7611,7 +7853,7 @@ refreshAllCaptchas();
 NetworkMonitor.init();
 bootRealtime();
 refreshIcons();
-
+initDraggableCopilotFab();
 if (USE_FIREBASE && fsAuth) {
   fsAuth.onAuthStateChanged(async user => {
     if (!user || session) return;
