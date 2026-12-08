@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baratazo-v8';
+const CACHE_NAME = 'baratazo-v10';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
