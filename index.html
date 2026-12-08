@@ -459,7 +459,7 @@
     </header>
    <!-- BOTÓN PERMANENTE DE DESCARGA APK (LOGIN + PANTALLA PRINCIPAL · SE OCULTA AL DESCARGAR O DENTRO DE LA APK) -->
     <div id="apk-download-bar" class="px-4 pt-3">
-      <a id="btn-download-apk" href="./baratazo.apk" download="Baratazo.apk" onclick="onApkDownloadClick()" class="w-full rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs shadow-md transition">
+     <a id="btn-download-apk" href="./baratazo.apk" download="Baratazo.apk" onclick="downloadBaratazoApk(event)" class="w-full rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs shadow-md transition">
         <div class="flex items-center gap-2.5 text-left">
           <div class="w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center shrink-0">
             <i data-lucide="download" class="w-5 h-5 text-amber-200"></i>
@@ -1880,7 +1880,7 @@
         </div>
       </div>
       <div class="flex gap-2 pt-1">
-        <a href="./baratazo.apk" download="Baratazo.apk" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-extrabold text-center">
+        <a href="./baratazo.apk" download="Baratazo.apk" onclick="downloadBaratazoApk(event)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-extrabold text-center">
           Descargar de nuevo
         </a>
         <button type="button" onclick="closeModal('modal-apk-help')" class="flex-1 bz-btn-primary py-2.5 rounded-xl text-xs font-extrabold">
@@ -2455,11 +2455,60 @@ function updateApkBannerVisibility() {
   }
 }
 
-function onApkDownloadClick() {
-  // Abre la guía visual de 3 pasos mientras se descarga baratazo.apk (sin ocultar el botón)
-  setTimeout(() => {
-    openModal('modal-apk-help');
-  }, 450);
+// Opcional: si subes la APK en GitHub Releases (repo público), pega aquí su URL directa; si está junto a index.html déjalo en ''
+const APK_DIRECT_URL = 'https://github.com/lucenawilmer325-png/baratazo-app/releases/download/v1.0/baratazo.apk';
+
+async function downloadBaratazoApk(event) {
+  if (event) event.preventDefault();
+
+  if (APK_DIRECT_URL) {
+    window.location.href = APK_DIRECT_URL;
+    setTimeout(() => openModal('modal-apk-help'), 450);
+    return;
+  }
+
+  // Busca automáticamente el archivo real en el servidor (evita 404 por mayúsculas o nombre de compilación)
+  const candidates = [
+    './baratazo.apk',
+    './Baratazo.apk',
+    './app-release.apk',
+    './app-debug.apk',
+    './apk/baratazo.apk'
+  ];
+
+  let foundUrl = null;
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+      const ctype = (res.headers.get('content-type') || '').toLowerCase();
+      if (res.ok && !ctype.includes('text/html')) {
+        foundUrl = url;
+        break;
+      }
+    } catch (_) {}
+  }
+
+  if (!foundUrl) {
+    const expectedFull = new URL('./baratazo.apk', location.href).href;
+    showAppToast(
+      'APK NO DISPONIBLE (404)',
+      'El servidor no tiene el archivo .apk',
+      `No existe en: ${expectedFull}. Revisa en GitHub que esté descomprimido junto a index.html y haz Manual Deploy en Render.`,
+      'red',
+      9000,
+      true
+    );
+    return;
+  }
+
+  const link = document.createElement('a');
+  link.href = foundUrl;
+  link.download = 'Baratazo.apk';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  setTimeout(() => openModal('modal-apk-help'), 450);
 }
 function openPwaSetupModal() {
   refreshPermissionsUI();
