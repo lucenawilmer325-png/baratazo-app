@@ -1,17 +1,18 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.baratazo.motos" version="1.0.1" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/cordova">
+<widget id="com.baratazo.motos" version="1.0.2" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/cordova">
     <name>Baratazo</name>
     <description>Moto Taxi y Moto Delivery en Acarigua-Araure desde $0.80</description>
     <author email="soporte@baratazo.app">Baratazo</author>
     <content src="index.html" />
 
-    <!-- Arranque instantáneo con tu logo de Baratazo (sin logo de Cordova) -->
+    <!-- Arranque instantáneo con tu logo de Baratazo -->
     <preference name="SplashScreenDelay" value="0" />
     <preference name="AutoHideSplashScreen" value="true" />
     <preference name="FadeSplashScreen" value="false" />
     <preference name="AndroidWindowSplashScreenBackground" value="#0f172a" />
     <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/icon.png" />
 
+    <preference name="AndroidXEnabled" value="true" />
     <preference name="Scheme" value="https" />
     <preference name="Hostname" value="localhost" />
     <preference name="AndroidPersistentFileLocation" value="Compatibility" />
@@ -29,13 +30,30 @@
 
     <platform name="android">
         <icon src="res/icon.png" />
-        <config-file parent="/manifest" target="AndroidManifest.xml">
+        <config-file parent="/*" target="AndroidManifest.xml">
+            <!-- Red e Internet -->
             <uses-permission android:name="android.permission.INTERNET" />
-            <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+            <!-- Ubicación GPS precisa y en 2do plano -->
             <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-            <uses-permission android:name="android.permission.CAMERA" />
+            <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+            <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+            <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
+            <!-- Notificaciones Push (Android 13+) y alertas con sonido/vibración -->
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
             <uses-permission android:name="android.permission.VIBRATE" />
+
+            <!-- Segundo plano, pantalla encendida y optimización de batería -->
             <uses-permission android:name="android.permission.WAKE_LOCK" />
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+            <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+            <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+            <!-- Cámara para foto de perfil, cédula y comprobantes -->
+            <uses-permission android:name="android.permission.CAMERA" />
         </config-file>
     </platform>
 </widget>
