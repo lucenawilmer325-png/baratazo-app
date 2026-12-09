@@ -179,6 +179,28 @@
       opacity: 0.92;
       transform: scale(1.04);
     }
+    .bz-poi-pill {
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      border: 1.5px solid rgba(251, 191, 36, 0.75);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 9.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .bz-heat-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+    }
     .bnav-bar {
       background: var(--bg-card);
       border-top: 1px solid var(--border-col);
@@ -400,6 +422,34 @@
       <a href="https://wa.me/584262333684?text=Hola%20Soporte%20Baratazo%2C%20veo%20la%20app%20en%20mantenimiento." target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 shadow">
         <i data-lucide="message-circle" class="w-4 h-4"></i> Soporte WhatsApp: 0426-2333684
       </a>
+    </div>
+  </div>
+<!-- PANTALLA DE BLOQUEO EN VIVO: APK PAUSADA O VERSIÓN DESACTUALIZADA -->
+  <div id="apk-update-overlay" class="hidden fixed inset-0 bg-slate-950 z-[195] flex items-center justify-center p-6 text-center text-white">
+    <div class="max-w-sm w-full bg-slate-900 border-2 border-amber-400 rounded-3xl p-7 shadow-2xl space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-400/20 text-amber-300 flex items-center justify-center">
+        <i data-lucide="refresh-cw" class="w-9 h-9"></i>
+      </div>
+      <span id="apk-update-badge" class="inline-block text-[11px] font-black bg-amber-400 text-slate-950 px-3 py-1 rounded-full uppercase tracking-wider">
+        Actualización Requerida
+      </span>
+      <h2 id="apk-update-title" class="text-lg font-extrabold leading-snug text-white">
+        Nueva versión de Baratazo disponible
+      </h2>
+      <p id="apk-update-msg" class="text-xs text-slate-300 leading-relaxed">
+        Esta versión de la aplicación ha sido pausada por Administración. Descarga e instala la versión más reciente para continuar.
+      </p>
+      <div class="space-y-2 pt-1">
+        <a id="apk-update-download-btn" href="https://github.com/lucenawilmer325-png/baratazo-app/releases/download/v1.0/baratazo.apk" target="_blank"
+          class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 py-3.5 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg">
+          <i data-lucide="download" class="w-4 h-4"></i> Descargar Nueva APK Ahora
+        </a>
+        <a id="apk-update-web-btn" href="https://baratazo-app.onrender.com" target="_blank"
+          class="w-full bg-white/10 hover:bg-white/20 border border-white/20 text-white py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2">
+          <i data-lucide="globe" class="w-4 h-4 text-amber-300"></i> Usar Versión Web Mientras Tanto
+        </a>
+      </div>
+      <p class="text-[10px] text-slate-400">Versión instalada: Build #<span id="apk-current-build-lbl">1</span></p>
     </div>
   </div>
 
@@ -1197,6 +1247,13 @@
                 Toca el mapa para fijar tu <b>ORIGEN</b> (puedes arrastrar cualquier pin para afinarlo).
               </p>
               <div id="user-map"></div>
+<div class="bz-soft px-3 py-2 flex flex-wrap items-center justify-between gap-1.5 text-[10px] font-extrabold">
+  <span class="bz-muted">Zonas de demanda:</span>
+  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></i> Sin demanda</span>
+  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></i> Media</span>
+  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></i> Alta</span>
+  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></i> Muy alta</span>
+</div>
             </div>
 
             <div class="space-y-3 text-xs">
@@ -1392,6 +1449,13 @@
               </button>
             </div>
             <div id="driver-gps-map"></div>
+<div class="bz-soft px-3 py-2 flex flex-wrap items-center justify-between gap-1.5 text-[10px] font-extrabold">
+  <span class="bz-muted">Calor en vivo:</span>
+  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></i> Sin demanda</span>
+  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></i> Media</span>
+  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></i> Alta</span>
+  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></i> Muy alta</span>
+</div>
           </div>
 
          <div id="d-radar-card" class="bz-card p-4 shadow-sm space-y-3">
@@ -2651,8 +2715,21 @@ function updateApkBannerVisibility() {
 }
 
 // Opcional: si subes la APK en GitHub Releases (repo público), pega aquí su URL directa; si está junto a index.html déjalo en ''
+// IMPORTANTE: Sube este número (1, 2, 3...) cada vez que compiles una APK nueva en GitHub Actions
+const APP_APK_BUILD = 1;
 const APK_DIRECT_URL = 'https://github.com/lucenawilmer325-png/baratazo-app/releases/download/v1.0/baratazo.apk';
 
+async function downloadBaratazoApk(event) {
+  if (event) event.preventDefault();
+
+  const remoteUrl = (state.settings?.apkDownloadUrl || '').trim();
+  const finalDirectUrl = remoteUrl || APK_DIRECT_URL;
+
+  if (finalDirectUrl) {
+    window.location.href = finalDirectUrl;
+    setTimeout(() => openModal('modal-apk-help'), 450);
+    return;
+  }
 async function downloadBaratazoApk(event) {
   if (event) event.preventDefault();
 
@@ -3750,11 +3827,31 @@ function startAuthenticatedSync(role, uid) {
         err => console.error('Error escuchando ficha conductor:', err.message)
       )
     );
-    unsubListeners.push(
+   unsubListeners.push(
       fsDb.collection('payouts').where('driverId', '==', uid).onSnapshot(snap => {
         const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (AppAudio.payoutsArmed && rows.some(p => !AppAudio.seenPayoutIds.has(p.id))) {
+        const newPayouts = AppAudio.payoutsArmed ? rows.filter(p => !AppAudio.seenPayoutIds.has(p.id)) : [];
+        if (newPayouts.length) {
           AppAudio.playCashRegister();
+          newPayouts.forEach(p => {
+            const amt = Number(p.amountUsd || 0).toFixed(2);
+            const refTxt = p.reference ? ` · Ref: ${p.reference}` : '';
+            const payNotif = {
+              id: `PAY_NOTIF_${p.id}`,
+              type: 'NÓMINA PAGADA',
+              target: 'ESPECIFICO',
+              targetPhone: getMe()?.phone || '',
+              title: `💰 Pago ejecutado: $${amt} USD`,
+              body: `Administración procesó tu pago${p.method ? ` (${p.method})` : ''}${refTxt}.`,
+              sentAt: p.paidAt || new Date().toISOString()
+            };
+            if (!state.notifications.some(n => n.id === payNotif.id)) {
+              state.notifications = [payNotif, ...state.notifications];
+              LocalCache.set('notifs_24h', state.notifications);
+            }
+            showAppToast('NÓMINA PAGADA', `💰 Pago recibido: $${amt} USD`, `Administración ejecutó tu pago${refTxt}. Revisa Avisos.`, 'emerald', 8000, false);
+            SystemAlerts.notify(`💰 Pago ejecutado: $${amt} USD`, `Administración procesó tu pago${refTxt}.`);
+          });
         }
         rows.forEach(p => AppAudio.seenPayoutIds.add(p.id));
         AppAudio.payoutsArmed = true;
@@ -4462,7 +4559,9 @@ function quickDemoLogin(role) {
 
 function startSession(role, id, initialData = null) {
   session = { role, id };
-  sessionStorage.setItem('baratazo_session', JSON.stringify(session));
+  const serialized = JSON.stringify(session);
+  sessionStorage.setItem('baratazo_session', serialized);
+  localStorage.setItem('baratazo_session_persist', serialized);
 
   // Cargar ficha inicial al instante para decidir sin parpadeos si entra al portal o se queda en espera
   if (initialData) {
@@ -4502,6 +4601,9 @@ function startSession(role, id, initialData = null) {
 async function logout() {
   clearRealtimeListeners();
   sessionStorage.removeItem('baratazo_session');
+  localStorage.removeItem('baratazo_session_persist');
+  localStorage.removeItem('bz_cache_v2_me_user_' + (session?.id || ''));
+  localStorage.removeItem('bz_cache_v2_me_driver_' + (session?.id || ''));
   clearInterval(uiTickTimer); clearInterval(decisionTimer); clearInterval(gpsTimer);
   if (USE_FIREBASE && fsAuth) await fsAuth.signOut();
   location.reload();
@@ -4651,7 +4753,38 @@ function onStateUpdated() {
       return;
     }
   }
+// Control en vivo de Pausa / Actualización Obligatoria de APK (solo aplica dentro de la APK instalada)
+  const apkOverlay = document.getElementById('apk-update-overlay');
+  if (apkOverlay) {
+    const inApk = isRunningInsideApk();
+    const forcePause = !!state.settings.apkForcePause;
+    const minBuild = Number(state.settings.apkMinBuild || 1);
+    const isOutdated = APP_APK_BUILD < minBuild;
+    const mustBlockApk = inApk && (forcePause || isOutdated);
 
+    apkOverlay.classList.toggle('hidden', !mustBlockApk);
+    if (mustBlockApk) {
+      document.getElementById('apk-current-build-lbl').textContent = String(APP_APK_BUILD);
+      document.getElementById('apk-update-badge').textContent = forcePause
+        ? 'APK Pausada por Admin'
+        : `Actualización Obligatoria (v${minBuild})`;
+      document.getElementById('apk-update-title').textContent = forcePause
+        ? 'Aplicación APK pausada temporalmente'
+        : 'Actualiza Baratazo para continuar';
+      document.getElementById('apk-update-msg').textContent =
+        state.settings.apkUpdateMessage ||
+        'Hay una nueva versión de Baratazo disponible. Descárgala desde nuestra web oficial e instálala encima.';
+
+      const dlUrl = (state.settings.apkDownloadUrl || '').trim() || APK_DIRECT_URL;
+      const webUrl = (state.settings.apkWebUrl || '').trim() || 'https://baratazo-app.onrender.com';
+      const dlBtn = document.getElementById('apk-update-download-btn');
+      const webBtn = document.getElementById('apk-update-web-btn');
+      if (dlBtn) dlBtn.href = dlUrl;
+      if (webBtn) webBtn.href = webUrl;
+      refreshIcons();
+      return;
+    }
+  }
   if (!session) return;
   const me = getMe();
   if (!me) return;
@@ -5178,11 +5311,182 @@ function onSelectPlaceChange(which) {
   }
   if (hasRequiredRoutePoints()) computeRoadRoute();
 }
+// =========================================================
+// POLÍGONOS DE ZONAS DE CALOR + PUNTOS DE INTERÉS EN MAPA
+// =========================================================
+const HEAT_ZONE_POLYGONS = [
+  {
+    id: 'HZ_ARAURE_CENTRO',
+    name: 'Centro de Araure / Plaza Bolívar / Av. Chollet',
+    baseLevel: 2,
+    coords: [[9.5648, -69.2185], [9.5648, -69.2102], [9.5582, -69.2102], [9.5582, -69.2185]]
+  },
+  {
+    id: 'HZ_BUENAVENTURA',
+    name: 'C.C. Buenaventura / Villa Araure / Baraure',
+    baseLevel: 3,
+    coords: [[9.5742, -69.2285], [9.5742, -69.2155], [9.5650, -69.2155], [9.5650, -69.2285]]
+  },
+  {
+    id: 'HZ_LLANO_MALL',
+    name: 'C.C. Llano Mall / Hospital Casal Ramos / Av. 13 de Junio',
+    baseLevel: 3,
+    coords: [[9.5612, -69.2120], [9.5612, -69.2015], [9.5548, -69.2015], [9.5548, -69.2120]]
+  },
+  {
+    id: 'HZ_ACARIGUA_CENTRO',
+    name: 'Centro de Acarigua / Plaza Bolívar / Plaza Páez / Terminal',
+    baseLevel: 2,
+    coords: [[9.5578, -69.2012], [9.5578, -69.1895], [9.5508, -69.1895], [9.5508, -69.2012]]
+  },
+  {
+    id: 'HZ_DURIGUA_CORTEZA',
+    name: 'Urb. Durigua / La Corteza / Gonzalo Barrios',
+    baseLevel: 1,
+    coords: [[9.5495, -69.2025], [9.5495, -69.1855], [9.5410, -69.1855], [9.5410, -69.2025]]
+  },
+  {
+    id: 'HZ_GOAJIRA_CURPA',
+    name: 'La Goajira / La Fundación / Parque Curpa',
+    baseLevel: 1,
+    coords: [[9.5545, -69.1885], [9.5545, -69.1735], [9.5475, -69.1735], [9.5475, -69.1885]]
+  },
+  {
+    id: 'HZ_ZONA_IND',
+    name: 'Zona Industrial de Acarigua',
+    baseLevel: 0,
+    coords: [[9.5425, -69.1850], [9.5425, -69.1735], [9.5345, -69.1735], [9.5345, -69.1850]]
+  }
+];
 
+const MAP_LANDMARKS_POIS = [
+  { icon: '🏛️', label: 'Plaza Bolívar Araure', lat: 9.5608, lng: -69.2144 },
+  { icon: '🏛️', label: 'Plaza Bolívar Acarigua', lat: 9.5546, lng: -69.1956 },
+  { icon: '🏛️', label: 'Plaza Páez', lat: 9.5558, lng: -69.1995 },
+  { icon: '🏬', label: 'C.C. Buenaventura', lat: 9.5662, lng: -69.2195 },
+  { icon: '🏬', label: 'C.C. Llano Mall', lat: 9.5570, lng: -69.2055 },
+  { icon: '🏬', label: 'C.C. Páez', lat: 9.5549, lng: -69.1982 },
+  { icon: '🚌', label: 'Terminal Pasajeros', lat: 9.5522, lng: -69.1908 },
+  { icon: '🏥', label: 'Hospital Casal Ramos', lat: 9.5588, lng: -69.2112 },
+  { icon: '🏘️', label: 'Urb. Baraure', lat: 9.5720, lng: -69.2260 },
+  { icon: '🏘️', label: 'Urb. Villa Araure', lat: 9.5695, lng: -69.2225 },
+  { icon: '🏘️', label: 'Urb. Villas del Pilar', lat: 9.5705, lng: -69.2190 },
+  { icon: '🏘️', label: 'Urb. Durigua', lat: 9.5425, lng: -69.1965 },
+  { icon: '🏘️', label: 'Urb. La Corteza', lat: 9.5465, lng: -69.1885 },
+  { icon: '🏘️', label: 'Urb. La Goajira', lat: 9.5495, lng: -69.1850 },
+  { icon: '🌳', label: 'Parque Curpa', lat: 9.5505, lng: -69.1755 },
+  { icon: '🛒', label: 'Mercado Municipal', lat: 9.5535, lng: -69.1932 }
+];
+
+const heatPolygonLayers = { user: null, driverIdle: null, driverActive: null };
+const poiMarkerLayers = { user: null, driverIdle: null };
+
+function pointInPolygon(lat, lng, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1];
+    const xj = poly[j][0], yj = poly[j][1];
+    const intersect = ((yi > lng) !== (yj > lng)) && (lat < (xj - xi) * (lng - yi) / ((yj - yi) || 1e-9) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function getHeatZoneStatus(zone) {
+  const recentCutoff = Date.now() - 2 * 3600000;
+  const liveDemand = (state.trips || []).filter(t => {
+    if (!t.origin) return false;
+    const isFresh = ['SEARCHING', 'MATCH_10S', 'LOCKED_15S', 'IN_PROGRESS'].includes(t.status)
+      || (new Date(t.createdAt || 0).getTime() >= recentCutoff);
+    return isFresh && pointInPolygon(t.origin.lat, t.origin.lng, zone.coords);
+  }).length;
+
+  const score = Math.min(3, zone.baseLevel + liveDemand);
+  const styles = [
+    { color: '#ef4444', fill: '#ef4444', label: '🔴 Sin demanda' },
+    { color: '#eab308', fill: '#facc15', label: '🟡 Demanda media' },
+    { color: '#2563eb', fill: '#3b82f6', label: '🔵 Demanda alta' },
+    { color: '#059669', fill: '#10b981', label: '🟢 Demanda muy alta' }
+  ];
+  return { score, liveDemand, ...styles[score] };
+}
+
+function renderHeatZonesOnMap(mapKey, mapObj) {
+  if (!mapObj || !window.L) return;
+  if (heatPolygonLayers[mapKey]) {
+    mapObj.removeLayer(heatPolygonLayers[mapKey]);
+  }
+  const grp = L.layerGroup().addTo(mapObj);
+  heatPolygonLayers[mapKey] = grp;
+
+  HEAT_ZONE_POLYGONS.forEach(z => {
+    const st = getHeatZoneStatus(z);
+    const poly = L.polygon(z.coords, {
+      color: st.color,
+      weight: 2,
+      opacity: 0.75,
+      fillColor: st.fill,
+      fillOpacity: 0.16,
+      interactive: mapKey !== 'user'
+    }).addTo(grp);
+    if (mapKey !== 'user') {
+      poly.bindPopup(`<b>${z.name}</b><br>${st.label} (${st.liveDemand} solicitud(es) recientes)`);
+    }
+  });
+}
+
+function renderLandmarksOnMap(mapKey, mapObj, allowQuickSelect = false) {
+  if (!mapObj || !window.L) return;
+  if (poiMarkerLayers[mapKey]) {
+    mapObj.removeLayer(poiMarkerLayers[mapKey]);
+  }
+  const grp = L.layerGroup().addTo(mapObj);
+  poiMarkerLayers[mapKey] = grp;
+
+  MAP_LANDMARKS_POIS.forEach(poi => {
+    const icon = L.divIcon({
+      className: '',
+      iconSize: [0, 0],
+      iconAnchor: [45, 11],
+      html: `<div class="bz-poi-pill"><span>${poi.icon}</span><span>${poi.label}</span></div>`
+    });
+    const m = L.marker([poi.lat, poi.lng], { icon, zIndexOffset: 250 }).addTo(grp);
+    if (allowQuickSelect) {
+      m.on('click', () => {
+        const ll = L.latLng(poi.lat, poi.lng);
+        const isRound = document.getElementById('req-service')?.value === 'moto_ida_vuelta';
+        if (activePinTarget === 'origin') {
+          placeOriginMarker(ll, poi.label);
+          setActivePinTarget('dest');
+        } else if (activePinTarget === 'dest') {
+          placeDestMarker(ll, poi.label);
+          if (isRound) setActivePinTarget('return');
+        } else if (activePinTarget === 'return' && isRound) {
+          placeReturnMarker(ll, poi.label);
+        }
+        if (hasRequiredRoutePoints()) computeRoadRoute();
+      });
+    } else {
+      m.bindPopup(`<b>${poi.icon} ${poi.label}</b>`);
+    }
+  });
+}
+
+function haversineMeters(a, b) {
+  if (!a || !b) return 999999;
+  const R = 6371000;
+  const toRad = d => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+}
 function initUserMap() {
   if (userMap) return;
   userMap = L.map('user-map').setView([9.5585, -69.2050], 13);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxZoom: 19 }).addTo(userMap);
+renderHeatZonesOnMap('user', userMap);
+  renderLandmarksOnMap('user', userMap, true);
   requestMandatoryGPS(true);
   if (myGpsCoords) showUserGpsOnBookingMap(myGpsCoords, true);
 
@@ -5796,6 +6100,7 @@ async function requestTrip() {
     kmVuelta: currentKmVuelta,
     km: currentKm,
     totalUsd: currentFareUsd,
+    bcvUsed: state.settings.bcvRate || 52.50,
     commissionUsd,
     driverNetUsd,
     promoApplied: appliedPromo ? appliedPromo.title : null,
@@ -5803,8 +6108,8 @@ async function requestTrip() {
     usedReferralFreeTrip,
     status: 'SEARCHING',
     tripPhase: 'SEARCHING',
-    poolExpiresAt: nowMs + 59000,        // 59 segundos globales del pasajero
-    driverOfferExpiresAt: nowMs + 15000, // 15 segundos para que el primer motorizado acepte
+    poolExpiresAt: nowMs + 300000,        // 30 segundos globales del pasajero
+    driverOfferExpiresAt: nowMs + 20000, // 20 segundos para que el conductor acepte en el radar
     driverId: null,
     driverName: null,
     driverConfirmed10s: false,
@@ -5908,20 +6213,21 @@ function renderUserDashboard(me) {
       drvBox.classList.add('hidden');
       liveBox.classList.add('hidden');
       details.innerHTML = `<b>${active.serviceName}</b>${formatTripRouteSummary(active)}<div class="pt-1">Total: ${fmtDual(active.totalUsd)}</div>`;
-    } else if (active.status === 'MATCH_10S' || active.status === 'LOCKED_15S') {
+   } else if (active.status === 'MATCH_10S' || active.status === 'LOCKED_15S') {
       if (active.driverId && AppAudio.lastAssignedTripNotified !== active.id) {
         AppAudio.lastAssignedTripNotified = active.id;
         AppAudio.playDriverAssignedUser();
       }
-      badge.textContent = '¡Motorizado encontrado! Confirma (10s)';
+      badge.textContent = '¡Motorizado encontrado! Confirma (25s)';
       drvBox.classList.remove('hidden');
       drvBox.innerHTML = renderCounterpartCard('user', active);
       liveBox.classList.add('hidden');
       details.innerHTML = `${formatTripRouteSummary(active)}<div class="pt-1">Total: ${fmtDual(active.totalUsd)}</div>`;
-     if ((active.status === 'MATCH_10S' || active.status === 'LOCKED_15S') && !(active.driverConfirmed10s && active.userConfirmed10s)) {
+      if (active.driverId && !(active.driverConfirmed10s && active.userConfirmed10s)) {
         openMatch10sModal('user', active);
       }
-    } else if (active.status === 'IN_PROGRESS') {
+    }
+else if (active.status === 'IN_PROGRESS') {
       const phaseNames = {
         ACCEPTED: 'Conductor confirmado — Preparando salida',
         TO_ORIGIN: '🏍️ Conductor en camino hacia ti',
@@ -6355,10 +6661,13 @@ async function submitRecharge() {
 // =========================================================
 // MODAL DE CONFIRMACIÓN MUTUA DE 10 SEGUNDOS (AMBOS LADOS)
 // =========================================================
+let matchModalOpenedAt = 0;
+
 function openMatch10sModal(role, trip) {
   const isNew = activeMatchTripId !== trip.id;
   activeMatchTripId = trip.id;
   if (isNew) {
+    matchModalOpenedAt = Date.now();
     if (role === 'driver') {
       AppAudio.playTripAssignedDriver();
       SystemAlerts.notify('🏍️ ¡Nueva Carrera Baratazo!', `${trip.serviceName} · ${trip.km} km · Confirma en 10s.`);
@@ -6392,7 +6701,7 @@ function openMatch10sModal(role, trip) {
     ? (otherConfirmed ? '✅ ¡Ambos confirmaron! Iniciando viaje...' : '⏳ Ya confirmaste. Esperando confirmación de la otra parte...')
     : 'Presiona Aceptar o Rechazar antes de que el conteo llegue a 0.';
 
-  const left = Math.max(0, Math.ceil(((trip.confirmExpiresAt || (Date.now() + 10000)) - Date.now()) / 1000));
+  const left = Math.max(0, 15 - Math.floor((Date.now() - matchModalOpenedAt) / 1000));
   document.getElementById('timer-10s').textContent = `${left}s`;
   openModal('modal-match-10s');
 }
@@ -6603,30 +6912,53 @@ function renderDriverPool(me) {
     return;
   }
   const myStats = getPersonStats('driver', me.id, me);
-  const openTrips = state.trips.filter(t =>
-    t.status === 'SEARCHING' && t.vehicleRequired === 'moto' &&
-    (!t.poolExpiresAt || t.poolExpiresAt > Date.now()) &&
-    ((t.minRating || 0) === 0 || myStats.ratingAvg >= (t.minRating || 0)) &&
-    (!t.comfort || t.comfort === 'cualquiera' || me.comfort === t.comfort)
-  );
+  const myPos = myGpsCoords || me.lastCoords || null;
+
+  const openTrips = state.trips
+    .filter(t =>
+      t.status === 'SEARCHING' && t.vehicleRequired === 'moto' &&
+      (!t.poolExpiresAt || t.poolExpiresAt > Date.now()) &&
+      ((t.minRating || 0) === 0 || myStats.ratingAvg >= (t.minRating || 0)) &&
+      (!t.comfort || t.comfort === 'cualquiera' || me.comfort === t.comfort)
+    )
+    .map(t => {
+      const distToOriginKm = (myPos && t.origin) ? +(haversineMeters(myPos, t.origin) / 1000).toFixed(2) : null;
+      const zoneObj = t.origin ? HEAT_ZONE_POLYGONS.find(z => pointInPolygon(t.origin.lat, t.origin.lng, z.coords)) : null;
+      const zoneHeat = zoneObj ? getHeatZoneStatus(zoneObj) : null;
+      return { ...t, distToOriginKm, zoneHeat };
+    })
+    .sort((a, b) => {
+      const da = a.distToOriginKm ?? 999;
+      const db = b.distToOriginKm ?? 999;
+      if (Math.abs(da - db) > 0.25) return da - db;
+      return (b.zoneHeat?.score || 0) - (a.zoneHeat?.score || 0);
+    });
+
   if (!openTrips.length) {
     listEl.innerHTML = '<p class="text-xs bz-muted text-center py-6">Esperando solicitudes de pasajeros...</p>';
     return;
   }
   listEl.innerHTML = openTrips.map(t => {
-    const left15 = Math.max(0, Math.ceil(((t.driverOfferExpiresAt || t.poolExpiresAt || (Date.now() + 15000)) - Date.now()) / 1000));
+    const left20 = Math.max(0, Math.ceil(((t.driverOfferExpiresAt || t.poolExpiresAt || (Date.now() + 20000)) - Date.now()) / 1000));
+    const nearBadge = t.distToOriginKm !== null
+      ? `<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">📍 A ${t.distToOriginKm} km de ti</span>`
+      : '';
+    const heatBadge = t.zoneHeat
+      ? `<span class="text-[10px] font-extrabold bg-slate-900 text-white px-2 py-0.5 rounded-full">${t.zoneHeat.label}</span>`
+      : '';
+
     return `<div class="bz-soft border-2 border-amber-400 p-3.5 space-y-2">
-      <div class="flex justify-between items-center">
+      <div class="flex justify-between items-center gap-1.5">
         <span class="font-extrabold text-sm">${t.serviceName} · ${t.km} km</span>
-        <span class="bg-red-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">⏱ ${left15}s</span>
+        <span class="bg-red-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">⏱ ${left20}s</span>
       </div>
+      <div class="flex flex-wrap gap-1">${nearBadge}${heatBadge}</div>
       <div class="text-xs space-y-0.5">
         ${formatTripRouteSummary(t)}
-        <div><b>Referencia:</b> ${t.referencePoint || 'N/A'}</div>
         <div class="pt-1">Tu ganancia neta (80%): ${fmtDual(t.driverNetUsd)}</div>
       </div>
       <button onclick="claimTrip('${t.id}')" class="w-full bz-btn-primary py-2.5 rounded-xl font-extrabold text-xs">
-        ⚡ Aceptar Servicio Primero (15s)
+        ⚡ Aceptar Servicio Primero (20s)
       </button>
     </div>`;
   }).join('');
@@ -6659,7 +6991,7 @@ async function claimTrip(tripId) {
     driverRating: myStats.ratingAvg,
     driverConfirmed10s: false,
     userConfirmed10s: false,
-    confirmExpiresAt: Date.now() + 12000
+    confirmExpiresAt: Date.now() + 20000
   };
   if (myPos) {
     payload.driverCoords = myPos;
@@ -6965,6 +7297,8 @@ function initDriverIdleMap(me) {
   if (!driverIdleMap) {
     driverIdleMap = L.map('driver-gps-map').setView([pos.lat, pos.lng], 14);
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxZoom: 19 }).addTo(driverIdleMap);
+renderHeatZonesOnMap('driverIdle', driverIdleMap);
+    renderLandmarksOnMap('driverIdle', driverIdleMap, false);
     drvIdleMarker = L.marker([pos.lat, pos.lng], { icon: getMotoMapIcon(), draggable: true }).addTo(driverIdleMap).bindPopup('<b>🏍️ Tu ubicación actual</b>');
     drvIdleMarker.on('dragend', () => {
       const ll = drvIdleMarker.getLatLng();
@@ -6975,8 +7309,9 @@ function initDriverIdleMap(me) {
       pushDriverLiveCoords({ lat: e.latlng.lat, lng: e.latlng.lng }, true);
     });
     setTimeout(() => driverIdleMap.invalidateSize(), 250);
-  } else {
+  }  else {
     drvIdleMarker.setLatLng([pos.lat, pos.lng]);
+    renderHeatZonesOnMap('driverIdle', driverIdleMap);
     setTimeout(() => driverIdleMap.invalidateSize(), 150);
   }
 }
@@ -7143,14 +7478,15 @@ function tickCountdowns() {
     }
   }
 
-  // 1. Conteo de 10 segundos en Confirmación Mutua (soporta MATCH_10S y LOCKED_15S)
-  if (activeMatchTripId) {
+ // 1. Conteo local de 15 segundos en Confirmación Mutua (inmune a desfase de reloj entre teléfonos)
+  if (activeMatchTripId && matchModalOpenedAt > 0) {
     const mt = state.trips.find(t => t.id === activeMatchTripId && ['MATCH_10S', 'LOCKED_15S'].includes(t.status));
-    if (mt && mt.confirmExpiresAt) {
-      const left10 = Math.max(0, Math.ceil((mt.confirmExpiresAt - now) / 1000));
+    if (mt) {
+      const left15 = Math.max(0, 15 - Math.floor((now - matchModalOpenedAt) / 1000));
       const el10 = document.getElementById('timer-10s');
-      if (el10) el10.textContent = `${left10}s`;
-      if (left10 === 0 && !(mt.driverConfirmed10s && mt.userConfirmed10s)) {
+      if (el10) el10.textContent = `${left15}s`;
+      const iAlreadyConfirmed = session.role === 'driver' ? !!mt.driverConfirmed10s : !!mt.userConfirmed10s;
+      if (left15 === 0 && !iAlreadyConfirmed && !(mt.driverConfirmed10s && mt.userConfirmed10s)) {
         confirmMatch10s(false);
       }
     }
@@ -7165,7 +7501,7 @@ function tickCountdowns() {
       if (left59 === 0) {
         saveDoc('trips', active.id, { status: 'EXPIRED', tripPhase: 'EXPIRED' });
       } else if (active.driverOfferExpiresAt && active.driverOfferExpiresAt <= now) {
-        saveDoc('trips', active.id, { driverOfferExpiresAt: Math.min(active.poolExpiresAt, now + 15000) });
+        saveDoc('trips', active.id, { driverOfferExpiresAt: Math.min(active.poolExpiresAt, now + 20000) });
       }
     }
   } else if (currentTab === 'home') {
@@ -7348,73 +7684,171 @@ function renderPushForRole(role, me) {
 function renderHistoryForRole(role, me) {
   const el = document.getElementById(role === 'driver' ? 'd-history-list' : 'u-history-list');
   if (!el || !me) return;
+  const fallbackBcv = Number(state.settings.bcvRate || 52.50);
 
   if (currentHistSub === 'trips') {
     const trips = state.trips
       .filter(t => role === 'driver' ? t.driverId === me.id : t.userId === me.id)
       .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
     const pg = paginateAppList(trips, 'trips');
-    el.innerHTML = pg.slice.length ? pg.slice.map(t => `
-      <div class="bz-card p-3.5 flex justify-between items-center text-xs">
-        <div>
-          <b>${t.serviceName}</b> · ${t.km} km
-          <div class="text-[11px] bz-muted">${t.zone || ''} · ${new Date(t.createdAt).toLocaleDateString()}</div>
-          <div class="text-[11px] bz-muted">${role === 'driver' ? `Cliente: ${t.userName}` : `Moto: ${t.driverName || 'Pendiente'}`}</div>
-        </div>
-        <div class="text-right">
-          <div>${fmtDual(role === 'driver' ? t.driverNetUsd : t.totalUsd)}</div>
-          <span class="text-[10px] font-bold text-emerald-600">${t.status} ${t.ratingGiven ? `· ★${t.ratingGiven}` : ''}</span>
-        </div>
-      </div>`).join('') + buildAppPaginationHtml('trips', pg)
-      : '<div class="bz-card p-6 text-center text-xs bz-muted">Aún no tienes viajes registrados.</div>';
+
+    el.innerHTML = pg.slice.length ? pg.slice.map(t => {
+      const bcvDay = Number(t.bcvUsed || fallbackBcv);
+      const totalUsd = Number(t.totalUsd || 0);
+      const drvUsd = Number(t.driverNetUsd ?? +(totalUsd * 0.80).toFixed(2));
+      const admUsd = Number(t.commissionUsd ?? +(totalUsd - drvUsd).toFixed(2));
+      const isRound = t.serviceKey === 'moto_ida_vuelta';
+      const dateStr = t.createdAt ? new Date(t.createdAt).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' }) : '--';
+
+      const statusBadge = t.status === 'COMPLETED'
+        ? '<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">✓ COMPLETADO</span>'
+        : `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">${t.status}</span>`;
+
+      const promoBadge = t.usedReferralFreeTrip
+        ? '<div class="text-[11px] font-extrabold text-emerald-700 bg-emerald-500/15 px-2.5 py-1 rounded-lg">🎁 Programa Referidos: Viaje Gratis (100% descuento)</div>'
+        : (t.promoApplied
+            ? `<div class="text-[11px] font-extrabold text-amber-800 bg-amber-400/20 px-2.5 py-1 rounded-lg">🏷️ Programa / Descuento: ${t.promoApplied}</div>`
+            : '<div class="text-[10px] bz-muted">Sin programa ni descuento aplicado</div>');
+
+      return `
+        <div class="bz-card p-3.5 space-y-2 text-xs shadow-xs">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <b class="text-sm">${t.serviceName}</b> · <span>${t.km || 0} km</span>
+              <div class="text-[10px] bz-muted mt-0.5">📅 ${dateStr} · Tasa BCV: <b>Bs. ${bcvDay.toFixed(2)}</b></div>
+            </div>
+            ${statusBadge}
+          </div>
+
+          <div class="bz-soft p-2.5 space-y-1 text-[11px]">
+            <div><b>🧍 Pasajero:</b> ${t.userName || '--'} · <b>🏍️ Conductor:</b> ${t.driverName || 'No asignado'}</div>
+            <div><b>🟢 Origen:</b> ${t.originName || t.zone || '--'}</div>
+            <div><b>🔴 Destino:</b> ${t.destName || '--'}</div>
+            ${isRound ? `<div><b>🔵 Retorno (Ida y Vuelta):</b> ${t.returnName || t.originName || '--'}</div>` : ''}
+          </div>
+
+          <div class="bz-soft p-2.5 space-y-1 text-[11px]">
+            <div class="flex justify-between">
+              <span>Pagó el cliente (${t.paymentMethod === 'CASH' ? 'Efectivo' : 'Saldo'}):</span>
+              <b>$${totalUsd.toFixed(2)} (Bs. ${fmtVes(totalUsd * bcvDay)})</b>
+            </div>
+            <div class="flex justify-between text-emerald-700">
+              <span>Ganancia Conductor (80%):</span>
+              <b>$${drvUsd.toFixed(2)} (Bs. ${fmtVes(drvUsd * bcvDay)})</b>
+            </div>
+            <div class="flex justify-between bz-muted">
+              <span>Comisión Administrador (20%):</span>
+              <b>$${admUsd.toFixed(2)} (Bs. ${fmtVes(admUsd * bcvDay)})</b>
+            </div>
+          </div>
+
+          ${promoBadge}
+          ${(t.ratingGiven || t.userRatingGiven) ? `<div class="text-[10px] bz-muted">Calificación: ${t.ratingGiven ? `Cliente ★${t.ratingGiven}` : ''} ${t.userRatingGiven ? `· Conductor ★${t.userRatingGiven}` : ''}</div>` : ''}
+        </div>`;
+    }).join('') + buildAppPaginationHtml('trips', pg)
+    : '<div class="bz-card p-6 text-center text-xs bz-muted">Aún no tienes viajes registrados.</div>';
+
   } else if (currentHistSub === 'money') {
     if (role === 'user') {
       const recs = [...state.recharges]
         .filter(r => r.userId === me.id)
         .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
       const pg = paginateAppList(recs, 'money');
-      el.innerHTML = pg.slice.length ? pg.slice.map(r => `
-        <div class="bz-card p-3.5 flex justify-between items-center text-xs">
-          <div>
-            <b>Recarga ${r.currency}</b> (${r.originalAmount})
-            <div class="text-[10px] bz-muted">${r.id} · BCV: ${r.bcvUsed}</div>
-          </div>
-          <div class="text-right">
-            <div>${fmtDual(r.usdAmount)}</div>
-            <span class="text-[10px] font-extrabold ${r.status === 'APROBADA' ? 'text-emerald-600' : 'text-amber-600'}">${r.status}</span>
-          </div>
-        </div>`).join('') + buildAppPaginationHtml('money', pg)
-        : '<div class="bz-card p-6 text-center text-xs bz-muted">Sin solicitudes de recarga.</div>';
+      el.innerHTML = pg.slice.length ? pg.slice.map(r => {
+        const bcvDay = Number(r.bcvUsed || fallbackBcv);
+        const usd = Number(r.usdAmount || 0);
+        const dt = r.createdAt ? new Date(r.createdAt).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' }) : '--';
+        return `
+          <div class="bz-card p-3.5 space-y-1.5 text-xs">
+            <div class="flex justify-between items-center">
+              <b>Recarga ${r.currency}</b>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${r.status === 'APROBADA' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
+                ${r.status === 'APROBADA' ? '✓ COMPLETADO' : r.status}
+              </span>
+            </div>
+            <div class="text-[11px] bz-muted">📅 ${dt} · Tasa BCV: <b>Bs. ${bcvDay.toFixed(2)}</b></div>
+            <div class="text-[11px]">Ref: <b class="font-mono">${r.reference || r.id}</b></div>
+            <div class="pt-1 border-t flex justify-between" style="border-color: var(--border-col)">
+              <span>Monto acreditado:</span>
+              <b>$${usd.toFixed(2)} (Bs. ${fmtVes(usd * bcvDay)})</b>
+            </div>
+          </div>`;
+      }).join('') + buildAppPaginationHtml('money', pg)
+      : '<div class="bz-card p-6 text-center text-xs bz-muted">Sin solicitudes de recarga.</div>';
     } else {
       const pays = [...(state.payouts || [])]
         .filter(p => p.driverId === me.id)
-        .sort((a, b) => new Date(b.paidAt || 0) - new Date(a.paidAt || 0));
+        .sort((a, b) => new Date(b.paidAt || b.createdAt || 0) - new Date(a.paidAt || a.createdAt || 0));
       const pg = paginateAppList(pays, 'money');
-      el.innerHTML = pg.slice.length ? pg.slice.map(p => `
-        <div class="bz-card p-3.5 flex justify-between items-center text-xs">
-          <div>
-            <b>Pago Nómina</b> · ${p.method}
-            <div class="text-[10px] bz-muted">Ref: ${p.reference} · ${new Date(p.paidAt).toLocaleDateString()}</div>
-          </div>
-          <div class="text-right">${fmtDual(p.amountUsd)}</div>
-        </div>`).join('') + buildAppPaginationHtml('money', pg)
-        : '<div class="bz-card p-6 text-center text-xs bz-muted">Sin pagos de nómina liquidados aún.</div>';
+      el.innerHTML = pg.slice.length ? pg.slice.map(p => {
+        const bcvDay = Number(p.bcvUsed || fallbackBcv);
+        const usd = Number(p.amountUsd || 0);
+        const ves = Number(p.amountVes || (usd * bcvDay));
+        const dt = (p.paidAt || p.createdAt) ? new Date(p.paidAt || p.createdAt).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' }) : '--';
+        return `
+          <div class="bz-card p-3.5 space-y-1.5 text-xs border-l-4 border-emerald-500">
+            <div class="flex justify-between items-center">
+              <b class="text-sm">Pago Nómina · ${p.method || 'Pago Móvil'}</b>
+              <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                ✓ COMPLETADO
+              </span>
+            </div>
+            <div class="text-[11px] bz-muted">📅 ${dt} · Tasa BCV del día: <b>Bs. ${bcvDay.toFixed(2)}</b></div>
+            <div class="text-[11px]">N° Referencia: <b class="font-mono text-emerald-700">${p.reference || '--'}</b></div>
+            <div class="bz-soft p-2.5 flex justify-between items-center font-extrabold">
+              <span>Total Liquidado:</span>
+              <span class="text-emerald-700">$${usd.toFixed(2)} USD · Bs. ${fmtVes(ves)}</span>
+            </div>
+          </div>`;
+      }).join('') + buildAppPaginationHtml('money', pg)
+      : '<div class="bz-card p-6 text-center text-xs bz-muted">Sin pagos de nómina liquidados aún.</div>';
     }
   } else {
+    // Pestaña Bonos/Premios (Conductor) o Regalos/Premios (Cliente): muestra premios recibidos + programas activos
+    const audience = role === 'driver' ? 'CONDUCTORES' : 'USUARIOS';
+    const activePrograms = state.promotions.filter(p => p.audience === audience && p.state === 'ACTIVE');
     const gifts = [...(state.walletEvents || [])]
-      .filter(ev => ev.targetId === me.id && ev.kind === 'GIFT')
+      .filter(ev => ev.targetId === me.id && (ev.kind === 'GIFT' || ev.kind === 'BONUS'))
       .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
     const pg = paginateAppList(gifts, 'gifts');
-    el.innerHTML = pg.slice.length ? pg.slice.map(g => `
-      <div class="bz-card p-3.5 flex justify-between items-center text-xs border-l-4 border-emerald-500">
-        <div>
-          <b class="flex items-center gap-1 text-emerald-700"><i data-lucide="award" class="w-3.5 h-3.5"></i> Regalo / Premio</b>
-          <div class="text-[11px] mt-0.5">${g.note || 'Bono otorgado por Baratazo'}</div>
-          <div class="text-[10px] bz-muted">${new Date(g.createdAt).toLocaleString()}</div>
+
+    const activeProgramsHtml = activePrograms.length ? `
+      <div class="bz-card p-3.5 space-y-2 text-xs border-2 border-amber-400/70">
+        <div class="font-extrabold text-amber-700 flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Programas y Promociones en los que Participas (${activePrograms.length})
         </div>
-        <div class="text-right text-emerald-600">+${fmtDual(g.amountUsd)}</div>
-      </div>`).join('') + buildAppPaginationHtml('gifts', pg)
-      : '<div class="bz-card p-6 text-center text-xs bz-muted">Aún no has recibido regalos ni premios.</div>';
+        ${activePrograms.map(p => {
+          const prog = role === 'driver' ? PromoEngine.getDriverStatus(p, me) : PromoEngine.getUserStatus(p, me);
+          return `
+            <div class="bz-soft p-2.5 space-y-1">
+              <div class="flex justify-between items-center">
+                <b>${p.title}</b>
+                <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">✓ PARTICIPANDO</span>
+              </div>
+              <p class="text-[11px] bz-muted">${p.desc || ''}</p>
+              <div class="text-[11px] font-bold text-amber-700">${prog.statusText}</div>
+            </div>`;
+        }).join('')}
+      </div>` : '';
+
+    const giftsHtml = pg.slice.length ? pg.slice.map(g => {
+      const bcvDay = Number(g.bcvUsed || fallbackBcv);
+      const usd = Number(g.amountUsd || 0);
+      const dt = g.createdAt ? new Date(g.createdAt).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' }) : '--';
+      return `
+        <div class="bz-card p-3.5 space-y-1 text-xs border-l-4 border-emerald-500">
+          <div class="flex justify-between items-center">
+            <b class="flex items-center gap-1 text-emerald-700"><i data-lucide="award" class="w-3.5 h-3.5"></i> ${g.title || 'Regalo / Bono Baratazo'}</b>
+            <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">✓ ACREDITADO</span>
+          </div>
+          <div class="text-[11px]">${g.note || 'Bono otorgado por Baratazo'}</div>
+          <div class="text-[10px] bz-muted">📅 ${dt} · Tasa BCV: Bs. ${bcvDay.toFixed(2)}</div>
+          <div class="font-extrabold text-emerald-600 pt-0.5">+$${usd.toFixed(2)} USD (Bs. ${fmtVes(usd * bcvDay)})</div>
+        </div>`;
+    }).join('') + buildAppPaginationHtml('gifts', pg)
+    : '<div class="bz-card p-5 text-center text-xs bz-muted">Aún no has recibido bonos o regalos acreditados en tu historial.</div>';
+
+    el.innerHTML = activeProgramsHtml + giftsHtml;
   }
 }
 
@@ -7683,7 +8117,7 @@ const BaratazoCopilot = {
         id: 'apk_pwa_instalar',
         keywords: ['apk', 'descargar', 'instalar', 'play protect', 'pantalla principal', 'iphone', 'android', 'icono', 'alertas', 'segundo plano', 'pantalla apagada'],
         answer: () => `<b>Instalar Baratazo (APK Android o Pantalla Principal):</b><br>• <b>Android (APK):</b> Toca el botón verde <b>Descargar App Android (APK)</b>, abre <b>Baratazo.apk</b>, activa <i>"Permitir desde esta fuente"</i> y si aparece Play Protect pulsa <b>"Más detalles → Instalar de todas formas"</b>.<br>• <b>iPhone (Safari):</b> Abre el enlace en Safari → <b>Compartir (↑) → Añadir a pantalla de inicio</b>.<br>• Para recibir alertas con pantalla apagada, activa <b>Audio Persistente y Segundo Plano</b> en <i>Instalar App y Activar Alertas</i>.`,
-        actions: () => [{ label: '📲 Ver Guía de Instalación APK', onclick: 'BaratazoCopilot.close(); openModal("modal-apk-help");' }]
+       actions: () => [{ label: '📲 Ver Guía de Instalación APK', onclick: "BaratazoCopilot.close(); openModal('modal-apk-help');" }]
       },
       {
         id: 'zonas_cobertura',
@@ -7867,9 +8301,28 @@ NetworkMonitor.init();
 bootRealtime();
 refreshIcons();
 initDraggableCopilotFab();
+// Restaurar sesión persistente inmediatamente al abrir la APK o Web sin pedir login de nuevo
+(function restorePersistentSession() {
+  try {
+    const raw = localStorage.getItem('baratazo_session_persist') || sessionStorage.getItem('baratazo_session');
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved?.role && saved?.id) {
+      const cachedProfile = LocalCache.get(`me_${saved.role}_${saved.id}`, 365 * 24 * 60 * 60 * 1000);
+      startSession(saved.role, saved.id, cachedProfile || null);
+    }
+  } catch (_) {}
+})();
+
 if (USE_FIREBASE && fsAuth) {
   fsAuth.onAuthStateChanged(async user => {
-    if (!user || session) return;
+    if (!user) return;
+    if (session && session.id === user.uid) return;
+    const cachedUser = LocalCache.get(`me_user_${user.uid}`, 365 * 24 * 60 * 60 * 1000);
+    if (cachedUser) return startSession('user', user.uid, cachedUser);
+    const cachedDriver = LocalCache.get(`me_driver_${user.uid}`, 365 * 24 * 60 * 60 * 1000);
+    if (cachedDriver) return startSession('driver', user.uid, cachedDriver);
+
     showAuthLoader('Restaurando sesión...', 'Cargando tu panel Baratazo');
     try {
       const [uDoc, dDoc] = await Promise.all([
@@ -7883,13 +8336,6 @@ if (USE_FIREBASE && fsAuth) {
       hideAuthLoader();
     }
   });
-}
-else {
-  const savedSession = sessionStorage.getItem('baratazo_session');
-  if (savedSession) {
-    const s = JSON.parse(savedSession);
-    if (s?.role && s?.id) startSession(s.role, s.id);
-  }
 }
 </script>
 </body>
