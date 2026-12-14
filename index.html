@@ -213,6 +213,19 @@
     }
     #user-map, #user-live-map, #driver-gps-map { height: 280px; width: 100%; border-radius: 16px; z-index: 1; }
 
+   /* Selector de capas Leaflet legible en cualquiera de los 6 temas */
+    .leaflet-control-layers {
+      border-radius: 12px !important;
+      border: 1.5px solid #cbd5e1 !important;
+      background: rgba(255, 255, 255, 0.96) !important;
+      color: #0f172a !important;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25) !important;
+    }
+    .leaflet-control-layers label { color: #0f172a !important; cursor: pointer; }
+
     /* Contenedor de Navegación del Conductor (Orientado al Frente estilo Google Maps) */
     .bz-nav-map-frame {
       position: relative;
@@ -800,18 +813,7 @@
               <i data-lucide="arrow-right-circle" class="w-4 h-4"></i> Entrar a Baratazo
             </button>
 
-            <div class="relative py-1">
-              <div class="absolute inset-0 flex items-center"><div class="w-full border-t" style="border-color: var(--border-col)"></div></div>
-              <div class="relative flex justify-center text-[10px] font-bold uppercase"><span class="px-2 bz-muted" style="background: var(--bg-card)">Pruebas Rápidas</span></div>
-            </div>
-           <div class="grid grid-cols-2 gap-2">
-              <button onclick="quickDemoLogin('user')" class="bz-soft py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
-                <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-600"></i> Demo Cliente
-              </button>
-              <button onclick="quickDemoLogin('driver')" class="bz-soft py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
-                <i data-lucide="bike" class="w-3.5 h-3.5 text-amber-500"></i> Demo Moto
-              </button>
-            </div>
+           
 
             <a href="https://wa.me/584262333684?text=Hola%20Soporte%20Baratazo%2C%20necesito%20ayuda%20para%20ingresar." target="_blank" class="w-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2">
               <i data-lucide="message-circle" class="w-4 h-4"></i> Soporte WhatsApp: 0426-2333684
@@ -1399,7 +1401,7 @@
                 <label class="font-extrabold block text-sm flex items-center gap-1.5">
                   <i data-lucide="wallet" class="w-4 h-4 text-amber-500"></i> 3. ¿Cómo vas a pagar?
                 </label>
-                <select id="req-payment-method" class="bz-input py-2.5 text-sm font-extrabold">
+                <select id="req-payment-method" onchange="this.dataset.userPicked='1'; syncOfferPayMethod(this.value);" class="bz-input py-2.5 text-sm font-extrabold">
                   <option value="WALLET">💳 Saldo Baratazo (Se descuenta al finalizar)</option>
                   <option value="CASH">💵 Efectivo (Pagas al motorizado en $ o Bs)</option>
                 </select>
@@ -1582,7 +1584,19 @@
             </button>
           </div>
 
-         
+         <!-- DISTINTIVO OFICIAL: CONDUCTOR FIEL APROBADO (SOLO VIAJES PAGADOS) -->
+          <div id="d-fiel-approved-badge" class="hidden bz-card p-3.5 border-2 border-emerald-500 bg-emerald-500/10 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow">
+                <i data-lucide="award" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <b class="text-sm text-emerald-800 dark:text-emerald-300 block">✅ Aprobado · Conductor Fiel</b>
+                <span class="text-[11px] bz-muted">Recibiendo viajes pagados (80% neto en USD y Bs. BCV)</span>
+              </div>
+            </div>
+            <span class="bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1 rounded-full shrink-0">PAGADOS</span>
+          </div>
 
           <div id="d-status-lock" class="hidden bz-card p-4 border-l-4 border-amber-500 text-xs space-y-1">
             <b class="text-sm flex items-center gap-1.5"><i data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i> Estado del Expediente: <span id="d-status-text">PENDIENTE</span></b>
@@ -1615,8 +1629,11 @@
                <button type="button" onclick="centerDriverHeadingUp(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold flex items-center gap-1 shadow">
                   <i data-lucide="locate-fixed" class="w-3 h-3"></i> Centrar
                 </button>
+               <button type="button" id="btn-driver-map-layer" onclick="cycleDriverMapLayer()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold flex items-center gap-1 shadow">
+                  🗺️ Capas
+                </button>
                 <button type="button" onclick="openExternalGoogleMaps()" class="bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold flex items-center gap-1 shadow">
-                  🗺️ Maps
+                  ↗ Maps
                 </button>
               </div>
             </div>
@@ -3243,31 +3260,78 @@ function showAppToast(badge, title, body, tone = 'amber', durationMs = 5500, wit
 const VoiceNav = {
   enabled: true,
   lastSpoken: '',
+  cleanText(text) {
+    return String(text || '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  },
+  stop() {
+    try { if (window.TTS && typeof window.TTS.stop === 'function') window.TTS.stop(); } catch (_) {}
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+  },
   toggle() {
     this.enabled = !this.enabled;
     const btn = document.getElementById('btn-voice-toggle');
     if (btn) btn.textContent = this.enabled ? '🔊 Voz ON' : '🔇 Voz OFF';
-    if (!this.enabled && window.speechSynthesis) window.speechSynthesis.cancel();
+    if (!this.enabled) this.stop();
   },
-  speak(text) {
-    this.lastSpoken = text;
-    const banner = document.getElementById('d-voice-banner');
-    const txtEl = document.getElementById('d-voice-text');
-    if (banner && txtEl) {
-      banner.classList.remove('hidden');
-      txtEl.textContent = text;
+  speak(text, showDriverBanner = true) {
+    const raw = String(text || '').trim();
+    if (!raw) return;
+    if (showDriverBanner) {
+      this.lastSpoken = raw;
+      const banner = document.getElementById('d-voice-banner');
+      const txtEl = document.getElementById('d-voice-text');
+      if (banner && txtEl) {
+        banner.classList.remove('hidden');
+        txtEl.textContent = raw;
+      }
     }
-    if (!this.enabled || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'es-VE';
-      u.rate = 1.02;
-      window.speechSynthesis.speak(u);
-    } catch (_) {}
+    if (!this.enabled) return;
+    const spoken = this.cleanText(raw);
+    if (!spoken) return;
+
+    // 1. Motor Nativo Android TTS dentro de la APK Cordova
+    if (window.TTS && typeof window.TTS.speak === 'function') {
+      const speakNative = (locale, fallbackLocale) => {
+        try {
+          const maybePromise = window.TTS.speak(
+            { text: spoken, locale, rate: 1.0, cancel: true },
+            () => {},
+            () => { if (fallbackLocale) speakNative(fallbackLocale, null); }
+          );
+          if (maybePromise && typeof maybePromise.catch === 'function') {
+            maybePromise.catch(() => { if (fallbackLocale) speakNative(fallbackLocale, null); });
+          }
+        } catch (_) {
+          if (fallbackLocale) speakNative(fallbackLocale, null);
+        }
+      };
+      speakNative('es-VE', 'es-ES');
+      return;
+    }
+
+    // 2. Respaldo Web Speech API en navegadores web
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(spoken);
+        u.lang = 'es-ES';
+        u.rate = 1.02;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const esVoice = voices.find(v => /^es/i.test(v.lang));
+        if (esVoice) u.voice = esVoice;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+  },
+  speakNotification(title, body = '') {
+    const msg = [title, body].filter(Boolean).join('. ');
+    this.speak(msg, false);
   },
   repeatLast() {
-    if (this.lastSpoken) this.speak(this.lastSpoken);
+    if (this.lastSpoken) this.speak(this.lastSpoken, true);
   },
   translateStep(step) {
     if (!step || !step.maneuver) return '';
@@ -3288,7 +3352,6 @@ const VoiceNav = {
     return `Continúa ${dir || 'recto'}${road}${dist}.`;
   }
 };
-
 // =========================================================
 // REPUTACIÓN REAL ACUMULADA (SIN 5 ESTRELLAS AL INICIO)
 // =========================================================
@@ -3700,24 +3763,6 @@ function loadLocal() {
     state = { ...state, ...JSON.parse(raw) };
     if (!state.walletEvents) state.walletEvents = [];
     if (!state.payouts) state.payouts = [];
-  } else {
-    state.users = [{
-      id: 'u1', name: 'Carlos Mendoza', cedula: 'V-24555111', phone: '04141112233',
-      status: 'VERIFICADO', balanceUsd: 25.00, rating: 4.9, totalTrips: 6
-    }];
-    state.drivers = [{
-      id: 'd2', name: 'Miguel Pérez', cedula: 'V-22445511', phone: '04148887766',
-      vehicleType: 'moto', brandModel: 'Bera SBR 150', year: '2024', color: 'Rojo',
-      plate: 'AB452K', chassisSerial: '8YVBR1502R0045891', drivingYears: '4',
-      comfort: 'superior', examScore: 5, examTotal: 5,
-      bankName: '0102 - Banco de Venezuela', bankPhone: '04148887766', bankCedula: 'V-22445511',
-      status: 'VERIFICADO', isOnline: true, rating: 4.95, totalTrips: 22, tripsToday: 1, dailyEarningsUsd: 8.40
-    }];
-    state.walletEvents = [{
-      id: 'WE_1', targetId: 'u1', targetRole: 'user', kind: 'GIFT',
-      amountUsd: 1.00, note: 'Bono de bienvenida Baratazo', createdAt: new Date().toISOString()
-    }];
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
   }
 }
 
@@ -4031,14 +4076,14 @@ function startAuthenticatedSync(role, uid) {
     const cachedRecs = LocalCache.get(`recharges_${uid}`, 24 * 60 * 60 * 1000);
     if (cachedRecs && !state.recharges.length) state.recharges = cachedRecs;
     unsubListeners.push(
-      fsDb.collection('recharges').where('userId', '==', uid).onSnapshot(snap => {
+     fsDb.collection('recharges').where('userId', '==', uid).orderBy('createdAt', 'desc').limit(15).onSnapshot(snap => {
         state.recharges = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         LocalCache.set(`recharges_${uid}`, state.recharges);
         scheduleUIUpdate();
       })
     );
     unsubListeners.push(
-      fsDb.collection('trips').where('userId', '==', uid).onSnapshot(snap => {
+     fsDb.collection('trips').where('userId', '==', uid).orderBy('createdAt', 'desc').limit(25).onSnapshot(snap => {
         state.trips = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         scheduleUIUpdate();
       })
@@ -4070,7 +4115,7 @@ function startAuthenticatedSync(role, uid) {
       )
     );
    unsubListeners.push(
-      fsDb.collection('payouts').where('driverId', '==', uid).onSnapshot(snap => {
+     fsDb.collection('payouts').where('driverId', '==', uid).orderBy('paidAt', 'desc').limit(15).onSnapshot(snap => {
         const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         const newPayouts = AppAudio.payoutsArmed ? rows.filter(p => !AppAudio.seenPayoutIds.has(p.id)) : [];
         if (newPayouts.length) {
@@ -4102,7 +4147,7 @@ function startAuthenticatedSync(role, uid) {
       })
     );
     unsubListeners.push(
-      fsDb.collection('trips').where('driverId', '==', uid).onSnapshot(snap => {
+      fsDb.collection('trips').where('driverId', '==', uid).orderBy('createdAt', 'desc').limit(25).onSnapshot(snap => {
         driverOwnTrips = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         mergeDriverTrips();
         scheduleUIUpdate();
@@ -4821,18 +4866,6 @@ async function doLogin() {
   alert('Correo no registrado.');
 }
 
-function quickDemoLogin(role) {
-  if (USE_FIREBASE) {
-    return alert('Firebase está activo en modo real. Crea una cuenta de Cliente o Moto en las pestañas superiores para probarlo en la nube.');
-  }
-  if (role === 'user') {
-    const u = state.users.find(x => x.status === 'VERIFICADO') || state.users[0];
-    if (u) startSession('user', u.id, u);
-  } else {
-    const d = state.drivers.find(x => x.vehicleType === 'moto' && x.status === 'VERIFICADO') || state.drivers[0];
-    if (d) startSession('driver', d.id, d);
-  }
-}
 
 function startSession(role, id, initialData = null) {
   session = { role, id };
@@ -5142,6 +5175,7 @@ function checkActiveTripLiveEvents(me) {
   const body = active.lastPushEvent.body || '';
   showAppToast('VIAJE EN VIVO', title, body, 'emerald', 8000, true);
   SystemAlerts.notify(title, body);
+VoiceNav.speakNotification(title, body);
 }
 // =========================================================
 // PERFIL PROFESIONAL: FOTO + 6 TEMAS + FICHA BANCARIA/MOTO
@@ -5439,14 +5473,19 @@ function getDriverFidelityStatus(me) {
   const pct = Math.min(100, Math.round((done / required) * 100));
   return { required, done, remaining: Math.max(0, required - done), completed, pendingAdmin, pct };
 }
+function isUserFullyUnlocked(me) {
+  if (!me) return false;
+  const freeSt = getUserFreeTripsStats(me);
+  return Number(me.balanceUsd || 0) > 0 || freeSt.remaining <= 0;
+}
+
 function selectServiceType(svcKey) {
   const me = getMe();
-  const hasRecharged = Number(me?.balanceUsd || 0) > 0;
-  if (session?.role === 'user' && !hasRecharged && svcKey !== 'moto_taxi') {
+  if (session?.role === 'user' && !isUserFullyUnlocked(me) && svcKey !== 'moto_taxi') {
     showAppToast(
       'FUNCIÓN BLOQUEADA',
-      '🔒 Recarga saldo para desbloquear',
-      'Tus viajes gratis son exclusivos para Moto Taxi (Solo Ida). Recarga tu app para habilitar Ida y Vuelta y Delivery.',
+      '🔒 Completa tus viajes gratis o recarga',
+      'Tus viajes gratis son exclusivos para Moto Taxi (Solo Ida). Al completarlos o recargar saldo se desbloquean todas las funciones.',
       'amber',
       6000
     );
@@ -5663,40 +5702,78 @@ function onSelectPlaceChange(which) {
 // MAPA ESTILO GOOGLE MAPS + HEXÁGONOS DE DEMANDA + ZONAS ACARIGUA-ARAURE
 // =========================================================
 function addGoogleBaseLayer(mapObj, withLayerSwitch = true) {
-  const googleStreets = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-    attribution: '© Google Maps',
-    maxZoom: 20
-  });
-  const googleHybrid = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-    attribution: '© Google Satélite',
-    maxZoom: 20
-  });
-  const osmFallback = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap',
-    maxZoom: 19
-  });
+  const layers = {
+    '🗺️ Calles': L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+      attribution: '© Google Maps',
+      maxZoom: 20
+    }),
+    '🛰️ Satélite': L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+      attribution: '© Google Satélite',
+      maxZoom: 20
+    }),
+    '🌙 Modo Oscuro': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© CartoDB Oscuro',
+      maxZoom: 20
+    }),
+    '☀️ Modo Claro': L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '© CartoDB Claro',
+      maxZoom: 20
+    }),
+    '🌐 Clásico (OSM)': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap',
+      maxZoom: 19
+    })
+  };
 
+  const savedKey = localStorage.getItem('bz_map_layer');
+  const initialKey = (savedKey && layers[savedKey]) ? savedKey : '🗺️ Calles';
+  layers[initialKey].addTo(mapObj);
+
+  // Respaldo automático a OpenStreetMap si Google rechaza mosaicos
   let tileErrCount = 0;
   let fallbackActive = false;
-  googleStreets.on('tileerror', () => {
+  layers['🗺️ Calles'].on('tileerror', () => {
     tileErrCount++;
-    if (tileErrCount >= 4 && !fallbackActive) {
+    if (tileErrCount >= 4 && !fallbackActive && mapObj.hasLayer(layers['🗺️ Calles'])) {
       fallbackActive = true;
-      if (mapObj.hasLayer(googleStreets)) mapObj.removeLayer(googleStreets);
-      osmFallback.addTo(mapObj);
+      mapObj.removeLayer(layers['🗺️ Calles']);
+      layers['🌐 Clásico (OSM)'].addTo(mapObj);
+      mapObj._bzActiveLayerKey = '🌐 Clásico (OSM)';
     }
   });
 
-  googleStreets.addTo(mapObj);
+  mapObj._bzLayers = layers;
+  mapObj._bzActiveLayerKey = initialKey;
+
+  mapObj.on('baselayerchange', e => {
+    if (e && e.name) {
+      mapObj._bzActiveLayerKey = e.name;
+      localStorage.setItem('bz_map_layer', e.name);
+    }
+  });
+
   if (withLayerSwitch) {
-    L.control.layers(
-      { '🗺️ Google Calles': googleStreets, '🛰️ Satélite': googleHybrid, '🌐 Respaldo OSM': osmFallback },
-      null,
-      { position: 'bottomright', collapsed: true }
-    ).addTo(mapObj);
+    L.control.layers(layers, null, { position: 'topright', collapsed: true }).addTo(mapObj);
   }
 }
 
+function cycleDriverMapLayer() {
+  if (!driverMap || !driverMap._bzLayers) return;
+  const keys = Object.keys(driverMap._bzLayers);
+  const curKey = driverMap._bzActiveLayerKey || keys[0];
+  const nextKey = keys[(keys.indexOf(curKey) + 1) % keys.length];
+
+  const curLayer = driverMap._bzLayers[curKey];
+  const nextLayer = driverMap._bzLayers[nextKey];
+  if (curLayer && driverMap.hasLayer(curLayer)) driverMap.removeLayer(curLayer);
+  nextLayer.addTo(driverMap);
+
+  driverMap._bzActiveLayerKey = nextKey;
+  localStorage.setItem('bz_map_layer', nextKey);
+
+  const btn = document.getElementById('btn-driver-map-layer');
+  if (btn) btn.textContent = nextKey;
+}
 // Catálogo completo de barrios, urbanizaciones, plazas y comercios de Acarigua–Araure
 // (Se usa internamente para nombrar cada hexágono y guardarlo en historial, sin mostrar globos sobre el mapa)
 const ACARIGUA_ZONE_REFS = [
@@ -5796,15 +5873,14 @@ function buildSeamlessHexGrid() {
         }
       }
 
-      const zoneName = bestDist <= 0.75 ? bestRef.name : `Sector ${bestRef.name}`;
-      const baseLevel = bestDist <= 0.65 ? bestRef.baseLevel : Math.max(0, bestRef.baseLevel - 1);
+     const zoneName = bestDist <= 0.75 ? bestRef.name : `Sector ${bestRef.name}`;
 
       hexes.push({
         id: `HX_${idx++}`,
         name: zoneName,
         lat: cLat,
         lng: cLng,
-        baseLevel,
+        baseLevel: 0,
         coords
       });
     }
@@ -5850,7 +5926,12 @@ function getHeatZoneStatus(zone) {
     return isFresh && pointInPolygon(t.origin.lat, t.origin.lng, zone.coords);
   }).length;
 
-  const score = Math.min(3, zone.baseLevel + liveDemand);
+  // 100% real: 0 solicitudes = Rojo | 1 = Amarillo | 2-3 = Azul | 4+ = Verde
+  let score = 0;
+  if (liveDemand >= 4) score = 3;
+  else if (liveDemand >= 2) score = 2;
+  else if (liveDemand === 1) score = 1;
+
   const styles = [
     { color: '#dc2626', fill: '#ef4444', label: '🔴 Sin demanda' },
     { color: '#d97706', fill: '#facc15', label: '🟡 Demanda media' },
@@ -5860,8 +5941,18 @@ function getHeatZoneStatus(zone) {
   return { score, liveDemand, ...styles[score] };
 }
 
+const heatLastHash = { user: '', driverIdle: '', driverActive: '' };
+
 function renderHeatZonesOnMap(mapKey, mapObj) {
   if (!mapObj || !window.L) return;
+  const recentCutoff = Date.now() - 2 * 3600000;
+  const hash = (state.trips || [])
+    .filter(t => t.origin && (['SEARCHING', 'MATCH_10S', 'LOCKED_15S', 'IN_PROGRESS'].includes(t.status) || new Date(t.createdAt || 0).getTime() >= recentCutoff))
+    .map(t => `${t.id}:${t.status}`)
+    .join('|');
+  if (heatPolygonLayers[mapKey] && heatLastHash[mapKey] === hash) return;
+  heatLastHash[mapKey] = hash;
+
   if (heatPolygonLayers[mapKey]) {
     mapObj.removeLayer(heatPolygonLayers[mapKey]);
   }
@@ -6528,10 +6619,11 @@ async function requestTrip() {
     setActivePinTarget('return');
     return alert('Para viajes Ida y Vuelta debes marcar los 3 pines: 1. Origen, 2. Destino y 3. Retorno.');
   }
-  const hasRecharged = Number(me.balanceUsd || 0) > 0;
+ const hasRecharged = Number(me.balanceUsd || 0) > 0;
   const welcomeFree = getUserFreeTripsCount(me);
-  if (!hasRecharged && svcKey !== 'moto_taxi') {
-    return showAppToast('FUNCIÓN BLOQUEADA', '🔒 Recarga tu app', 'Recarga saldo para usar Viaje Ida y Vuelta o Moto Delivery.', 'amber', 6000);
+  const userUnlocked = isUserFullyUnlocked(me);
+  if (!userUnlocked && svcKey !== 'moto_taxi') {
+    return showAppToast('FUNCIÓN BLOQUEADA', '🔒 Completa tus viajes gratis o recarga', 'Termina tus 3 viajes gratis o recarga saldo para usar Viaje Ida y Vuelta o Moto Delivery.', 'amber', 6000);
   }
 
   const isCustomOffer = !!customOfferActive;
@@ -6642,8 +6734,8 @@ async function requestTrip() {
     usedReferralFreeTrip,
     status: 'SEARCHING',
     tripPhase: 'SEARCHING',
-    poolExpiresAt: nowMs + 300000,        // 30 segundos globales del pasajero
-    driverOfferExpiresAt: nowMs + 20000, // 20 segundos para que el conductor acepte en el radar
+    poolExpiresAt: nowMs + 60000,
+    driverOfferExpiresAt: nowMs + 20000,
     driverId: null,
     driverName: null,
     driverConfirmed10s: false,
@@ -6707,10 +6799,15 @@ function renderUserDashboard(me) {
   document.getElementById('u-booking-card').classList.toggle('hidden', !verified || !!active);
   document.getElementById('u-active-trip').classList.toggle('hidden', !active);
 
- // Actualizar Billetera de Viajes Gratis + barra de progreso en tiempo real
+// Actualizar Billetera de Viajes Gratis + desbloqueo total al completar los 3 viajes gratis o recargar
   const freeSt = getUserFreeTripsStats(me);
   const welcomeFree = freeSt.remaining;
   const hasRecharged = uBal > 0;
+  const isUnlocked = isUserFullyUnlocked(me);
+
+  const freeCard = document.getElementById('u-free-wallet-card');
+  if (freeCard) freeCard.classList.toggle('hidden', welcomeFree <= 0);
+
   const freeCountEl = document.getElementById('u-free-trips-count');
   const freePillEl = document.getElementById('u-free-trips-pill');
   const freeBarEl = document.getElementById('u-free-trips-bar');
@@ -6719,30 +6816,34 @@ function renderUserDashboard(me) {
   if (freeCountEl) freeCountEl.textContent = welcomeFree;
   if (freePillEl) freePillEl.textContent = `${freeSt.used}/${freeSt.total}`;
   if (freeBarEl) freeBarEl.style.width = `${freeSt.pct}%`;
-  if (freeProgEl) {
-    freeProgEl.textContent = freeSt.used >= freeSt.total
-      ? `✅ Completados: ${freeSt.used}/${freeSt.total}`
-      : `Completados: ${freeSt.used}/${freeSt.total}`;
-  }
+  if (freeProgEl) freeProgEl.textContent = `Completados: ${freeSt.used}/${freeSt.total}`;
   if (freeHintEl) {
     freeHintEl.textContent = hasRecharged
       ? 'Funciones desbloqueadas'
-      : (welcomeFree > 0
-          ? 'Tienes viajes gratis solo ida. Recarga tu app para desbloquear Ida y Vuelta y Delivery.'
-          : 'Ya usaste tus 3 viajes gratis. Recarga saldo en tu app para seguir viajando.');
+      : 'Solo Ida · Recarga o termina los 3 para desbloquear todo';
   }
 
   ['moto_ida_vuelta', 'moto_delivery'].forEach(k => {
     const c = document.getElementById(`svc-card-${k}`);
-    if (c) c.classList.toggle('opacity-50', !hasRecharged);
+    if (c) c.classList.toggle('opacity-50', !isUnlocked);
   });
-  if (!hasRecharged && document.getElementById('req-service')?.value !== 'moto_taxi') {
+  if (!isUnlocked && document.getElementById('req-service')?.value !== 'moto_taxi') {
     document.getElementById('req-service').value = 'moto_taxi';
     ['moto_taxi', 'moto_ida_vuelta', 'moto_delivery'].forEach(k => {
       document.getElementById(`svc-card-${k}`)?.classList.toggle('svc-card-active', k === 'moto_taxi');
     });
     renderServiceQuestions();
   }
+
+  // Si ya completó los 3 viajes gratis y tiene saldo $0, preseleccionar Efectivo automáticamente para que pueda pedir sin recargar
+  const paySel = document.getElementById('req-payment-method');
+  if (paySel && welcomeFree <= 0 && !hasRecharged && !paySel.dataset.userPicked) {
+    paySel.value = 'CASH';
+    syncOfferPayMethod('CASH');
+  }
+
+  // Refrescar hexágonos reales en el mapa del pasajero
+  if (userMap) renderHeatZonesOnMap('user', userMap);
 
   // Renderizar panel de referidos (solo si Admin lo activó)
   renderUserReferralCard(me);
@@ -7248,9 +7349,11 @@ function openMatch10sModal(role, trip) {
     if (role === 'driver') {
       AppAudio.playTripAssignedDriver();
       SystemAlerts.notify('🏍️ ¡Nueva Carrera Baratazo!', `${trip.serviceName} · ${trip.km} km · Confirma en 10s.`);
+      VoiceNav.speakNotification('Nueva carrera disponible', `${trip.serviceName}, ${trip.km} kilómetros. Confirma ahora.`);
     } else {
       AppAudio.playDriverAssignedUser();
       SystemAlerts.notify('✅ ¡Motorizado Encontrado!', `${trip.driverName} (${trip.driverPlate || 'Moto'}) · Confirma en 10s.`);
+      VoiceNav.speakNotification('Motorizado encontrado', `${trip.driverName} aceptó tu viaje. Confirma ahora.`);
     }
   }
 
@@ -7420,6 +7523,10 @@ function renderDriverDashboard(me) {
         : `Llevas <b>${fid.done}/${fid.required}</b> viajes gratis completados. Te faltan <b>${fid.remaining}</b> para solicitar tu activación a viajes pagados.`;
     }
   }
+  const fielBadge = document.getElementById('d-fiel-approved-badge');
+  if (fielBadge) {
+    fielBadge.classList.toggle('hidden', !verified || !fid.completed);
+  }
 
   // Mostrar modal de bienvenida apenas Administración active al conductor para viajes pagados
   if (verified && me.fidelityCompleted && me.fidelityCompletedAt) {
@@ -7527,10 +7634,13 @@ function renderDriverPool(me) {
     .filter(t => {
       if (t.status !== 'SEARCHING' || t.vehicleRequired !== 'moto') return false;
       if (t.poolExpiresAt && t.poolExpiresAt <= Date.now()) return false;
-     // Si ya completó 3/3 y espera activación del Admin, no mostrar más solicitudes hasta que Admin lo active
+    const isFreeReq = Boolean(t.isWelcomeFreeTrip || t.paymentMethod === 'FREE_WELCOME');
+      // Si ya completó 3/3 y espera activación del Admin, no mostrar solicitudes aún
       if (fid.pendingAdmin) return false;
-      // Si aún está en 0-2/3, SOLO puede ver y aceptar viajes gratis
-      if (!fid.completed && !(t.isWelcomeFreeTrip || t.paymentMethod === 'FREE_WELCOME')) return false;
+      // Si ya fue aprobado como Conductor Fiel: ocultar viajes gratis y mostrar solo viajes pagados
+      if (fid.completed && isFreeReq) return false;
+      // Si aún está en 0-2/3: SOLO puede ver y aceptar viajes gratis
+      if (!fid.completed && !isFreeReq) return false;
       if ((t.minRating || 0) > 0 && myStats.ratingAvg < (t.minRating || 0)) return false;
      if (t.comfort && t.comfort !== 'cualquiera' && me.comfort !== t.comfort) return false;
       return true;
@@ -7557,7 +7667,8 @@ function renderDriverPool(me) {
     return;
   }
   listEl.innerHTML = openTrips.map(t => {
-    const left20 = Math.max(0, Math.ceil(((t.driverOfferExpiresAt || t.poolExpiresAt || (Date.now() + 20000)) - Date.now()) / 1000));
+   const remTotal = Math.max(0, Math.ceil(((t.poolExpiresAt || (Date.now() + 20000)) - Date.now()) / 1000));
+    const left20 = remTotal > 0 ? ((remTotal - 1) % 20) + 1 : 0;
     const nearBadge = t.distToOriginKm !== null
       ? `<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">📍 A ${t.distToOriginKm} km de ti</span>`
       : '';
@@ -8056,7 +8167,7 @@ function initDriverIdleMap(me) {
   const pos = myGpsCoords || me.lastCoords || { lat: 9.5585, lng: -69.2050 };
   if (!driverIdleMap) {
     driverIdleMap = L.map('driver-gps-map').setView([pos.lat, pos.lng], 14);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxZoom: 19 }).addTo(driverIdleMap);
+   addGoogleBaseLayer(driverIdleMap, true);
 renderHeatZonesOnMap('driverIdle', driverIdleMap);
     renderLandmarksOnMap('driverIdle', driverIdleMap, false);
     drvIdleMarker = L.marker([pos.lat, pos.lng], { icon: getMotoMapIcon(), draggable: true }).addTo(driverIdleMap).bindPopup('<b>🏍️ Tu ubicación actual</b>');
@@ -8330,13 +8441,12 @@ function tickCountdowns() {
   // 2. Conteo 59s del pasajero y rotación 15s solo si hay viajes activos en radar
   if (session.role === 'user') {
     const active = state.trips.find(t => t.userId === me.id && t.status === 'SEARCHING');
-    if (active && active.poolExpiresAt) {
+   if (active && active.poolExpiresAt) {
       const left59 = Math.max(0, Math.ceil((active.poolExpiresAt - now) / 1000));
       document.getElementById('u-trip-timer').textContent = `${left59}s`;
-      if (left59 === 0) {
+      if (left59 === 0 && !active._expiringSent) {
+        active._expiringSent = true;
         saveDoc('trips', active.id, { status: 'EXPIRED', tripPhase: 'EXPIRED' });
-      } else if (active.driverOfferExpiresAt && active.driverOfferExpiresAt <= now) {
-        saveDoc('trips', active.id, { driverOfferExpiresAt: Math.min(active.poolExpiresAt, now + 20000) });
       }
     }
   } else if (currentTab === 'home') {
@@ -8462,6 +8572,7 @@ function checkNewPushToast(me) {
     mine.forEach(n => seenPushIds.add(n.id));
     showAppToast(unseen.type || 'AVISO', unseen.title, unseen.body, 'amber', 7000, true);
     SystemAlerts.notify(`🔔 ${unseen.title}`, unseen.body);
+VoiceNav.speakNotification(unseen.title, unseen.body);
   }
 }
 
@@ -9286,7 +9397,7 @@ function maybeShowWelcomeOnboarding(role, me) {
   // PASAJERO / CLIENTE: mostrar aviso si aún tiene viajes gratis o no ha recargado saldo real
   const freeSt = getUserFreeTripsStats(me);
   const hasRealBalance = Number(me.balanceUsd || 0) > 0;
-  if (freeSt.remaining <= 0 && hasRealBalance) return;
+  if (freeSt.remaining <= 0) return; // Al completar sus 3 viajes gratis ya tiene todo desbloqueado (Billetera o Efectivo)
 
   welcomeNoticeShownKey = sessionKey;
   badge.textContent = freeSt.remaining > 0
