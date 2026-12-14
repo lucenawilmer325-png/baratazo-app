@@ -125,6 +125,7 @@ jobs:
           cordova platform add android
           cordova plugin add cordova-plugin-geolocation
           cordova plugin add cordova-plugin-android-permissions
+          cordova plugin add cordova-plugin-tts-advanced
           cordova build android --release
           cp platforms/android/app/build/outputs/apk/release/app-release.apk ../baratazo.apk
           cp baratazo.keystore ../baratazo.keystore
