@@ -28,9 +28,13 @@
     <allow-navigation href="https://*.googleapis.com/*" />
     <allow-navigation href="https://*.cloudinary.com/*" />
 
-    <platform name="android">
-        <icon background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
-        <icon src="res/icon-legacy.png" />
+   <platform name="android">
+        <icon density="ldpi"    src="res/icon-legacy.png" background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
+        <icon density="mdpi"    src="res/icon-legacy.png" background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
+        <icon density="hdpi"    src="res/icon-legacy.png" background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
+        <icon density="xhdpi"   src="res/icon-legacy.png" background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
+        <icon density="xxhdpi"  src="res/icon-legacy.png" background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
+        <icon density="xxxhdpi" src="res/icon-legacy.png" background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
 
         <config-file parent="/manifest" target="AndroidManifest.xml">
             <!-- Red e Internet -->
