@@ -13,7 +13,8 @@
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="manifest" href="manifest.json">
   <!-- Puente nativo Cordova (en web se ignora sin error; en APK activa funciones nativas) -->
- <script src="cordova.js"></script>
+ <link rel="preload" as="image" href="./icon-192.png" />
+  <script src="cordova.js" defer></script>
   <title>Baratazo — Viajes desde $0.80 ¡Qué barato!</title>
  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
@@ -194,7 +195,7 @@
       gap: 3px;
       cursor: pointer;
     }
-    .bz-heat-legend {
+   .bz-heat-legend {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
@@ -210,7 +211,100 @@
       background: var(--accent);
       color: var(--accent-ink);
     }
-   #user-map, #driver-map, #user-live-map, #driver-gps-map { height: 265px; width: 100%; border-radius: 16px; z-index: 1; }
+    #user-map, #user-live-map, #driver-gps-map { height: 280px; width: 100%; border-radius: 16px; z-index: 1; }
+
+    /* Contenedor de Navegación del Conductor (Orientado al Frente estilo Google Maps) */
+    .bz-nav-map-frame {
+      position: relative;
+      height: 300px;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 2px solid rgba(245, 158, 11, 0.55);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25);
+    }
+    .bz-nav-map-rotor {
+      position: absolute;
+      width: 156%;
+      height: 156%;
+      left: -28%;
+      top: -28%;
+      transform-origin: center center;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #driver-map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .bz-nav-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 600;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border: 1.5px solid rgba(251, 191, 36, 0.75);
+      border-radius: 14px;
+      padding: 8px 12px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(6px);
+    }
+
+    /* ===================================================== */
+    /* TARJETAS PREMIUM DORADO Y PLATA PARA HISTORIALES      */
+    /* ===================================================== */
+    .bz-hist-gold {
+      background: linear-gradient(155deg, #ffffff 0%, #fffbeb 60%, #fef3c7 100%);
+      border: 1.5px solid #d97706;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      overflow: hidden;
+    }
+    .bz-hist-gold-hdr {
+      background: linear-gradient(135deg, #92400e 0%, #b45309 45%, #d97706 100%);
+      color: #ffffff;
+      padding: 12px 14px;
+    }
+    .bz-hist-silver {
+      background: linear-gradient(155deg, #ffffff 0%, #f8fafc 58%, #e2e8f0 100%);
+      border: 1.5px solid #94a3b8;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      overflow: hidden;
+    }
+    .bz-hist-silver-hdr {
+      background: linear-gradient(135deg, #334155 0%, #475569 50%, #64748b 100%);
+      color: #f8fafc;
+      padding: 12px 14px;
+    }
+    .bz-hist-panel {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    [data-theme="dark"] .bz-hist-gold {
+      background: linear-gradient(155deg, #1b170e 0%, #241d10 60%, #2d2312 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    }
+    [data-theme="dark"] .bz-hist-silver {
+      background: linear-gradient(155deg, #131c31 0%, #1b2740 60%, #24324f 100%);
+      border-color: #94a3b8;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    }
+    [data-theme="dark"] .bz-hist-panel {
+      background: rgba(15, 23, 42, 0.62);
+      border-color: rgba(148, 163, 184, 0.25);
+    }
     .pulse-live { animation: pulseLive 1.4s infinite; }
     @keyframes pulseLive {
       0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
@@ -404,6 +498,15 @@
 </head>
 <body class="min-h-screen flex justify-center">
 
+  <!-- SPLASH INSTANTÁNEO (PINTA EN 0ms SIN ESPERAR CDN, CON EL LOGO OFICIAL DE LA APK) -->
+  <div id="bz-boot-splash" style="position:fixed;inset:0;z-index:9999;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity 0.25s ease;">
+    <img src="./icon-192.png" alt="Baratazo" style="width:92px;height:92px;border-radius:24px;object-fit:cover;border:3px solid #fbbf24;box-shadow:0 10px 30px rgba(245,158,11,0.35);" />
+    <div style="text-align:center;color:#fff;font-family:system-ui,sans-serif;">
+      <div style="font-size:20px;font-weight:900;letter-spacing:1px;">BARATAZO</div>
+      <div style="font-size:11px;color:#fbbf24;font-weight:700;margin-top:2px;">Viajes desde $0.80 ¡Qué barato!</div>
+    </div>
+  </div>
+
   <!-- PANTALLA DE BLOQUEO TOTAL: MODO MANTENIMIENTO -->
   <div id="maintenance-overlay" class="hidden fixed inset-0 bg-slate-950 z-[200] flex items-center justify-center p-6 text-center text-white">
     <div class="max-w-sm w-full bg-slate-900 border-2 border-red-500 rounded-3xl p-7 shadow-2xl space-y-4">
@@ -457,8 +560,8 @@
   <div id="auth-loading-overlay" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[180] flex items-center justify-center p-6">
     <div class="bg-slate-900 border border-amber-400/35 rounded-3xl px-7 py-6 max-w-xs w-full text-center text-white shadow-2xl space-y-4">
       <div class="bz-loader-ring mx-auto">
-        <div class="bz-loader-core">
-          <i data-lucide="bike" class="w-5 h-5"></i>
+        <div class="bz-loader-core overflow-hidden">
+          <img src="./icon-192.png" alt="Baratazo" class="w-full h-full object-cover rounded-full" />
         </div>
       </div>
       <div class="space-y-1">
@@ -506,8 +609,8 @@
     <header class="app-header text-white px-4 py-3.5 sticky top-0 z-30 shadow-lg">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div id="hdr-avatar-wrap" class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center overflow-hidden shrink-0">
-            <i data-lucide="bike" class="w-5 h-5 text-amber-300"></i>
+         <div id="hdr-avatar-wrap" class="w-10 h-10 rounded-xl bg-slate-900 border-2 border-amber-400/80 flex items-center justify-center overflow-hidden shrink-0 shadow">
+            <img src="./icon-192.png" alt="Baratazo" class="w-full h-full object-cover" />
           </div>
           <div>
             <div class="flex items-center gap-1.5">
@@ -567,10 +670,16 @@
           <div class="auth-orb-float absolute -right-8 -top-8 w-36 h-36 rounded-full bg-amber-400/25 blur-2xl pointer-events-none"></div>
           <div class="auth-orb-float-2 absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-emerald-400/20 blur-2xl pointer-events-none"></div>
           <div class="relative z-10 space-y-2.5">
-            <span class="auth-badge-shine inline-flex items-center gap-1.5 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full shadow">
-              <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-              Baratazo, viajes desde 0.80 ¡Qué barato!
-            </span>
+            <div class="flex items-center gap-3">
+              <img src="./icon-192.png" alt="Logo Baratazo" class="w-14 h-14 rounded-2xl object-cover border-2 border-amber-400 shadow-lg shrink-0" />
+              <div class="space-y-1">
+                <div class="font-black text-lg tracking-tight leading-none text-white">BARATAZO</div>
+                <span class="auth-badge-shine inline-flex items-center gap-1 text-slate-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
+                  <i data-lucide="zap" class="w-3 h-3"></i>
+                  Viajes desde $0.80 ¡Qué barato!
+                </span>
+              </div>
+            </div>
             <h2 class="text-lg font-extrabold leading-snug">
               Tu Web profesional de Moto Taxi y Moto Delivery en Acarigua–Araure. Facil de usar, Tambien pueden descargar la apk para mas facilidad.
             </h2>
@@ -1106,6 +1215,31 @@
             </div>
           </div>
 
+         <!-- BILLETERA DE VIAJES GRATIS CON BARRA DE PROGRESO EN VIVO -->
+          <div id="u-free-wallet-card" class="bz-card p-3.5 border-2 border-emerald-500/70 bg-emerald-500/10 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow">
+                  <i data-lucide="ticket" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block">Billetera de Viajes Gratis</span>
+                  <b class="text-sm text-emerald-900 dark:text-emerald-300"><span id="u-free-trips-count">3</span> viaje(s) gratis disponibles</b>
+                </div>
+              </div>
+              <span id="u-free-trips-pill" class="bg-emerald-600 text-white text-xs font-black px-2.5 py-1 rounded-xl shrink-0">0/3</span>
+            </div>
+            <div class="space-y-1">
+              <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div id="u-free-trips-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <div class="flex justify-between items-center text-[10px] font-bold">
+                <span id="u-free-progress-lbl" class="text-emerald-800 dark:text-emerald-300">Usados: 0/3</span>
+                <span id="u-free-trips-hint" class="bz-muted text-right">Solo Ida · Recarga para más funciones</span>
+              </div>
+            </div>
+          </div>
+
           <!-- Banner en vivo cuando hay una recarga esperando verificación -->
           <div id="u-pending-rec-banner" class="hidden bz-card p-3 border-2 border-amber-400 bg-amber-500/10 flex items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2.5">
@@ -1288,11 +1422,37 @@
               </div>
             </div>
 
-           <div id="fare-box" class="hidden rounded-2xl app-header text-white p-3.5 space-y-1.5 text-xs">
+          <div id="fare-box" class="hidden rounded-2xl app-header text-white p-3.5 space-y-2 text-xs">
               <div class="flex justify-between text-white/80"><span>Tramo 1 (Recogida → Destino):</span><b id="fare-km-ida">0 km</b></div>
               <div id="fare-km-vuelta-row" class="hidden flex justify-between text-amber-300"><span>Tramo 2 (Destino → Retorno):</span><b id="fare-km-vuelta">0 km</b></div>
               <div class="flex justify-between text-white font-bold border-t border-white/15 pt-1"><span>Distancia Total del Recorrido:</span><b id="fare-km">0 km</b></div>
               <div id="fare-disc-row" class="hidden flex justify-between text-emerald-300"><span>Descuento Promo:</span><b id="fare-disc">-$0.00</b></div>
+              <div id="fare-offer-row" class="hidden flex justify-between text-amber-300 font-bold">
+                <span>💬 Modo Oferta del Cliente:</span>
+                <b id="fare-offer-tag">Personalizada</b>
+              </div>
+
+              <!-- CAJA DESPLEGABLE PARA OFERTAR TARIFA -->
+              <div id="custom-offer-box" class="hidden bg-white/10 border border-amber-400/60 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-amber-300 text-[11px]">💬 Oferta cuánto puedes pagar ($ USD)</span>
+                  <button type="button" onclick="toggleCustomOffer(false)" class="text-[10px] text-white/75 underline">Usar tarifa fija</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="stepCustomOffer(-0.20)" class="bg-white/15 hover:bg-white/25 text-white font-black px-3 py-2 rounded-lg text-sm">−</button>
+                  <input id="custom-offer-usd" type="number" step="0.10" min="0.80" oninput="onCustomOfferInput()"
+                    class="flex-1 bg-slate-950/80 border border-amber-400/70 text-amber-300 text-center font-black text-base rounded-lg py-1.5 outline-none" />
+                  <button type="button" onclick="stepCustomOffer(0.20)" class="bg-white/15 hover:bg-white/25 text-white font-black px-3 py-2 rounded-lg text-sm">+</button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-[11px] font-extrabold">
+                  <button type="button" id="offer-pay-wallet" onclick="syncOfferPayMethod('WALLET')" class="py-1.5 rounded-lg bg-amber-400 text-slate-950">💳 Billetera</button>
+                  <button type="button" id="offer-pay-cash" onclick="syncOfferPayMethod('CASH')" class="py-1.5 rounded-lg bg-white/15 text-white">💵 Efectivo</button>
+                </div>
+                <p id="custom-offer-hint" class="text-[10px] text-white/80 text-center">
+                  Mínimo permitido: $0.80 · Incluye 20% comisión plataforma / 80% conductor.
+                </p>
+              </div>
+
               <div class="flex justify-between items-baseline pt-1 border-t border-white/15">
                 <span class="font-bold">Total a pagar:</span>
                 <div class="text-right">
@@ -1300,9 +1460,15 @@
                   <div class="text-[11px] text-white/80">Bs. <span id="fare-ves">0.00</span> (BCV)</div>
                 </div>
               </div>
-              <button onclick="requestTrip()" class="w-full mt-2 bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold py-3 rounded-xl text-sm shadow flex items-center justify-center gap-2">
-                <i data-lucide="send" class="w-4 h-4"></i> Pedir Moto Baratazo
-              </button>
+
+              <div class="grid grid-cols-5 gap-2 pt-1">
+                <button type="button" id="btn-toggle-offer" onclick="toggleCustomOffer()" class="col-span-2 bg-white/15 hover:bg-white/25 border border-amber-300/60 text-amber-300 font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1">
+                  <i data-lucide="hand-coins" class="w-4 h-4"></i> Ofertar
+                </button>
+                <button type="button" id="btn-request-trip-main" onclick="requestTrip()" class="col-span-3 bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold py-3 rounded-xl text-sm shadow flex items-center justify-center gap-1.5">
+                  <i data-lucide="send" class="w-4 h-4"></i> Pedir Moto
+                </button>
+              </div>
             </div>
           </div>
 <!-- Viaje activo Cliente -->
@@ -1389,6 +1555,22 @@
             </div>
           </div>
 
+          <!-- BARRA DE MUESTRA DE FIDELIDAD (3 VIAJES GRATIS OBLIGATORIOS PARA NUEVOS CONDUCTORES) -->
+          <div id="d-fidelity-banner" class="hidden bz-card p-4 border-2 border-amber-400 bg-amber-500/10 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <b class="text-sm text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4"></i> Muestra de Fidelidad (Nuevo Conductor)
+              </b>
+              <span id="d-fidelity-pill" class="bg-amber-500 text-slate-950 font-black px-2.5 py-0.5 rounded-full text-[11px]">0/3</span>
+            </div>
+            <p id="d-fidelity-msg" class="text-[11px] bz-muted leading-relaxed">
+              Para comenzar a recibir viajes pagados y generar ganancias, primero debes completar <b>3 viajes gratis de fidelidad</b>. Mientras tanto solo verás solicitudes de viajes gratis.
+            </p>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div id="d-fidelity-bar" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
           <!-- BOTÓN DE EMERGENCIA SOS CONDUCTOR -->
           <div class="bz-card p-3 border-2 border-red-500/60 bg-red-500/10 flex items-center justify-between gap-2">
             <div class="text-xs">
@@ -1424,13 +1606,32 @@
               </div>
               <button type="button" onclick="VoiceNav.repeatLast()" class="text-[10px] bg-amber-400 text-slate-950 px-2 py-1 rounded-lg font-extrabold shrink-0">Repetir</button>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] bz-muted">🏍️ Tu moto · 🧍 Pasajero en vivo (toca el mapa para fijar tu posición)</span>
-              <button type="button" onclick="markMyDriverLivePos()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0 flex items-center gap-1">
-                <i data-lucide="locate-fixed" class="w-3 h-3"></i> Mi GPS
-              </button>
+         <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-[10px] bz-muted">🧭 Destino siempre arriba al frente</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-driver-heading-mode" onclick="toggleDriverHeadingUp()" class="bg-slate-900 text-amber-300 px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold flex items-center gap-1 shadow">
+                  🧭 Al Frente: ON
+                </button>
+               <button type="button" onclick="centerDriverHeadingUp(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold flex items-center gap-1 shadow">
+                  <i data-lucide="locate-fixed" class="w-3 h-3"></i> Centrar
+                </button>
+                <button type="button" onclick="openExternalGoogleMaps()" class="bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold flex items-center gap-1 shadow">
+                  🗺️ Maps
+                </button>
+              </div>
             </div>
-            <div id="driver-map"></div>
+            <div id="driver-map-frame" class="bz-nav-map-frame">
+              <div id="d-nav-hud" class="bz-nav-hud">
+                <div class="min-w-0">
+                  <span id="d-nav-hud-phase" class="text-[9px] font-black uppercase tracking-wider text-amber-300 block">⬆️ Rumbo al Frente</span>
+                  <b id="d-nav-hud-target" class="text-xs truncate block">Calculando ruta...</b>
+                </div>
+                <span id="d-nav-hud-dist" class="bg-amber-400 text-slate-950 px-2 py-1 rounded-lg text-[11px] font-black shrink-0">-- km</span>
+              </div>
+              <div id="driver-map-rotor" class="bz-nav-map-rotor">
+                <div id="driver-map"></div>
+              </div>
+            </div>
             <!-- Botones secuenciales (Origen → Destino → Retorno [Ida/Vuelta] → Finalizar) -->
             <div id="d-phase-actions" class="space-y-2"></div>
           </div>
@@ -1715,6 +1916,9 @@
   <!-- ===================================================== -->
   <!-- MODAL: TÉRMINOS, CONDICIONES Y POLÍTICA DE PRIVACIDAD -->
   <!-- ===================================================== -->
+ <!-- ===================================================== -->
+  <!-- MODAL: TÉRMINOS, CONDICIONES Y POLÍTICA DE PRIVACIDAD -->
+  <!-- ===================================================== -->
   <div id="modal-terms" class="hidden fixed inset-0 bg-slate-950/80 z-[70] flex items-center justify-center p-4">
     <div class="bz-card max-w-md w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="p-4 app-header text-white flex justify-between items-center">
@@ -1726,28 +1930,28 @@
       </div>
       <div class="p-4 overflow-y-auto text-xs space-y-3 leading-relaxed">
         <div>
-          <b class="text-amber-600 block">1. Verificación de Identidad y Uso de Documentos/Fotos</b>
-          <p class="bz-muted">Al registrarte en Baratazo autorizas el resguardo cifrado de tu foto de perfil, Cédula de Identidad, Carnet de Circulación, Licencia de Conducir, Certificado Médico y foto de la unidad. Estos documentos se utilizan <b>exclusivamente para verificación KYC, prevención de fraude, seguridad de pasajeros/motorizados y respaldo legal</b> ante autoridades competentes en caso de incidentes.</p>
+          <b class="text-amber-600 block">1. Verificación KYC, Anti-Multicuenta y Uso de Documentos</b>
+          <p class="bz-muted">Al registrarte en Baratazo autorizas el resguardo seguro de tu foto de perfil, Cédula de Identidad, Carnet de Circulación o Certificado de Origen, fotos de la moto y 2 cascos, Licencia de 2do grado y Certificado Médico. Cada cuenta es personal e intransferible: <b>solo se permite una cuenta por cédula y número telefónico</b> (sistema anti-multicuenta). Los documentos se usan exclusivamente para verificación, seguridad y respaldo legal.</p>
         </div>
         <div>
-          <b class="text-amber-600 block">2. Uso Obligatorio de Ubicación (GPS)</b>
-          <p class="bz-muted">La geolocalización GPS es obligatoria para solicitar y prestar servicios. Permite calcular distancias reales, asignar conductores de forma equitativa, rastrear el recorrido en tiempo real y ofrecer trazabilidad de seguridad durante todo el traslado.</p>
+          <b class="text-amber-600 block">2. GPS Obligatorio y Registro Automático de Zonas</b>
+          <p class="bz-muted">El uso de geolocalización GPS es obligatorio para solicitar y prestar servicios en Acarigua–Araure. La plataforma identifica automáticamente la zona, barrio o sector de origen, destino y retorno para mostrar demanda en vivo, guiar al motorizado y dejar trazabilidad exacta en el historial de viajes.</p>
         </div>
         <div>
-          <b class="text-amber-600 block">3. Billetera, Tarifas BCV y Política de No Devoluciones</b>
-          <p class="bz-muted">Todas las tarifas y saldos se expresan en dólares (USD) y su equivalente en bolívares a la tasa oficial BCV publicada en la plataforma. <b>Política de No Devoluciones:</b> las recargas aprobadas y acreditadas en la billetera Baratazo son de uso exclusivo dentro de la aplicación y <b>no son reembolsables en efectivo ni transferencias de vuelta</b>. Los viajes finalizados y validados con código de seguridad no admiten devolución.</p>
+          <b class="text-amber-600 block">3. Viajes Gratis de Bienvenida, Billetera, Ofertas y No Devoluciones</b>
+          <p class="bz-muted">Cada pasajero nuevo aprobado recibe <b>3 viajes gratis</b> exclusivos para <b>Moto Taxi (Solo Ida)</b> en su Billetera de Viajes Gratis. Las funciones adicionales (<b>Viaje Ida y Vuelta</b> y <b>Moto Delivery</b>) permanecen bloqueadas hasta recargar saldo real. En viajes pagos, el cliente puede usar tarifa fija o el botón <b>Ofertar</b> (desde $0.80, pagando con Billetera o Efectivo), aplicando siempre <b>20% de comisión a la plataforma y 80% neto al conductor</b>, calculado en USD y Bolívares a tasa oficial BCV. <b>Política de No Devoluciones:</b> las recargas aprobadas en billetera son de uso exclusivo dentro de la app y no son reembolsables en efectivo ni transferencias de vuelta.</p>
         </div>
         <div>
-          <b class="text-amber-600 block">4. Conductores, Evaluación Vial y Nómina</b>
-          <p class="bz-muted">Todo aspirante a conductor debe aprobar la evaluación de la Ley de Transporte Terrestre con al menos <b>60%</b> (en caso contrario aplica un lapso de espera de 24 horas). Los datos bancarios suministrados se utilizan únicamente para liquidar el 80% neto correspondiente a sus servicios completados.</p>
+          <b class="text-amber-600 block">4. Conductores: Evaluación Vial, Muestra de Fidelidad (3 Viajes) y Nómina</b>
+          <p class="bz-muted">Todo aspirante a conductor debe presentar datos bancarios propios (cédula y teléfono coincidentes con sus datos personales) y aprobar la evaluación vial con mínimo <b>60%</b> (reprobar implica un bloqueo automático de 24 horas). Al ser aprobado, el conductor nuevo debe completar <b>3 viajes gratis como Muestra de Fidelidad</b> antes de habilitar los viajes pagados; al cumplir 3/3, Administración recibe aviso para activar su cuenta. En viajes en <b>Efectivo</b>, se descuenta el 20% de comisión de su saldo en plataforma; <b>superar -$10.00 en saldo negativo</b> suspende la cuenta automáticamente con alerta de sabotaje.</p>
         </div>
         <div>
-          <b class="text-amber-600 block">5. Normas de Convivencia y Suspensión</b>
-          <p class="bz-muted">El uso de casco protector es obligatorio. El incumplimiento de normas de tránsito, trato irrespetuoso o acumular más de 3 bajas calificaciones/reportes graves conlleva la suspensión inmediata de la cuenta.</p>
+          <b class="text-amber-600 block">5. Seguridad en Ruta, Código PIN, Cancelaciones y SOS</b>
+          <p class="bz-muted">El uso de casco protector para conductor y pasajero es obligatorio. Todo servicio cuenta con un <b>código PIN de 4 dígitos</b> que el pasajero entrega solo al encontrarse frente al motorizado. <b>Regla de cancelación:</b> el cliente solo puede cancelar antes de que el conductor valide el PIN; después de validado, únicamente el conductor puede cancelar. En emergencias en vía, el conductor dispone del <b>Botón SOS</b> para alertar a Administración y permitir la reasignación de una unidad cercana sin costo extra al pasajero.</p>
         </div>
         <div>
-          <b class="text-amber-600 block">6. Soporte y Atención Oficial</b>
-          <p class="bz-muted">Cualquier reclamo, duda o reporte de emergencia se atiende exclusivamente mediante nuestro canal oficial de WhatsApp: <b>0426-2333684</b>.</p>
+          <b class="text-amber-600 block">6. Reputación, Actualizaciones de APK y Soporte Oficial</b>
+          <p class="bz-muted">Al finalizar cada viaje ambas partes se califican; acumular más de 3 calificaciones bajas (1–2 estrellas) o reportes graves conlleva suspensión inmediata. Administración puede pausar o exigir la actualización de la APK Android cuando publique mejoras de seguridad. El canal oficial de atención es <b>Baratazo Copilot</b> y nuestro <b>WhatsApp: 0426-2333684</b>.</p>
         </div>
       </div>
       <div class="p-3.5 border-t flex gap-2" style="border-color: var(--border-col)">
@@ -1777,17 +1981,18 @@
     </div>
   </div>
 
-  <!-- ===================================================== -->
+ <!-- ===================================================== -->
   <!-- MODAL: TUTORIAL Y GUÍA DE FUNCIONAMIENTO POR PANEL    -->
   <!-- ===================================================== -->
   <div id="modal-guide" class="hidden fixed inset-0 bg-slate-950/85 z-[80] flex items-center justify-center p-4">
     <div class="bz-card max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="p-4 app-header text-white flex justify-between items-center">
-        <div>
-          <h3 class="font-extrabold text-sm flex items-center gap-1.5">
-            <i data-lucide="book-open" class="w-4 h-4 text-amber-300"></i> Guía y Funcionamiento Baratazo
-          </h3>
-          <p class="text-[11px] text-white/75">Tutorial paso a paso para cada panel</p>
+        <div class="flex items-center gap-2.5">
+          <img src="./icon-192.png" alt="Baratazo" class="w-8 h-8 rounded-lg object-cover border border-amber-400 shrink-0" />
+          <div>
+            <h3 class="font-extrabold text-sm leading-tight">Guía y Funcionamiento Baratazo</h3>
+            <p class="text-[11px] text-white/75">Todas las funciones paso a paso</p>
+          </div>
         </div>
         <button onclick="closeModal('modal-guide')" class="text-white/80 hover:text-white font-bold text-lg">✕</button>
       </div>
@@ -1805,23 +2010,27 @@
         <div id="gpanel-intro" class="space-y-2.5">
           <div class="bz-soft p-3 border-l-4 border-amber-500">
             <b class="text-sm block">👋 Bienvenido a Baratazo (Acarigua–Araure)</b>
-            <p class="bz-muted mt-0.5">Sigue estos 4 pasos para comenzar a viajar o trabajar desde hoy:</p>
+            <p class="bz-muted mt-0.5">Cómo empezar a viajar o trabajar desde hoy en 5 pasos:</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>1. Crea tu cuenta (Cliente o Moto)</b>
-            <p class="bz-muted">Toca la pestaña <b>Cliente</b> (solo pide Foto Selfie y Cédula) o <b>Moto</b> (pide datos bancarios, Carnet INTT, Licencia, Certificado Médico y prueba vial de 5 preguntas, mínimo 60%).</p>
+            <b>1. Elige tu perfil (Pasajeros o Conductores)</b>
+            <p class="bz-muted"><b>Pasajeros:</b> registro rápido sin SMS (solo Foto Selfie y Cédula; una cuenta por cédula y teléfono). <b>Conductores:</b> datos personales y bancarios coincidentes, 6 fotos de moto/cascos/documentos y prueba vial de 5 preguntas (mín. 60%, si repruebas esperas 24h).</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>2. Verificación de Seguridad en Tiempo Real</b>
-            <p class="bz-muted">Al registrarte verás una pantalla con rueda giratoria mientras Administración valida tus documentos. Apenas te aprueben, tu portal se desbloquea automáticamente.</p>
+            <b>2. Verificación y Bienvenida con 3 Viajes Gratis</b>
+            <p class="bz-muted">Mientras Administración aprueba tu cuenta verás una pantalla de espera en vivo. Al ser aprobado: los <b>Pasajeros</b> reciben <b>3 viajes gratis (Solo Ida)</b> y los <b>Conductores</b> completan <b>3 viajes gratis de Muestra de Fidelidad</b> para habilitar los viajes pagados.</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>3. Precios Transparentes BCV</b>
-            <p class="bz-muted">Todos los viajes muestran su precio en <b>Dólares ($) y Bolívares (Bs.)</b> calculado al instante con la tasa oficial BCV. Moto Taxi desde <b>$0.80</b>.</p>
+            <b>3. Mapa Estilo Google Maps con Zonas Hexagonales</b>
+            <p class="bz-muted">Todo Acarigua–Araure está cubierto por hexágonos de demanda en tiempo real (Rojo, Amarillo, Azul y Verde). Al colocar tu pin, la app detecta y guarda el nombre exacto de la zona en tu historial.</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>4. Soporte Directo WhatsApp</b>
-            <p class="bz-muted">Si tienes cualquier duda durante tu registro o viaje, toca el botón verde <b>Soporte</b> arriba para escribir directo al <b>0426-2333684</b>.</p>
+            <b>4. Tarifas BCV y Botón Ofertar</b>
+            <p class="bz-muted">Todos los precios se muestran en <b>USD y Bolívares BCV</b> (Moto Taxi $0.80, Delivery $1.00, Ida y Vuelta $1.80) y además puedes usar el botón <b>Ofertar</b> para proponer cuánto deseas pagar.</p>
+          </div>
+          <div class="bz-soft p-3 space-y-1">
+            <b>5. Baratazo Copilot, APK Android y Soporte</b>
+            <p class="bz-muted">Usa el botón flotante arrastrable <b>Asistente</b> para resolver dudas 24/7 o escalar directo a WhatsApp <b>0426-2333684</b>. Puedes instalar la app en Android vía APK o añadirla a tu pantalla principal.</p>
           </div>
         </div>
 
@@ -1829,27 +2038,31 @@
         <div id="gpanel-user" class="hidden space-y-2.5">
           <div class="bz-soft p-3 border-l-4 border-emerald-500">
             <b class="text-sm block">🧍 Funcionamiento del Panel de Cliente</b>
-            <p class="bz-muted mt-0.5">Todo lo que puedes hacer desde tu cuenta verificada:</p>
+            <p class="bz-muted mt-0.5">Todo lo que incluye tu portal de pasajero verificado:</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>💳 Billetera y Recargas Pago Móvil</b>
-            <p class="bz-muted">Pulsa <b>Recargar</b>, elige un monto rápido ($1, $3, $5 o $10) para ver el monto exacto en Bolívares BCV, transfiere al Pago Móvil de Baratazo, sube tu referencia/captura y espera la acreditación en vivo.</p>
+            <b>🎟️ Billetera de Viajes Gratis (0/3 → 3/3) y Desbloqueo</b>
+            <p class="bz-muted">Al iniciar tienes <b>3 viajes gratis de Solo Ida</b> con barra de progreso en vivo. Las funciones de <b>Viaje Ida y Vuelta</b> y <b>Moto Delivery</b> se desbloquean automáticamente apenas recargas saldo real.</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>🏍️ 3 Servicios Disponibles</b>
-            <p class="bz-muted">Elige <b>Moto Taxi</b> (solo ida), <b>Viaje Ida y Vuelta</b> (tarifa x2 con punto de retorno) o <b>Moto Delivery</b> (indicas local, encomienda y datos del receptor).</p>
+            <b>💳 Recargas Pago Móvil Rápidas ($1, $3, $5, $10)</b>
+            <p class="bz-muted">Pulsa <b>+ Recargar</b>, copia los datos del Banco de Venezuela, elige el monto en USD para ver el total exacto en Bolívares BCV, ingresa tu referencia/captura y espera la acreditación en vivo (la barra de espera sigue activa aunque salgas).</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>📍 Pin en Mapa o Selección Manual</b>
-            <p class="bz-muted">Activa tu GPS, marca tu ruta tocando/arrastrando pines 3D en el mapa o usando las listas de Acarigua–Araure. Verás los km por tramo con flechado animado.</p>
+            <b>💬 Botón Ofertar Tarifa (Billetera o Efectivo)</b>
+            <p class="bz-muted">Tras marcar tu ruta, puedes pedir con la tarifa oficial o tocar <b>Ofertar</b> para ajustar con <b>− / +</b> cuánto puedes pagar (desde $0.80) y elegir <b>Billetera</b> o <b>Efectivo</b>.</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>⏱️ Conteo 59s, Confirmación 10s y Código 4 Dígitos</b>
-            <p class="bz-muted">Al pedir moto corre un conteo de 59s. Al asignarse un chofer verás su foto, placa, botón de WhatsApp y tendrás <b>10s</b> para confirmar. Luego dale tu <b>código de 4 dígitos</b> solo cuando llegue por ti.</p>
+            <b>📍 Pin en Mapa o Selección Manual + GPS Obligatorio</b>
+            <p class="bz-muted">Al entrar activas tu GPS para marcar tu posición azul. Usa <b>Pin en Mapa</b> (2 pines en Solo Ida/Delivery o 3 pines en Ida y Vuelta) o <b>Selección Manual</b> de sectores; el mapa soporta vista Calles y Satélite.</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>⭐ Pago al Finalizar, Promos e Historial</b>
-            <p class="bz-muted">Tu saldo se descuenta únicamente al terminar el viaje (o paga en <b>Efectivo</b>). Al cierre califica a tu motorizado y consulta tus viajes, recargas, regalos y 6 temas en las pestañas inferiores.</p>
+            <b>🔐 Confirmación Mutua, Código PIN de 4 Dígitos y Cancelación</b>
+            <p class="bz-muted">Al asignarse un conductor ves su foto, moto, placa, reputación y WhatsApp, y ambos confirman. Entrega tu <b>código PIN de 4 dígitos</b> solo cuando esté frente a ti. Puedes cancelar el viaje <b>únicamente antes</b> de que el conductor valide el PIN.</p>
+          </div>
+          <div class="bz-soft p-3 space-y-1">
+            <b>🏆 Referidos, Promos, Historial Dorado/Plata y 6 Temas</b>
+            <p class="bz-muted">Gana viajes gratis compartiendo tu enlace de referidos cuando esté activo, revisa tus tarjetas premium Dorado y Plata en <b>Historial</b> (Viajes, Recargas y Premios) y personaliza tu foto o tema en <b>Perfil</b>.</p>
           </div>
         </div>
 
@@ -1857,23 +2070,27 @@
         <div id="gpanel-driver" class="hidden space-y-2.5">
           <div class="bz-soft p-3 border-l-4 border-amber-500">
             <b class="text-sm block">🏍️ Funcionamiento del Panel de Conductor</b>
-            <p class="bz-muted mt-0.5">Guía operativa para maximizar tus ingresos diarios:</p>
+            <p class="bz-muted mt-0.5">Guía operativa para trabajar y maximizar tus ganancias:</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>🟢 Conéctate y Acepta Primero (15s → 10s)</b>
-            <p class="bz-muted">Pulsa <b>Ponerme En Línea</b> para recibir carreras. Al aparecer una solicitud tendrás <b>15s</b> (el primero en tocar se la queda). Luego verás la ficha del cliente y ambos confirman en <b>10s</b>.</p>
+            <b>🛡️ Muestra de Fidelidad (3 Viajes Gratis → Activación Admin)</b>
+            <p class="bz-muted">Como conductor nuevo completas primero <b>3 viajes gratis</b> (tu barra avanza 1/3 → 2/3 → 3/3 en vivo). Al terminar el 3ro, se envía una notificación automática a Administración para activar tu cuenta a <b>viajes pagados</b> y recibir tu bienvenida oficial.</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>🔊 Navegación por Etapas con Comandos de Voz</b>
-            <p class="bz-muted">1) Pulsa <b>Ir a Origen</b> (traza ruta animada + voz + avisa al cliente). 2) Avisa cuando estés cerca y pide el <b>código de 4 dígitos</b> para iniciar la ruta al destino. 3) En Ida y Vuelta, inicia el retorno y luego <b>Finalizar Viaje</b>.</p>
+            <b>🟢 Radar En Línea y Mapa de Calor Hexagonal</b>
+            <p class="bz-muted">Pulsa <b>Ponerme En Línea</b> y ubica tu moto en el mapa. Los hexágonos muestran la demanda en tiempo real (🔴 Sin demanda, 🟡 Media, 🔵 Alta, 🟢 Muy alta). Acepta primero las carreras o las <b>Ofertas de Clientes</b> que aparezcan en tu radar.</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>💰 Nómina 80% y Reglas de Efectivo</b>
-            <p class="bz-muted">En viajes con Saldo Baratazo sumas tu <b>80% neto</b> al finalizar para pago móvil diario. En viajes en <b>Efectivo</b> se descuenta de tu saldo de plataforma; <b>superar -$10 en negativo</b> suspende la cuenta automáticamente.</p>
+            <b>🧭 Navegación Al Frente + Voz + Respaldo Google Maps</b>
+            <p class="bz-muted">Al iniciar una carrera, el mapa rota automáticamente poniendo tu punto de recogida, destino o retorno <b>siempre arriba al frente</b>, con flechado animado y <b>comandos de voz en español</b>. Usa <b>Centrar</b> para reenfocar tu GPS o el botón <b>🗺️ Maps</b> si deseas abrir Google Maps externo.</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>🚨 Botón de Emergencia SOS y Reputación</b>
-            <p class="bz-muted">En caso de accidente, caucho espichado o incidente, pulsa <b>🚨 SOS</b> para activar tu radar con sirena en Administración. Cuida tu calificación: acumular buenas estrellas te sube de nivel y te da acceso a bonos.</p>
+            <b>🔐 Flujo por Etapas y Código PIN de 4 Dígitos</b>
+            <p class="bz-muted">1) Pulsa <b>Ir a Origen</b>. 2) Avisa al cliente al acercarte y solicita su <b>PIN de 4 dígitos</b> para iniciar la ruta al destino. 3) En Ida y Vuelta, avanza al tramo de Retorno y luego toca <b>Finalizar Viaje</b>. Tras validar el PIN, solo tú puedes cancelar en caso de imprevisto.</p>
+          </div>
+          <div class="bz-soft p-3 space-y-1">
+            <b>💰 Nómina 80/20, Efectivo, SOS y Top 5</b>
+            <p class="bz-muted">En viajes con <b>Saldo</b> sumas tu <b>80% neto</b> para liquidación diaria por Pago Móvil (el 20% queda a Administración). En viajes en <b>Efectivo</b> cobras completo al cliente y se descuenta solo el 20% de comisión de tu saldo (superar <b>-$10.00</b> suspende la cuenta). Usa <b>🚨 SOS</b> ante accidentes o fallas para que Admin te asista y reasigne la carrera, y consulta tu posición en el <b>Top 5</b> e <b>Historial Dorado/Plata</b>.</p>
           </div>
         </div>
 
@@ -2110,9 +2327,42 @@
       </div>
     </div>
   </div>
-<!-- ===================================================== -->
+<!-- MODAL DE BIENVENIDA + AVISO DE 3 VIAJES GRATIS (AL INICIAR SESIÓN O SER APROBADO) -->
+  <div id="modal-welcome-notice" class="hidden fixed inset-0 bg-slate-950/88 backdrop-blur-sm z-[155] flex items-center justify-center p-5">
+    <div class="bz-card max-w-sm w-full p-5 text-center space-y-3.5 border-t-4 border-amber-400 shadow-2xl">
+      <img src="./icon-192.png" alt="Baratazo" class="w-16 h-16 mx-auto rounded-2xl object-cover border-2 border-amber-400 shadow-lg" />
+      <span id="welcome-notice-badge" class="inline-block text-[10px] font-black bg-amber-400 text-slate-950 px-3 py-1 rounded-full uppercase tracking-wider">
+        Bienvenido a Baratazo
+      </span>
+      <h3 id="welcome-notice-title" class="font-extrabold text-lg leading-snug">
+        ¡Bienvenido a Baratazo!
+      </h3>
+      <div id="welcome-notice-body" class="text-xs bz-muted leading-relaxed text-left bz-soft p-3.5 space-y-2"></div>
+      <div id="welcome-notice-actions" class="space-y-2 pt-1"></div>
+    </div>
+  </div>
+<!-- MODAL BIENVENIDA DE FIDELIDAD AL COMPLETAR LOS 3 VIAJES GRATIS (CONDUCTOR) -->
+  <div id="modal-driver-fidelity-ok" class="hidden fixed inset-0 bg-slate-950/88 backdrop-blur-sm z-[165] flex items-center justify-center p-5">
+    <div class="bz-card max-w-sm w-full p-6 text-center space-y-4 border-t-4 border-amber-400 shadow-2xl">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-400/20 text-amber-500 flex items-center justify-center">
+        <i data-lucide="award" class="w-9 h-9"></i>
+      </div>
+      <span class="inline-block text-[10px] font-black bg-emerald-600 text-white px-3 py-1 rounded-full uppercase tracking-wider">
+        🎉 Fidelidad Comprobada (3/3)
+      </span>
+      <h3 class="font-extrabold text-lg leading-snug">
+        ¡Bienvenido oficialmente al equipo Baratazo!
+      </h3>
+      <p class="text-xs bz-muted leading-relaxed">
+        Gracias por demostrar tu compromiso y fidelidad completando tus <b>3 viajes gratis</b>. A partir de este momento quedan <b>desbloqueados todos los viajes pagados</b> para que comiences a trabajar y generar tus ganancias diarias (80% neto).
+      </p>
+      <button type="button" onclick="closeModal('modal-driver-fidelity-ok')" class="w-full bz-btn-primary py-3 rounded-xl font-extrabold text-sm shadow">
+        ¡Empezar a Ganar Dinero! 🏍️
+      </button>
+    </div>
+  </div>
+
   <!-- PANTALLA OBLIGATORIA: ACTIVAR GPS AL INICIAR SESIÓN   -->
-  <!-- ===================================================== -->
   <div id="modal-gps-gate" class="hidden fixed inset-0 bg-slate-950/92 backdrop-blur-sm z-[160] flex items-center justify-center p-5">
     <div class="bz-card max-w-sm w-full p-6 text-center space-y-4 border-t-4 border-emerald-500 shadow-2xl">
       <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
@@ -2716,7 +2966,8 @@ function updateApkBannerVisibility() {
 
 // Opcional: si subes la APK en GitHub Releases (repo público), pega aquí su URL directa; si está junto a index.html déjalo en ''
 // IMPORTANTE: Sube este número (1, 2, 3...) cada vez que compiles una APK nueva en GitHub Actions
-const APP_APK_BUILD = 1;
+
+ const APP_APK_BUILD = 1;
 const APK_DIRECT_URL = 'https://github.com/lucenawilmer325-png/baratazo-app/releases/download/v1.0/baratazo.apk';
 
 async function downloadBaratazoApk(event) {
@@ -2730,15 +2981,6 @@ async function downloadBaratazoApk(event) {
     setTimeout(() => openModal('modal-apk-help'), 450);
     return;
   }
-async function downloadBaratazoApk(event) {
-  if (event) event.preventDefault();
-
-  if (APK_DIRECT_URL) {
-    window.location.href = APK_DIRECT_URL;
-    setTimeout(() => openModal('modal-apk-help'), 450);
-    return;
-  }
-
   // Busca automáticamente el archivo real en el servidor (evita 404 por mayúsculas o nombre de compilación)
   const candidates = [
     './baratazo.apk',
@@ -4326,11 +4568,37 @@ async function registerClient() {
     return alert('Debes subir tu Foto Selfie y tu Foto de Cédula para completar el registro.');
   }
 
-  const cedula = `${document.getElementById('u-ced-type').value}-${cedNum}`;
+ const cedula = `${document.getElementById('u-ced-type').value}-${cedNum}`;
   const phone = `${document.getElementById('u-tel-pref').value}${telNum}`;
+  const cedKey = `CED_${cedula.replace(/[^A-Z0-9]/gi, '').toUpperCase()}`;
+  const telKey = `TEL_${phone.replace(/\D/g, '')}`;
 
   try {
-showAuthLoader('Creando tu cuenta...', 'Guardando tu perfil y documentos verificables');
+    showAuthLoader('Verificando datos...', 'Comprobando que tu cédula y teléfono no estén duplicados');
+
+    if (USE_FIREBASE) {
+      try {
+        const [cedSnap, telSnap] = await Promise.all([
+          fsDb.collection('registryIndex').doc(cedKey).get(),
+          fsDb.collection('registryIndex').doc(telKey).get()
+        ]);
+        if (cedSnap.exists) {
+          hideAuthLoader();
+          return showAppToast('REGISTRO DUPLICADO', 'Cédula ya registrada', 'Esta cédula ya tiene una cuenta en Baratazo. Inicia sesión o escribe a Soporte.', 'red', 7000);
+        }
+        if (telSnap.exists) {
+          hideAuthLoader();
+          return showAppToast('REGISTRO DUPLICADO', 'Teléfono ya registrado', 'Este número telefónico ya está asociado a otra cuenta.', 'red', 7000);
+        }
+      } catch (chkErr) {
+        console.warn('Check índice registro:', chkErr.message);
+      }
+    } else if (state.users.some(u => u.cedula === cedula || u.phone === phone)) {
+      hideAuthLoader();
+      return alert('Esta cédula o teléfono ya está registrado en Baratazo.');
+    }
+
+    showAuthLoader('Creando tu cuenta...', 'Guardando tu perfil y documentos verificables');
     let id = 'u_' + Date.now();
     if (USE_FIREBASE) {
       await fsAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
@@ -4347,6 +4615,8 @@ showAuthLoader('Creando tu cuenta...', 'Guardando tu perfil y documentos verific
       selfiePhoto: uploadedUrls['u-avatar'] || '',
       idPhoto: uploadedUrls['u-id'] || '',
       referredBy: validRef,
+      welcomeFreeTrips: 3,
+      welcomeFreeTripsGranted: true,
       freeReferralTrips: 0,
       termsAccepted: true,
       termsAcceptedAt: new Date().toISOString(),
@@ -4354,6 +4624,12 @@ showAuthLoader('Creando tu cuenta...', 'Guardando tu perfil y documentos verific
       createdAt: new Date().toISOString()
     };
     await saveDoc('users', id, userData);
+if (USE_FIREBASE) {
+      await Promise.all([
+        fsDb.collection('registryIndex').doc(cedKey).set({ used: true, role: 'user', uid: id, at: new Date().toISOString() }),
+        fsDb.collection('registryIndex').doc(telKey).set({ used: true, role: 'user', uid: id, at: new Date().toISOString() })
+      ]).catch(() => {});
+    }
 
     // Registrar control de referido para otorgar 1 viaje gratis al invitador tras el 1er viaje completado
     if (validRef) {
@@ -4472,7 +4748,8 @@ try {
       examPassed: true,
       termsAccepted: true,
       termsAcceptedAt: new Date().toISOString(),
-      status: 'PENDIENTE', isOnline: false, rating: 0, badRatingsCount: 0,
+     status: 'PENDIENTE', isOnline: false, rating: 0, badRatingsCount: 0,
+      fidelityRequired: 3, fidelityFreeTripsDone: 0, fidelityCompleted: false,
       totalTrips: 0, tripsToday: 0, dailyEarningsUsd: 0,
       createdAt: new Date().toISOString()
     };
@@ -4794,9 +5071,9 @@ function onStateUpdated() {
   if (photo !== lastHdrAvatarUrl) {
     lastHdrAvatarUrl = photo;
     const avWrap = document.getElementById('hdr-avatar-wrap');
-    avWrap.innerHTML = photo
+   avWrap.innerHTML = photo
       ? `<img src="${photo}" class="w-full h-full object-cover" />`
-      : `<i data-lucide="${session.role === 'driver' ? 'bike' : 'user'}" class="w-5 h-5 text-amber-300"></i>`;
+      : `<img src="./icon-192.png" alt="Baratazo" class="w-full h-full object-cover" />`;
   }
 
   // BLOQUEO TOTAL DEL PORTAL HASTA SER APROBADO POR ADMINISTRACIÓN
@@ -5044,9 +5321,10 @@ function applyVerifiedGpsCoords(coords, showSuccessToast = false) {
     }
   }
 
-  if (showSuccessToast) {
+ if (showSuccessToast) {
     showAppToast('GPS ACTIVADO', '📍 Ubicación marcada en el mapa', 'Tu posición real ya está fijada. Listo para usar Baratazo.', 'emerald', 4500, false);
   }
+  if (session) maybeShowWelcomeOnboarding(session.role, getMe());
   refreshIcons();
 }
 
@@ -5122,7 +5400,59 @@ async function requestMandatoryGPS(silent = false) {
 let routeInputMode = 'pin';     // 'pin' | 'manual'
 let activePinTarget = 'origin'; // 'origin' | 'dest' | 'return'
 
+function getUserFreeTripsStats(me) {
+  const total = 3;
+  if (!me) return { total, used: 0, remaining: 0, pct: 0 };
+  const completedFreeInTrips = (state.trips || []).filter(t =>
+    t.userId === me.id &&
+    t.status === 'COMPLETED' &&
+    (t.isWelcomeFreeTrip || t.paymentMethod === 'FREE_WELCOME')
+  ).length;
+  const usedFromDoc = Number(me.welcomeFreeTripsUsed || 0);
+  const used = Math.min(total, Math.max(usedFromDoc, completedFreeInTrips));
+  const docRemaining = (me.welcomeFreeTrips !== undefined && me.welcomeFreeTrips !== null)
+    ? Math.max(0, Number(me.welcomeFreeTrips))
+    : Math.max(0, total - used);
+  const remaining = Math.max(0, Math.min(docRemaining, total - used));
+  const pct = Math.min(100, Math.round((used / total) * 100));
+  return { total, used, remaining, pct };
+}
+
+function getUserFreeTripsCount(me) {
+  return getUserFreeTripsStats(me).remaining;
+}
+
+function getDriverFidelityStatus(me) {
+  if (!me) return { required: 3, done: 0, remaining: 3, completed: false, pendingAdmin: false, pct: 0 };
+  const required = Number(me.fidelityRequired ?? 3);
+  if (state.settings?.fidelityEnabled === false) {
+    return { required, done: required, remaining: 0, completed: true, pendingAdmin: false, pct: 100 };
+  }
+  const completedFreeInTrips = (state.trips || []).filter(t =>
+    t.driverId === me.id &&
+    t.status === 'COMPLETED' &&
+    (t.isWelcomeFreeTrip || t.paymentMethod === 'FREE_WELCOME' || Number(t.totalUsd || 0) === 0)
+  ).length;
+  const done = Math.min(required, Math.max(Number(me.fidelityFreeTripsDone ?? 0), completedFreeInTrips));
+  const completed = !!me.fidelityCompleted;
+  const pendingAdmin = !completed && (!!me.fidelityPendingAdminApproval || done >= required);
+  const pct = Math.min(100, Math.round((done / required) * 100));
+  return { required, done, remaining: Math.max(0, required - done), completed, pendingAdmin, pct };
+}
 function selectServiceType(svcKey) {
+  const me = getMe();
+  const hasRecharged = Number(me?.balanceUsd || 0) > 0;
+  if (session?.role === 'user' && !hasRecharged && svcKey !== 'moto_taxi') {
+    showAppToast(
+      'FUNCIÓN BLOQUEADA',
+      '🔒 Recarga saldo para desbloquear',
+      'Tus viajes gratis son exclusivos para Moto Taxi (Solo Ida). Recarga tu app para habilitar Ida y Vuelta y Delivery.',
+      'amber',
+      6000
+    );
+    return;
+  }
+
   document.getElementById('req-service').value = svcKey;
   ['moto_taxi', 'moto_ida_vuelta', 'moto_delivery'].forEach(k => {
     const card = document.getElementById(`svc-card-${k}`);
@@ -5199,38 +5529,54 @@ function useOriginAsReturnPin() {
   if (hasRequiredRoutePoints()) computeRoadRoute();
 }
 
+let selectedOriginZoneName = '';
+let selectedDestZoneName = '';
+let selectedReturnZoneName = '';
+
 function placeOriginMarker(latlng, label) {
   originLatLng = latlng;
+  const detectedZone = resolveZoneNameByCoords(latlng.lat, latlng.lng);
+  selectedOriginZoneName = (label && !label.startsWith('Pin ')) ? label : detectedZone;
   if (originMarker) userMap.removeLayer(originMarker);
   originMarker = L.marker(originLatLng, { icon: getPersonMapIcon(), draggable: true })
     .addTo(userMap)
-    .bindPopup(`<b>1. Origen:</b> ${label}`);
+    .bindPopup(`<b>1. Origen:</b> ${selectedOriginZoneName}`);
   originMarker.on('dragend', () => {
     originLatLng = originMarker.getLatLng();
+    selectedOriginZoneName = resolveZoneNameByCoords(originLatLng.lat, originLatLng.lng);
+    originMarker.setPopupContent(`<b>1. Origen:</b> ${selectedOriginZoneName}`);
     if (hasRequiredRoutePoints()) computeRoadRoute();
   });
 }
 
 function placeDestMarker(latlng, label) {
   destLatLng = latlng;
+  const detectedZone = resolveZoneNameByCoords(latlng.lat, latlng.lng);
+  selectedDestZoneName = (label && !label.startsWith('Pin ')) ? label : detectedZone;
   if (destMarker) userMap.removeLayer(destMarker);
   destMarker = L.marker(destLatLng, { icon: getDestMapIcon(), draggable: true })
     .addTo(userMap)
-    .bindPopup(`<b>2. Destino:</b> ${label}`);
+    .bindPopup(`<b>2. Destino:</b> ${selectedDestZoneName}`);
   destMarker.on('dragend', () => {
     destLatLng = destMarker.getLatLng();
+    selectedDestZoneName = resolveZoneNameByCoords(destLatLng.lat, destLatLng.lng);
+    destMarker.setPopupContent(`<b>2. Destino:</b> ${selectedDestZoneName}`);
     if (hasRequiredRoutePoints()) computeRoadRoute();
   });
 }
 
 function placeReturnMarker(latlng, label) {
   returnLatLng = latlng;
+  const detectedZone = resolveZoneNameByCoords(latlng.lat, latlng.lng);
+  selectedReturnZoneName = (label && !label.startsWith('Pin ')) ? label : detectedZone;
   if (returnMarker) userMap.removeLayer(returnMarker);
   returnMarker = L.marker(returnLatLng, { icon: getReturnMapIcon(), draggable: true })
     .addTo(userMap)
-    .bindPopup(`<b>3. Retorno:</b> ${label}`);
+    .bindPopup(`<b>3. Retorno:</b> ${selectedReturnZoneName}`);
   returnMarker.on('dragend', () => {
     returnLatLng = returnMarker.getLatLng();
+    selectedReturnZoneName = resolveZoneNameByCoords(returnLatLng.lat, returnLatLng.lng);
+    returnMarker.setPopupContent(`<b>3. Retorno:</b> ${selectedReturnZoneName}`);
     if (hasRequiredRoutePoints()) computeRoadRoute();
   });
 }
@@ -5311,73 +5657,162 @@ function onSelectPlaceChange(which) {
   }
   if (hasRequiredRoutePoints()) computeRoadRoute();
 }
+
+
 // =========================================================
-// POLÍGONOS DE ZONAS DE CALOR + PUNTOS DE INTERÉS EN MAPA
+// MAPA ESTILO GOOGLE MAPS + HEXÁGONOS DE DEMANDA + ZONAS ACARIGUA-ARAURE
 // =========================================================
-const HEAT_ZONE_POLYGONS = [
-  {
-    id: 'HZ_ARAURE_CENTRO',
-    name: 'Centro de Araure / Plaza Bolívar / Av. Chollet',
-    baseLevel: 2,
-    coords: [[9.5648, -69.2185], [9.5648, -69.2102], [9.5582, -69.2102], [9.5582, -69.2185]]
-  },
-  {
-    id: 'HZ_BUENAVENTURA',
-    name: 'C.C. Buenaventura / Villa Araure / Baraure',
-    baseLevel: 3,
-    coords: [[9.5742, -69.2285], [9.5742, -69.2155], [9.5650, -69.2155], [9.5650, -69.2285]]
-  },
-  {
-    id: 'HZ_LLANO_MALL',
-    name: 'C.C. Llano Mall / Hospital Casal Ramos / Av. 13 de Junio',
-    baseLevel: 3,
-    coords: [[9.5612, -69.2120], [9.5612, -69.2015], [9.5548, -69.2015], [9.5548, -69.2120]]
-  },
-  {
-    id: 'HZ_ACARIGUA_CENTRO',
-    name: 'Centro de Acarigua / Plaza Bolívar / Plaza Páez / Terminal',
-    baseLevel: 2,
-    coords: [[9.5578, -69.2012], [9.5578, -69.1895], [9.5508, -69.1895], [9.5508, -69.2012]]
-  },
-  {
-    id: 'HZ_DURIGUA_CORTEZA',
-    name: 'Urb. Durigua / La Corteza / Gonzalo Barrios',
-    baseLevel: 1,
-    coords: [[9.5495, -69.2025], [9.5495, -69.1855], [9.5410, -69.1855], [9.5410, -69.2025]]
-  },
-  {
-    id: 'HZ_GOAJIRA_CURPA',
-    name: 'La Goajira / La Fundación / Parque Curpa',
-    baseLevel: 1,
-    coords: [[9.5545, -69.1885], [9.5545, -69.1735], [9.5475, -69.1735], [9.5475, -69.1885]]
-  },
-  {
-    id: 'HZ_ZONA_IND',
-    name: 'Zona Industrial de Acarigua',
-    baseLevel: 0,
-    coords: [[9.5425, -69.1850], [9.5425, -69.1735], [9.5345, -69.1735], [9.5345, -69.1850]]
+function addGoogleBaseLayer(mapObj, withLayerSwitch = true) {
+  const googleStreets = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+    attribution: '© Google Maps',
+    maxZoom: 20
+  });
+  const googleHybrid = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+    attribution: '© Google Satélite',
+    maxZoom: 20
+  });
+  const osmFallback = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap',
+    maxZoom: 19
+  });
+
+  let tileErrCount = 0;
+  let fallbackActive = false;
+  googleStreets.on('tileerror', () => {
+    tileErrCount++;
+    if (tileErrCount >= 4 && !fallbackActive) {
+      fallbackActive = true;
+      if (mapObj.hasLayer(googleStreets)) mapObj.removeLayer(googleStreets);
+      osmFallback.addTo(mapObj);
+    }
+  });
+
+  googleStreets.addTo(mapObj);
+  if (withLayerSwitch) {
+    L.control.layers(
+      { '🗺️ Google Calles': googleStreets, '🛰️ Satélite': googleHybrid, '🌐 Respaldo OSM': osmFallback },
+      null,
+      { position: 'bottomright', collapsed: true }
+    ).addTo(mapObj);
   }
+}
+
+// Catálogo completo de barrios, urbanizaciones, plazas y comercios de Acarigua–Araure
+// (Se usa internamente para nombrar cada hexágono y guardarlo en historial, sin mostrar globos sobre el mapa)
+const ACARIGUA_ZONE_REFS = [
+  { name: 'Comunidad Río Acarigua', lat: 9.5805, lng: -69.2310, baseLevel: 0 },
+  { name: 'La Misión / Payara', lat: 9.5785, lng: -69.2185, baseLevel: 0 },
+  { name: 'Urb. Baraure Norte', lat: 9.5750, lng: -69.2275, baseLevel: 1 },
+  { name: 'Urb. Baraure I-IV', lat: 9.5715, lng: -69.2245, baseLevel: 2 },
+  { name: 'Urb. Tricentenaria', lat: 9.5695, lng: -69.2255, baseLevel: 1 },
+  { name: 'Urb. Villa Araure', lat: 9.5700, lng: -69.2210, baseLevel: 2 },
+  { name: 'Urb. Villas del Pilar', lat: 9.5710, lng: -69.2175, baseLevel: 2 },
+  { name: 'Urb. Llano Alto', lat: 9.5680, lng: -69.2155, baseLevel: 2 },
+  { name: 'C.C. Buenaventura', lat: 9.5662, lng: -69.2195, baseLevel: 3 },
+  { name: 'Urb. Los Malabares', lat: 9.5645, lng: -69.2225, baseLevel: 1 },
+  { name: 'Barrio Bolívar / Los Cortijos (Araure)', lat: 9.5655, lng: -69.2285, baseLevel: 1 },
+  { name: 'Urb. Los Próceres / San José Araure', lat: 9.5625, lng: -69.2198, baseLevel: 2 },
+  { name: 'Centro de Araure / Plaza Bolívar', lat: 9.5608, lng: -69.2144, baseLevel: 3 },
+  { name: 'Av. Eduardo Chollet / Redoma Araure', lat: 9.5622, lng: -69.2165, baseLevel: 3 },
+  { name: 'Urb. Las Flores / La Lucía', lat: 9.5655, lng: -69.2135, baseLevel: 1 },
+  { name: 'Barrio El Pilar / 24 de Julio', lat: 9.5685, lng: -69.2125, baseLevel: 1 },
+  { name: 'Barrio Quebrada de Araure', lat: 9.5642, lng: -69.2110, baseLevel: 1 },
+  { name: 'Barrio 5 de Diciembre', lat: 9.5635, lng: -69.2085, baseLevel: 2 },
+  { name: 'Estadio J. A. Páez / Parque Musiú Carmelo', lat: 9.5605, lng: -69.2065, baseLevel: 2 },
+  { name: 'Hospital Dr. Jesús M. Casal Ramos', lat: 9.5588, lng: -69.2112, baseLevel: 3 },
+  { name: 'C.C. Llano Mall / Av. 13 de Junio', lat: 9.5570, lng: -69.2055, baseLevel: 3 },
+  { name: 'Clínica Los Llanos / Av. Las Lágrimas', lat: 9.5575, lng: -69.2085, baseLevel: 2 },
+  { name: 'Barrio Bella Vista', lat: 9.5580, lng: -69.2025, baseLevel: 2 },
+  { name: 'C.C. Indio Mara / Av. Páez', lat: 9.5562, lng: -69.2015, baseLevel: 3 },
+  { name: 'Plaza Páez / C.C. Páez', lat: 9.5555, lng: -69.1988, baseLevel: 3 },
+  { name: 'Centro de Acarigua / Plaza Bolívar', lat: 9.5546, lng: -69.1956, baseLevel: 3 },
+  { name: 'Mercado Municipal de Acarigua', lat: 9.5535, lng: -69.1930, baseLevel: 3 },
+  { name: 'Terminal de Pasajeros Acarigua–Araure', lat: 9.5522, lng: -69.1905, baseLevel: 3 },
+  { name: 'Urb. San Antonio / Barrio Bolívar', lat: 9.5528, lng: -69.2005, baseLevel: 2 },
+  { name: 'Barrio La Romana / Reja de Guanare', lat: 9.5502, lng: -69.2040, baseLevel: 1 },
+  { name: 'Urb. Campo Lindo / Paraguay', lat: 9.5470, lng: -69.2075, baseLevel: 1 },
+  { name: 'Urb. Santa Elena / El Samán', lat: 9.5488, lng: -69.1990, baseLevel: 2 },
+  { name: 'Barrio Colombia / Simón Bolívar', lat: 9.5440, lng: -69.2010, baseLevel: 1 },
+  { name: 'Urb. Durigua / Durigua Centro', lat: 9.5420, lng: -69.1965, baseLevel: 2 },
+  { name: 'Durigua Sur / Villas de Durigua', lat: 9.5355, lng: -69.1960, baseLevel: 1 },
+  { name: 'Urb. Gonzalo Barrios', lat: 9.5450, lng: -69.1920, baseLevel: 1 },
+  { name: 'Urb. La Corteza', lat: 9.5465, lng: -69.1885, baseLevel: 2 },
+  { name: 'Barrio El Palito / Ajuro', lat: 9.5538, lng: -69.1865, baseLevel: 1 },
+  { name: 'Urb. La Goajira / Goajira Vieja', lat: 9.5495, lng: -69.1845, baseLevel: 2 },
+  { name: 'Urb. La Fundación', lat: 9.5515, lng: -69.1805, baseLevel: 1 },
+  { name: 'Urb. Curpa / Parque Curpa / 15 de Marzo', lat: 9.5505, lng: -69.1745, baseLevel: 1 },
+  { name: 'Zona Industrial de Acarigua', lat: 9.5380, lng: -69.1795, baseLevel: 0 },
+  { name: 'Sector Sur Acarigua / Bellas Artes', lat: 9.5335, lng: -69.1875, baseLevel: 0 },
+  { name: 'Sector Este Acarigua / Av. Circunvalación', lat: 9.5435, lng: -69.1725, baseLevel: 0 }
 ];
 
-const MAP_LANDMARKS_POIS = [
-  { icon: '🏛️', label: 'Plaza Bolívar Araure', lat: 9.5608, lng: -69.2144 },
-  { icon: '🏛️', label: 'Plaza Bolívar Acarigua', lat: 9.5546, lng: -69.1956 },
-  { icon: '🏛️', label: 'Plaza Páez', lat: 9.5558, lng: -69.1995 },
-  { icon: '🏬', label: 'C.C. Buenaventura', lat: 9.5662, lng: -69.2195 },
-  { icon: '🏬', label: 'C.C. Llano Mall', lat: 9.5570, lng: -69.2055 },
-  { icon: '🏬', label: 'C.C. Páez', lat: 9.5549, lng: -69.1982 },
-  { icon: '🚌', label: 'Terminal Pasajeros', lat: 9.5522, lng: -69.1908 },
-  { icon: '🏥', label: 'Hospital Casal Ramos', lat: 9.5588, lng: -69.2112 },
-  { icon: '🏘️', label: 'Urb. Baraure', lat: 9.5720, lng: -69.2260 },
-  { icon: '🏘️', label: 'Urb. Villa Araure', lat: 9.5695, lng: -69.2225 },
-  { icon: '🏘️', label: 'Urb. Villas del Pilar', lat: 9.5705, lng: -69.2190 },
-  { icon: '🏘️', label: 'Urb. Durigua', lat: 9.5425, lng: -69.1965 },
-  { icon: '🏘️', label: 'Urb. La Corteza', lat: 9.5465, lng: -69.1885 },
-  { icon: '🏘️', label: 'Urb. La Goajira', lat: 9.5495, lng: -69.1850 },
-  { icon: '🌳', label: 'Parque Curpa', lat: 9.5505, lng: -69.1755 },
-  { icon: '🛒', label: 'Mercado Municipal', lat: 9.5535, lng: -69.1932 }
-];
+// Genera una malla hexagonal exacta en panal cubriendo todo Acarigua–Araure (0 huecos, 0 solapes)
+function buildSeamlessHexGrid() {
+  const REF_LAT = 9.556;
+  const DEG_LAT_PER_KM = 1 / 110.574;
+  const DEG_LNG_PER_KM = 1 / (111.320 * Math.cos(REF_LAT * Math.PI / 180));
 
+  const LAT_MIN = 9.528, LAT_MAX = 9.586;
+  const LNG_MIN = -69.238, LNG_MAX = -69.164;
+
+  const R = 0.50; // Radio en km de cada hexágono
+  const dx = 1.5 * R;
+  const dy = Math.sqrt(3) * R;
+  const maxX = (LNG_MAX - LNG_MIN) / DEG_LNG_PER_KM;
+  const maxY = (LAT_MAX - LAT_MIN) / DEG_LAT_PER_KM;
+
+  const hexes = [];
+  let idx = 1;
+
+  for (let col = 0; col * dx <= maxX + R * 0.5; col++) {
+    const cxKm = col * dx;
+    const yOffset = (col % 2 === 1) ? (dy / 2) : 0;
+
+    for (let row = 0; row * dy + yOffset <= maxY + R * 0.5; row++) {
+      const cyKm = row * dy + yOffset;
+      const cLat = +(LAT_MIN + cyKm * DEG_LAT_PER_KM).toFixed(6);
+      const cLng = +(LNG_MIN + cxKm * DEG_LNG_PER_KM).toFixed(6);
+
+      // 6 vértices exactos de hexágono plano (comparten aristas exactas con sus vecinos)
+      const coords = [];
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 180) * (60 * i);
+        const vxKm = cxKm + R * Math.cos(ang);
+        const vyKm = cyKm + R * Math.sin(ang);
+        coords.push([
+          +(LAT_MIN + vyKm * DEG_LAT_PER_KM).toFixed(6),
+          +(LNG_MIN + vxKm * DEG_LNG_PER_KM).toFixed(6)
+        ]);
+      }
+
+      // Asignar nombre real de la zona/barrio/comercio más cercano
+      let bestRef = ACARIGUA_ZONE_REFS[0];
+      let bestDist = Infinity;
+      for (const ref of ACARIGUA_ZONE_REFS) {
+        const d = Math.hypot((ref.lat - cLat) / DEG_LAT_PER_KM, (ref.lng - cLng) / DEG_LNG_PER_KM);
+        if (d < bestDist) {
+          bestDist = d;
+          bestRef = ref;
+        }
+      }
+
+      const zoneName = bestDist <= 0.75 ? bestRef.name : `Sector ${bestRef.name}`;
+      const baseLevel = bestDist <= 0.65 ? bestRef.baseLevel : Math.max(0, bestRef.baseLevel - 1);
+
+      hexes.push({
+        id: `HX_${idx++}`,
+        name: zoneName,
+        lat: cLat,
+        lng: cLng,
+        baseLevel,
+        coords
+      });
+    }
+  }
+  return hexes;
+}
+
+const HEAT_ZONE_POLYGONS = buildSeamlessHexGrid();
 const heatPolygonLayers = { user: null, driverIdle: null, driverActive: null };
 const poiMarkerLayers = { user: null, driverIdle: null };
 
@@ -5392,6 +5827,20 @@ function pointInPolygon(lat, lng, poly) {
   return inside;
 }
 
+// Identifica automáticamente el nombre real de la zona/barrio al marcar cualquier punto del mapa
+function resolveZoneNameByCoords(lat, lng) {
+  if (lat == null || lng == null) return 'Acarigua–Araure';
+  const insideHex = HEAT_ZONE_POLYGONS.find(h => pointInPolygon(lat, lng, h.coords));
+  if (insideHex) return insideHex.name;
+  let best = ACARIGUA_ZONE_REFS[0];
+  let minD = Infinity;
+  for (const r of ACARIGUA_ZONE_REFS) {
+    const d = Math.hypot(r.lat - lat, r.lng - lng);
+    if (d < minD) { minD = d; best = r; }
+  }
+  return best ? best.name : 'Acarigua–Araure';
+}
+
 function getHeatZoneStatus(zone) {
   const recentCutoff = Date.now() - 2 * 3600000;
   const liveDemand = (state.trips || []).filter(t => {
@@ -5403,10 +5852,10 @@ function getHeatZoneStatus(zone) {
 
   const score = Math.min(3, zone.baseLevel + liveDemand);
   const styles = [
-    { color: '#ef4444', fill: '#ef4444', label: '🔴 Sin demanda' },
-    { color: '#eab308', fill: '#facc15', label: '🟡 Demanda media' },
-    { color: '#2563eb', fill: '#3b82f6', label: '🔵 Demanda alta' },
-    { color: '#059669', fill: '#10b981', label: '🟢 Demanda muy alta' }
+    { color: '#dc2626', fill: '#ef4444', label: '🔴 Sin demanda' },
+    { color: '#d97706', fill: '#facc15', label: '🟡 Demanda media' },
+    { color: '#1d4ed8', fill: '#3b82f6', label: '🔵 Demanda alta' },
+    { color: '#047857', fill: '#10b981', label: '🟢 Demanda muy alta' }
   ];
   return { score, liveDemand, ...styles[score] };
 }
@@ -5421,57 +5870,27 @@ function renderHeatZonesOnMap(mapKey, mapObj) {
 
   HEAT_ZONE_POLYGONS.forEach(z => {
     const st = getHeatZoneStatus(z);
-    const poly = L.polygon(z.coords, {
+    const hex = L.polygon(z.coords, {
       color: st.color,
-      weight: 2,
-      opacity: 0.75,
+      weight: 1.3,
+      opacity: 0.65,
       fillColor: st.fill,
       fillOpacity: 0.16,
       interactive: mapKey !== 'user'
     }).addTo(grp);
     if (mapKey !== 'user') {
-      poly.bindPopup(`<b>${z.name}</b><br>${st.label} (${st.liveDemand} solicitud(es) recientes)`);
+      hex.bindPopup(`<b>⬡ ${z.name}</b><br>${st.label}<br>Solicitudes recientes: <b>${st.liveDemand}</b>`);
     }
   });
 }
 
-function renderLandmarksOnMap(mapKey, mapObj, allowQuickSelect = false) {
-  if (!mapObj || !window.L) return;
-  if (poiMarkerLayers[mapKey]) {
+// Etiquetas flotantes ocultas en el mapa (los nombres se detectan y guardan automáticamente al marcar el pin)
+function renderLandmarksOnMap(mapKey, mapObj) {
+  if (poiMarkerLayers[mapKey] && mapObj) {
     mapObj.removeLayer(poiMarkerLayers[mapKey]);
+    poiMarkerLayers[mapKey] = null;
   }
-  const grp = L.layerGroup().addTo(mapObj);
-  poiMarkerLayers[mapKey] = grp;
-
-  MAP_LANDMARKS_POIS.forEach(poi => {
-    const icon = L.divIcon({
-      className: '',
-      iconSize: [0, 0],
-      iconAnchor: [45, 11],
-      html: `<div class="bz-poi-pill"><span>${poi.icon}</span><span>${poi.label}</span></div>`
-    });
-    const m = L.marker([poi.lat, poi.lng], { icon, zIndexOffset: 250 }).addTo(grp);
-    if (allowQuickSelect) {
-      m.on('click', () => {
-        const ll = L.latLng(poi.lat, poi.lng);
-        const isRound = document.getElementById('req-service')?.value === 'moto_ida_vuelta';
-        if (activePinTarget === 'origin') {
-          placeOriginMarker(ll, poi.label);
-          setActivePinTarget('dest');
-        } else if (activePinTarget === 'dest') {
-          placeDestMarker(ll, poi.label);
-          if (isRound) setActivePinTarget('return');
-        } else if (activePinTarget === 'return' && isRound) {
-          placeReturnMarker(ll, poi.label);
-        }
-        if (hasRequiredRoutePoints()) computeRoadRoute();
-      });
-    } else {
-      m.bindPopup(`<b>${poi.icon} ${poi.label}</b>`);
-    }
-  });
 }
-
 function haversineMeters(a, b) {
   if (!a || !b) return 999999;
   const R = 6371000;
@@ -5481,17 +5900,17 @@ function haversineMeters(a, b) {
   const s = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
 }
+
 function initUserMap() {
   if (userMap) return;
   userMap = L.map('user-map').setView([9.5585, -69.2050], 13);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxZoom: 19 }).addTo(userMap);
-renderHeatZonesOnMap('user', userMap);
+  addGoogleBaseLayer(userMap, true);
+  renderHeatZonesOnMap('user', userMap);
   renderLandmarksOnMap('user', userMap, true);
   requestMandatoryGPS(true);
   if (myGpsCoords) showUserGpsOnBookingMap(myGpsCoords, true);
 
   userMap.on('click', e => {
-    // Evita conflictos si el usuario está usando Selección Manual
     if (routeInputMode !== 'pin') return;
     const isRound = document.getElementById('req-service').value === 'moto_ida_vuelta';
 
@@ -5501,7 +5920,6 @@ renderHeatZonesOnMap('user', userMap);
     } else if (activePinTarget === 'dest') {
       placeDestMarker(e.latlng, 'Pin 2 · Destino');
       if (isRound) {
-        // Pasa automáticamente al 3er pin obligatorio: Retorno
         setActivePinTarget('return');
         document.getElementById('map-hint').innerHTML = '📍 Destino fijado. Ahora toca el mapa para el <b>3er pin (RETORNO)</b> o pulsa "mismo punto de Origen".';
       } else {
@@ -5924,7 +6342,78 @@ function renderUserReferralCard(me) {
   `;
 }
 
+
+
 let currentSubtotalUsd = 0;
+let customOfferActive = false;
+let customOfferUsd = 0;
+
+function getMinAllowedOfferUsd() {
+  return Math.max(0.80, Number(state.settings.minMotoFareUsd || 0.80));
+}
+
+function syncOfferPayMethod(method) {
+  const sel = document.getElementById('req-payment-method');
+  if (sel) sel.value = method;
+  const wBtn = document.getElementById('offer-pay-wallet');
+  const cBtn = document.getElementById('offer-pay-cash');
+  if (wBtn && cBtn) {
+    wBtn.className = method === 'WALLET' ? 'py-1.5 rounded-lg bg-amber-400 text-slate-950' : 'py-1.5 rounded-lg bg-white/15 text-white';
+    cBtn.className = method === 'CASH' ? 'py-1.5 rounded-lg bg-emerald-400 text-slate-950' : 'py-1.5 rounded-lg bg-white/15 text-white';
+  }
+}
+
+function toggleCustomOffer(forceState = null) {
+  customOfferActive = forceState !== null ? !!forceState : !customOfferActive;
+  const box = document.getElementById('custom-offer-box');
+  const btn = document.getElementById('btn-toggle-offer');
+  const mainBtn = document.getElementById('btn-request-trip-main');
+  const minOffer = getMinAllowedOfferUsd();
+
+  if (customOfferActive) {
+    const startVal = Math.max(minOffer, currentSubtotalUsd || minOffer);
+    if (!customOfferUsd || customOfferUsd < minOffer) customOfferUsd = +startVal.toFixed(2);
+    const inp = document.getElementById('custom-offer-usd');
+    if (inp) {
+      inp.min = minOffer.toFixed(2);
+      inp.value = customOfferUsd.toFixed(2);
+    }
+    syncOfferPayMethod(document.getElementById('req-payment-method')?.value || 'WALLET');
+  } else {
+    customOfferUsd = 0;
+  }
+
+  box?.classList.toggle('hidden', !customOfferActive);
+  if (btn) {
+    btn.innerHTML = customOfferActive
+      ? '<i data-lucide="x" class="w-4 h-4"></i> Cancelar'
+      : '<i data-lucide="hand-coins" class="w-4 h-4"></i> Ofertar';
+  }
+  if (mainBtn) {
+    mainBtn.innerHTML = customOfferActive
+      ? '<i data-lucide="send" class="w-4 h-4"></i> Enviar Oferta'
+      : '<i data-lucide="send" class="w-4 h-4"></i> Pedir Moto';
+  }
+  recalculateFare();
+  refreshIcons();
+}
+
+function stepCustomOffer(delta) {
+  const minOffer = getMinAllowedOfferUsd();
+  const inp = document.getElementById('custom-offer-usd');
+  const cur = parseFloat(inp?.value) || minOffer;
+  customOfferUsd = +Math.max(minOffer, cur + delta).toFixed(2);
+  if (inp) inp.value = customOfferUsd.toFixed(2);
+  recalculateFare();
+}
+
+function onCustomOfferInput() {
+  const val = parseFloat(document.getElementById('custom-offer-usd')?.value);
+  if (!isNaN(val) && val > 0) {
+    customOfferUsd = +val.toFixed(2);
+    recalculateFare();
+  }
+}
 
 function recalculateFare() {
   if (!currentKm) return;
@@ -5948,44 +6437,61 @@ function recalculateFare() {
   }
   currentSubtotalUsd = +subtotal.toFixed(2);
 
-  // Mostrar caja de canje de Viaje Gratis si el usuario tiene viajes gratis acumulados
   const freeTrips = Number(me?.freeReferralTrips || 0);
   const freeBox = document.getElementById('ref-free-trip-box');
   const chkFree = document.getElementById('chk-use-ref-free');
   if (freeBox && chkFree) {
-    freeBox.classList.toggle('hidden', freeTrips <= 0);
+    freeBox.classList.toggle('hidden', freeTrips <= 0 || customOfferActive);
     document.getElementById('ref-free-count-lbl').textContent = freeTrips;
-    if (freeTrips <= 0) chkFree.checked = false;
+    if (freeTrips <= 0 || customOfferActive) chkFree.checked = false;
   }
 
   let discount = 0;
   let effectiveMin = svc.min;
+  const minOffer = getMinAllowedOfferUsd();
+  const bcv = state.settings.bcvRate || 52.50;
 
-  if (chkFree?.checked && freeTrips > 0) {
-    discount = currentSubtotalUsd;
-    effectiveMin = 0;
-  } else if (appliedPromo) {
-    const livePromo = state.promotions.find(p => p.id === appliedPromo.id && p.state === 'ACTIVE');
-    if (!livePromo) {
-      clearAppliedPromo();
-    } else {
-      const calc = PromoEngine.computeUserDiscount(livePromo, subtotal, { svcKey, km: currentKm, minFare: svc.min });
-      discount = calc.discount;
-      effectiveMin = calc.finalMin;
+  if (customOfferActive) {
+    currentFareUsd = +Math.max(minOffer, customOfferUsd || minOffer).toFixed(2);
+    const comm20 = +(currentFareUsd * (state.settings.commissionRate || 0.20)).toFixed(2);
+    const drv80 = +(currentFareUsd - comm20).toFixed(2);
+    const hintEl = document.getElementById('custom-offer-hint');
+    if (hintEl) {
+      hintEl.innerHTML = `Mínimo: <b>$${minOffer.toFixed(2)}</b> · Conductor (80%): <b>$${drv80.toFixed(2)}</b> · Plataforma (20%): <b>$${comm20.toFixed(2)}</b>`;
     }
+    const tagEl = document.getElementById('fare-offer-tag');
+    if (tagEl) tagEl.textContent = `$${currentFareUsd.toFixed(2)} (${currentKm.toFixed(2)} km)`;
+  } else {
+    const welcomeFree = getUserFreeTripsCount(me);
+    if (svcKey === 'moto_taxi' && welcomeFree > 0) {
+      discount = currentSubtotalUsd;
+      effectiveMin = 0;
+    } else if (chkFree?.checked && freeTrips > 0) {
+      discount = currentSubtotalUsd;
+      effectiveMin = 0;
+    } else if (appliedPromo) {
+      const livePromo = state.promotions.find(p => p.id === appliedPromo.id && p.state === 'ACTIVE');
+      if (!livePromo) {
+        clearAppliedPromo();
+      } else {
+        const calc = PromoEngine.computeUserDiscount(livePromo, subtotal, { svcKey, km: currentKm, minFare: svc.min });
+        discount = calc.discount;
+        effectiveMin = calc.finalMin;
+      }
+    }
+    currentFareUsd = +Math.max(effectiveMin, subtotal - discount).toFixed(2);
   }
 
-  currentFareUsd = +Math.max(effectiveMin, subtotal - discount).toFixed(2);
-
+  document.getElementById('fare-offer-row')?.classList.toggle('hidden', !customOfferActive);
   document.getElementById('fare-km-ida').textContent = `${currentKmIda.toFixed(2)} km`;
   document.getElementById('fare-km-vuelta-row').classList.toggle('hidden', svcKey !== 'moto_ida_vuelta');
   document.getElementById('fare-km-vuelta').textContent = `${currentKmVuelta.toFixed(2)} km`;
   document.getElementById('fare-km').textContent = `${currentKm.toFixed(2)} km`;
 
-  document.getElementById('fare-disc-row').classList.toggle('hidden', discount <= 0);
+  document.getElementById('fare-disc-row').classList.toggle('hidden', discount <= 0 || customOfferActive);
   document.getElementById('fare-disc').textContent = `-$${discount.toFixed(2)}`;
   document.getElementById('fare-usd').textContent = currentFareUsd.toFixed(2);
-  document.getElementById('fare-ves').textContent = fmtVes(currentFareUsd * state.settings.bcvRate);
+  document.getElementById('fare-ves').textContent = fmtVes(currentFareUsd * bcv);
   document.getElementById('fare-box').classList.remove('hidden');
 }
 
@@ -6022,10 +6528,35 @@ async function requestTrip() {
     setActivePinTarget('return');
     return alert('Para viajes Ida y Vuelta debes marcar los 3 pines: 1. Origen, 2. Destino y 3. Retorno.');
   }
-  const originName = document.getElementById('req-origin-place')?.value || 'Ubicación marcada en mapa';
-  const destName = document.getElementById('req-dest-place')?.value || 'Destino marcado en mapa';
+  const hasRecharged = Number(me.balanceUsd || 0) > 0;
+  const welcomeFree = getUserFreeTripsCount(me);
+  if (!hasRecharged && svcKey !== 'moto_taxi') {
+    return showAppToast('FUNCIÓN BLOQUEADA', '🔒 Recarga tu app', 'Recarga saldo para usar Viaje Ida y Vuelta o Moto Delivery.', 'amber', 6000);
+  }
+
+  const isCustomOffer = !!customOfferActive;
+  const minOffer = getMinAllowedOfferUsd();
+  if (isCustomOffer) {
+    const typedOffer = parseFloat(document.getElementById('custom-offer-usd')?.value);
+    if (isNaN(typedOffer) || typedOffer < minOffer) {
+      return showAppToast('OFERTA MUY BAJA', `Mínimo $${minOffer.toFixed(2)} USD`, `Tu oferta debe ser igual o mayor a $${minOffer.toFixed(2)} USD.`, 'amber', 5000);
+    }
+    customOfferUsd = +typedOffer.toFixed(2);
+    currentFareUsd = customOfferUsd;
+  }
+
+  const isWelcomeFreeTrip = !isCustomOffer && (svcKey === 'moto_taxi' && welcomeFree > 0);
+  const usedReferralFreeTrip = !isCustomOffer && !isWelcomeFreeTrip && !!(document.getElementById('chk-use-ref-free')?.checked && Number(me.freeReferralTrips || 0) > 0);
+  const rawPayMethod = document.getElementById('req-payment-method')?.value || 'WALLET';
+
+  if (!isWelcomeFreeTrip && !usedReferralFreeTrip && rawPayMethod === 'WALLET' && !hasRecharged) {
+    return showAppToast('RECARGA REQUERIDA', 'Saldo insuficiente en Billetera', 'Recarga saldo en tu billetera o selecciona pago en Efectivo.', 'amber', 6500);
+  }
+
+  const originName = document.getElementById('req-origin-place')?.value || selectedOriginZoneName || resolveZoneNameByCoords(originLatLng.lat, originLatLng.lng);
+  const destName = document.getElementById('req-dest-place')?.value || selectedDestZoneName || resolveZoneNameByCoords(destLatLng.lat, destLatLng.lng);
   const referencePoint = '';
-  // Validación específica para Delivery / Encomienda
+
   let deliveryBusiness = '', deliveryPkg = '', receiverName = '', receiverPhone = '';
   if (svcKey === 'moto_delivery') {
     deliveryBusiness = document.getElementById('q-business')?.value.trim() || '';
@@ -6039,27 +6570,26 @@ async function requestTrip() {
     receiverPhone = `${recPref}${recNum}`;
   }
 
-  // Datos de retorno para Ida y Vuelta
   let returnName = '', returnPointObj = null;
   if (svcKey === 'moto_ida_vuelta') {
     const retVal = document.getElementById('req-return-place').value;
     const effRet = returnLatLng || originLatLng;
-    returnName = retVal === 'SAME_AS_ORIGIN' ? `${originName} (Mismo origen)` : retVal;
+    const autoRetZone = selectedReturnZoneName || resolveZoneNameByCoords(effRet.lat, effRet.lng);
+    returnName = retVal === 'SAME_AS_ORIGIN' ? `${originName} (Mismo origen)` : (retVal || autoRetZone);
     returnPointObj = { lat: effRet.lat, lng: effRet.lng };
   }
 
-  const paymentMethod = document.getElementById('req-payment-method')?.value || 'WALLET';
-  if (paymentMethod === 'WALLET' && (me.balanceUsd || 0) < currentFareUsd) {
-    return alert('Saldo insuficiente en tu billetera. Recarga saldo o selecciona pago en Efectivo.');
+  const paymentMethod = isWelcomeFreeTrip ? 'FREE_WELCOME' : rawPayMethod;
+  if (paymentMethod === 'WALLET' && !usedReferralFreeTrip && (me.balanceUsd || 0) < currentFareUsd) {
+    return alert('Saldo insuficiente en tu billetera para esta tarifa/oferta. Recarga saldo o selecciona Efectivo.');
   }
 
- const usedReferralFreeTrip = !!(document.getElementById('chk-use-ref-free')?.checked && Number(me.freeReferralTrips || 0) > 0);
-  const baseForDriver = usedReferralFreeTrip ? (currentSubtotalUsd || 0.80) : currentFareUsd;
-  const commRate = state.settings.commissionRate || 0.20;
+  const finalTripUsd = isWelcomeFreeTrip ? 0 : currentFareUsd;
+  const baseForDriver = isWelcomeFreeTrip ? 0 : (usedReferralFreeTrip ? (currentSubtotalUsd || 0.80) : finalTripUsd);
+  const commRate = state.settings.commissionRate || 0.20; // Siempre 20% Admin
   const commissionUsd = +(baseForDriver * commRate).toFixed(2);
   const driverNetUsd = +(baseForDriver - commissionUsd).toFixed(2);
   const boardingCode = String(Math.floor(1000 + Math.random() * 9000));
-
   const id = 'T_' + Date.now();
   const myStats = getPersonStats('user', me.id, me);
   const nowMs = Date.now();
@@ -6099,12 +6629,16 @@ async function requestTrip() {
     kmIda: currentKmIda,
     kmVuelta: currentKmVuelta,
     km: currentKm,
-    totalUsd: currentFareUsd,
+   totalUsd: finalTripUsd,
     bcvUsed: state.settings.bcvRate || 52.50,
     commissionUsd,
     driverNetUsd,
-    promoApplied: appliedPromo ? appliedPromo.title : null,
+    promoApplied: isWelcomeFreeTrip ? 'Viaje Gratis de Bienvenida (Solo Ida)' : (appliedPromo ? appliedPromo.title : null),
     promoIdApplied: appliedPromo ? appliedPromo.id : null,
+    isWelcomeFreeTrip,
+    isCustomOffer,
+    suggestedFareUsd: currentSubtotalUsd,
+    customOfferUsd: isCustomOffer ? finalTripUsd : null,
     usedReferralFreeTrip,
     status: 'SEARCHING',
     tripPhase: 'SEARCHING',
@@ -6121,16 +6655,22 @@ async function requestTrip() {
   const chkFree = document.getElementById('chk-use-ref-free');
   if (chkFree) chkFree.checked = false;
   clearAppliedPromo();
+  toggleCustomOffer(false);
   resetPins();
 }
 
 function formatTripRouteSummary(t) {
   const isRound = t.serviceKey === 'moto_ida_vuelta';
   const isDeliv = t.serviceKey === 'moto_delivery';
-  const payBadge = t.paymentMethod === 'CASH'
-    ? '<span class="inline-block mb-1 text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">💵 PAGO EN EFECTIVO</span>'
-    : '<span class="inline-block mb-1 text-[10px] font-extrabold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">💳 SALDO BARATAZO</span>';
-  let html = `<div>${payBadge}</div><div><b>Recogida:</b> ${isDeliv && t.deliveryBusiness ? `${t.deliveryBusiness} (${t.originName})` : (t.originName || t.zone)}</div>`;
+  const payBadge = t.paymentMethod === 'FREE_WELCOME'
+    ? '<span class="inline-block mb-1 text-[10px] font-extrabold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">🎁 VIAJE GRATIS DE BIENVENIDA</span>'
+    : (t.paymentMethod === 'CASH'
+        ? '<span class="inline-block mb-1 text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">💵 PAGO EN EFECTIVO</span>'
+        : '<span class="inline-block mb-1 text-[10px] font-extrabold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">💳 SALDO BARATAZO</span>');
+  const offerBadge = t.isCustomOffer
+    ? ` <span class="inline-block mb-1 text-[10px] font-black bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">💬 OFERTA CLIENTE: $${Number(t.totalUsd || 0).toFixed(2)}</span>`
+    : '';
+  let html = `<div>${payBadge}${offerBadge}</div><div><b>Recogida:</b> ${isDeliv && t.deliveryBusiness ? `${t.deliveryBusiness} (${t.originName})` : (t.originName || t.zone)}</div>`;
   html += `<div><b>Destino:</b> ${t.destName || 'Destino marcado'}</div>`;
   if (isRound) {
     html += `<div><b>Retorno:</b> ${t.returnName || 'Mismo punto de recogida'}</div>`;
@@ -6166,6 +6706,43 @@ function renderUserDashboard(me) {
   const active = state.trips.find(t => t.userId === me.id && ['SEARCHING', 'MATCH_10S', 'LOCKED_15S', 'IN_PROGRESS'].includes(t.status));
   document.getElementById('u-booking-card').classList.toggle('hidden', !verified || !!active);
   document.getElementById('u-active-trip').classList.toggle('hidden', !active);
+
+ // Actualizar Billetera de Viajes Gratis + barra de progreso en tiempo real
+  const freeSt = getUserFreeTripsStats(me);
+  const welcomeFree = freeSt.remaining;
+  const hasRecharged = uBal > 0;
+  const freeCountEl = document.getElementById('u-free-trips-count');
+  const freePillEl = document.getElementById('u-free-trips-pill');
+  const freeBarEl = document.getElementById('u-free-trips-bar');
+  const freeProgEl = document.getElementById('u-free-progress-lbl');
+  const freeHintEl = document.getElementById('u-free-trips-hint');
+  if (freeCountEl) freeCountEl.textContent = welcomeFree;
+  if (freePillEl) freePillEl.textContent = `${freeSt.used}/${freeSt.total}`;
+  if (freeBarEl) freeBarEl.style.width = `${freeSt.pct}%`;
+  if (freeProgEl) {
+    freeProgEl.textContent = freeSt.used >= freeSt.total
+      ? `✅ Completados: ${freeSt.used}/${freeSt.total}`
+      : `Completados: ${freeSt.used}/${freeSt.total}`;
+  }
+  if (freeHintEl) {
+    freeHintEl.textContent = hasRecharged
+      ? 'Funciones desbloqueadas'
+      : (welcomeFree > 0
+          ? 'Tienes viajes gratis solo ida. Recarga tu app para desbloquear Ida y Vuelta y Delivery.'
+          : 'Ya usaste tus 3 viajes gratis. Recarga saldo en tu app para seguir viajando.');
+  }
+
+  ['moto_ida_vuelta', 'moto_delivery'].forEach(k => {
+    const c = document.getElementById(`svc-card-${k}`);
+    if (c) c.classList.toggle('opacity-50', !hasRecharged);
+  });
+  if (!hasRecharged && document.getElementById('req-service')?.value !== 'moto_taxi') {
+    document.getElementById('req-service').value = 'moto_taxi';
+    ['moto_taxi', 'moto_ida_vuelta', 'moto_delivery'].forEach(k => {
+      document.getElementById(`svc-card-${k}`)?.classList.toggle('svc-card-active', k === 'moto_taxi');
+    });
+    renderServiceQuestions();
+  }
 
   // Renderizar panel de referidos (solo si Admin lo activó)
   renderUserReferralCard(me);
@@ -6307,8 +6884,8 @@ async function updateUserLiveMap(trip) {
   const routeColor = isDest ? '#10b981' : (isRet ? '#3b82f6' : '#f59e0b');
 
   if (!userLiveMap) {
-    userLiveMap = L.map('user-live-map').setView([motoPos.lat, motoPos.lng], 14);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxZoom: 19 }).addTo(userLiveMap);
+    userLiveMap = L.map('user-live-map').setView([motoPos.lat, motoPos.lng], 15);
+    addGoogleBaseLayer(userLiveMap, true);
     usrLiveMotoMarker = L.marker([motoPos.lat, motoPos.lng], { icon: getMotoMapIcon(), zIndexOffset: 900 }).addTo(userLiveMap).bindPopup(`<b>🏍️ ${trip.driverName || 'Conductor'}</b>`);
     usrLiveMeMarker = L.marker([passengerPos.lat, passengerPos.lng], { icon: getPersonMapIcon(), draggable: true, zIndexOffset: 800 }).addTo(userLiveMap).bindPopup('<b>🧍 Tú (Arrastra para ajustar)</b>');
     usrLiveDestMarker = L.marker([destPoint.lat, destPoint.lng], { icon: isRet ? getReturnMapIcon() : getDestMapIcon() }).addTo(userLiveMap).bindPopup(`<b>🚩 ${isRet ? 'Retorno' : 'Destino'}</b>`);
@@ -6822,6 +7399,37 @@ function renderDriverDashboard(me) {
   document.getElementById('d-unit-badge').textContent = `${me.brandModel || 'Moto'} · ${me.plate}`;
 
   const verified = me.status === 'VERIFICADO';
+// Control visual de Muestra de Fidelidad (barra de progreso + espera de activación Admin en 3/3)
+  const fid = getDriverFidelityStatus(me);
+  const fidBanner = document.getElementById('d-fidelity-banner');
+  if (fidBanner) {
+    fidBanner.classList.toggle('hidden', !verified || fid.completed);
+    if (!fid.completed) {
+      document.getElementById('d-fidelity-pill').textContent = fid.pendingAdmin
+        ? `✅ ${fid.done}/${fid.required} · Avisado Admin`
+        : `${fid.done}/${fid.required} Gratis`;
+      const bar = document.getElementById('d-fidelity-bar');
+      if (bar) {
+        bar.style.width = `${fid.pct}%`;
+        bar.className = fid.pendingAdmin
+          ? 'h-full bg-emerald-500 transition-all duration-300'
+          : 'h-full bg-amber-500 transition-all duration-300';
+      }
+      document.getElementById('d-fidelity-msg').innerHTML = fid.pendingAdmin
+        ? `🎉 <b>¡Completaste tus ${fid.done}/${fid.required} viajes gratis!</b> Ya enviamos la notificación a Administración para activar tu cuenta a <b>viajes pagados</b>.`
+        : `Llevas <b>${fid.done}/${fid.required}</b> viajes gratis completados. Te faltan <b>${fid.remaining}</b> para solicitar tu activación a viajes pagados.`;
+    }
+  }
+
+  // Mostrar modal de bienvenida apenas Administración active al conductor para viajes pagados
+  if (verified && me.fidelityCompleted && me.fidelityCompletedAt) {
+    const welcomedKey = `bz_fid_welcomed_${me.id}`;
+    if (!localStorage.getItem(welcomedKey)) {
+      localStorage.setItem(welcomedKey, me.fidelityCompletedAt);
+      AppAudio.playCashRegister();
+      openModal('modal-driver-fidelity-ok');
+    }
+  }
   document.getElementById('d-status-lock').classList.toggle('hidden', verified);
   document.getElementById('d-status-text').textContent = me.status;
 
@@ -6914,13 +7522,19 @@ function renderDriverPool(me) {
   const myStats = getPersonStats('driver', me.id, me);
   const myPos = myGpsCoords || me.lastCoords || null;
 
+  const fid = getDriverFidelityStatus(me);
   const openTrips = state.trips
-    .filter(t =>
-      t.status === 'SEARCHING' && t.vehicleRequired === 'moto' &&
-      (!t.poolExpiresAt || t.poolExpiresAt > Date.now()) &&
-      ((t.minRating || 0) === 0 || myStats.ratingAvg >= (t.minRating || 0)) &&
-      (!t.comfort || t.comfort === 'cualquiera' || me.comfort === t.comfort)
-    )
+    .filter(t => {
+      if (t.status !== 'SEARCHING' || t.vehicleRequired !== 'moto') return false;
+      if (t.poolExpiresAt && t.poolExpiresAt <= Date.now()) return false;
+     // Si ya completó 3/3 y espera activación del Admin, no mostrar más solicitudes hasta que Admin lo active
+      if (fid.pendingAdmin) return false;
+      // Si aún está en 0-2/3, SOLO puede ver y aceptar viajes gratis
+      if (!fid.completed && !(t.isWelcomeFreeTrip || t.paymentMethod === 'FREE_WELCOME')) return false;
+      if ((t.minRating || 0) > 0 && myStats.ratingAvg < (t.minRating || 0)) return false;
+     if (t.comfort && t.comfort !== 'cualquiera' && me.comfort !== t.comfort) return false;
+      return true;
+    })
     .map(t => {
       const distToOriginKm = (myPos && t.origin) ? +(haversineMeters(myPos, t.origin) / 1000).toFixed(2) : null;
       const zoneObj = t.origin ? HEAT_ZONE_POLYGONS.find(z => pointInPolygon(t.origin.lat, t.origin.lng, z.coords)) : null;
@@ -6934,8 +7548,12 @@ function renderDriverPool(me) {
       return (b.zoneHeat?.score || 0) - (a.zoneHeat?.score || 0);
     });
 
-  if (!openTrips.length) {
-    listEl.innerHTML = '<p class="text-xs bz-muted text-center py-6">Esperando solicitudes de pasajeros...</p>';
+ if (!openTrips.length) {
+    listEl.innerHTML = fid.completed
+      ? '<p class="text-xs bz-muted text-center py-6">Esperando solicitudes de pasajeros...</p>'
+      : (fid.pendingAdmin
+          ? `<p class="text-xs text-emerald-700 dark:text-emerald-300 font-bold text-center py-6">✅ ¡Completaste 3/3 viajes gratis! Administración ya fue notificada para activarte los viajes pagados.</p>`
+          : `<p class="text-xs bz-muted text-center py-6">🔒 Modo Fidelidad (<b>${fid.done}/${fid.required}</b>): esperando solicitudes de viajes gratis...</p>`);
     return;
   }
   listEl.innerHTML = openTrips.map(t => {
@@ -7010,6 +7628,8 @@ async function claimTrip(tripId) {
           return 'ALREADY_MINE';
         }
         if (d.status !== 'SEARCHING') return 'TAKEN_BY_OTHER';
+const myFid = getDriverFidelityStatus(me);
+        if (!myFid.completed && !d.isWelcomeFreeTrip) return 'FIDELITY_LOCKED';
         if (!payload.driverCoords && d.origin) {
           payload.driverCoords = d.origin;
           payload.liveCoords = d.origin;
@@ -7022,8 +7642,10 @@ async function claimTrip(tripId) {
         showAppToast('¡CARRERA TOMADA!', 'Confirma en 10 segundos', 'Revisa la ficha del pasajero y pulsa Aceptar para iniciar.', 'emerald', 4500, false);
       } else if (outcome === 'TAKEN_BY_OTHER') {
         showAppToast('RADAR MOTOS', 'Carrera asignada a otra unidad', 'Otro motorizado confirmó esta solicitud primero. Atento a la próxima.', 'amber', 5500);
-      } else if (outcome === 'MISSING') {
+     } else if (outcome === 'MISSING') {
         showAppToast('RADAR MOTOS', 'Solicitud cancelada', 'El pasajero canceló o la solicitud expiró.', 'red', 4500);
+      } else if (outcome === 'FIDELITY_LOCKED') {
+        showAppToast('MUESTRA DE FIDELIDAD', '🔒 Viaje pagado bloqueado', 'Completa primero tus 3 viajes gratis de fidelidad para aceptar carreras pagadas.', 'amber', 6000);
       }
     } else {
       const trip = state.trips.find(t => t.id === tripId);
@@ -7063,8 +7685,12 @@ async function drawDriverOsrmRouteAndSpeak(trip, fromCoords, toCoords, introMess
     const r = data.routes?.[0];
     if (r) {
       const coords = r.geometry.coordinates.map(c => [c[1], c[0]]);
-      const line = drawAnimatedRoute('driver', driverMap, coords, color);
-      if (line) driverMap.fitBounds(line.getBounds(), { padding: [28, 28] });
+     const line = drawAnimatedRoute('driver', driverMap, coords, color);
+      if (driverNavHeadingUp) {
+        applyDriverHeadingUpView(trip, fromCoords, getDriverCurrentNavGoal(trip));
+      } else if (line) {
+        driverMap.fitBounds(line.getBounds(), { padding: [28, 28] });
+      }
 
       const steps = r.legs?.[0]?.steps || [];
       const firstTwo = steps.slice(0, 2).map(s => VoiceNav.translateStep(s)).filter(Boolean).join(' Luego, ');
@@ -7074,8 +7700,23 @@ async function drawDriverOsrmRouteAndSpeak(trip, fromCoords, toCoords, introMess
   } catch (_) {}
 
   const fallbackLine = drawAnimatedRoute('driver', driverMap, [[fromCoords.lat, fromCoords.lng], [toCoords.lat, toCoords.lng]], color);
-  if (fallbackLine) driverMap.fitBounds(fallbackLine.getBounds(), { padding: [28, 28] });
+  if (driverNavHeadingUp) {
+    applyDriverHeadingUpView(trip, fromCoords, getDriverCurrentNavGoal(trip));
+  } else if (fallbackLine) {
+    driverMap.fitBounds(fallbackLine.getBounds(), { padding: [28, 28] });
+  }
   VoiceNav.speak(introMessage);
+}
+
+function openExternalGoogleMaps() {
+  const me = getMe();
+  if (!me) return;
+  const trip = state.trips.find(t => t.driverId === me.id && t.status === 'IN_PROGRESS');
+  if (!trip) return;
+  const goal = getDriverCurrentNavGoal(trip);
+  if (!goal?.coords) return;
+  const url = `https://www.google.com/maps/dir/?api=1&destination=${goal.coords.lat},${goal.coords.lng}&travelmode=driving`;
+  window.open(url, '_blank');
 }
 
 async function driverAdvancePhase(nextPhase) {
@@ -7200,23 +7841,33 @@ function renderDriverActiveTrip(trip) {
       <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Cancelar Servicio (Solo Conductor)
     </button>`;}
 
-  // Mapa mutuo del conductor: ve su propia moto (arrastrable), al pasajero en vivo y el destino
+ // Mapa de navegación avanzado del conductor (Google Maps + Destino siempre al frente)
   const pos = trip.driverCoords || myGpsCoords || trip.liveCoords || trip.origin;
   const paxPos = trip.passengerCoords || trip.origin;
+  const navGoal = getDriverCurrentNavGoal(trip);
+
   if (!driverMap) {
-    driverMap = L.map('driver-map').setView([pos.lat, pos.lng], 14);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxZoom: 19 }).addTo(driverMap);
-    drvLiveMarker = L.marker([pos.lat, pos.lng], { icon: getMotoMapIcon(), draggable: true, zIndexOffset: 900 }).addTo(driverMap).bindPopup('<b>🏍️ Tu Moto (Arrastra para ajustar)</b>');
-    drvPassengerMarker = L.marker([paxPos.lat, paxPos.lng], { icon: getPersonMapIcon(), zIndexOffset: 800 }).addTo(driverMap).bindPopup(`<b>🧍 Pasajero: ${trip.userName}</b>`);
+    driverMap = L.map('driver-map', { zoomControl: false }).setView([pos.lat, pos.lng], 16);
+    addGoogleBaseLayer(driverMap, false);
+    drvLiveMarker = L.marker([pos.lat, pos.lng], { icon: getDriverHeadingIcon(0), draggable: true, zIndexOffset: 950 })
+      .addTo(driverMap)
+      .bindPopup('<b>🏍️ Tu Moto (Arrastra para ajustar)</b>');
+    drvPassengerMarker = L.marker([paxPos.lat, paxPos.lng], { icon: getPersonMapIcon(), zIndexOffset: 800 })
+      .addTo(driverMap)
+      .bindPopup(`<b>🧍 Pasajero: ${trip.userName}</b>`);
     drvLiveMarker.on('dragend', () => {
       const ll = drvLiveMarker.getLatLng();
       pushDriverLiveCoords({ lat: ll.lat, lng: ll.lng }, true);
     });
     driverMap.on('click', e => {
+      if (driverNavHeadingUp) return; // En modo Al Frente evita mover tu moto por toque accidental
       drvLiveMarker.setLatLng(e.latlng);
       pushDriverLiveCoords({ lat: e.latlng.lat, lng: e.latlng.lng }, true);
     });
-    setTimeout(() => driverMap.invalidateSize(), 200);
+    setTimeout(() => {
+      driverMap.invalidateSize();
+      applyDriverHeadingUpView(trip, pos, navGoal);
+    }, 220);
   } else {
     drvLiveMarker.setLatLng([pos.lat, pos.lng]);
     if (drvPassengerMarker) drvPassengerMarker.setLatLng([paxPos.lat, paxPos.lng]).setPopupContent(`<b>🧍 Pasajero: ${trip.userName}</b>`);
@@ -7230,6 +7881,7 @@ function renderDriverActiveTrip(trip) {
     drawDriverOsrmRouteAndSpeak(trip, pos, trip.returnPoint || trip.origin, `Iniciando ruta de retorno hacia ${trip.returnName || trip.originName}.`);
   }
 
+  applyDriverHeadingUpView(trip, pos, navGoal);
   // Actualización de GPS cada 25 segundos (ahorra Firebase: solo escribe si se movió >= 20 m)
   if (!gpsTimer) {
     gpsTimer = setInterval(async () => {
@@ -7280,7 +7932,115 @@ async function pushDriverLiveCoords(coords, notifyDriver = false) {
     showAppToast('GPS EN VIVO', 'Ubicación actualizada', 'El pasajero y Administración ya ven tu posición exacta.', 'emerald', 3500, false);
   }
 }
+let driverNavHeadingUp = true;
 
+function calcBearingDeg(from, to) {
+  if (!from || !to) return 0;
+  const toRad = d => (d * Math.PI) / 180;
+  const toDeg = r => (r * 180) / Math.PI;
+  const lat1 = toRad(from.lat), lat2 = toRad(to.lat);
+  const dLng = toRad(to.lng - from.lng);
+  const y = Math.sin(dLng) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+}
+
+function offsetPointByMeters(origin, bearingDeg, meters) {
+  const R = 6371000;
+  const br = (bearingDeg * Math.PI) / 180;
+  const lat1 = (origin.lat * Math.PI) / 180;
+  const lng1 = (origin.lng * Math.PI) / 180;
+  const dR = meters / R;
+  const lat2 = Math.asin(Math.sin(lat1) * Math.cos(dR) + Math.cos(lat1) * Math.sin(dR) * Math.cos(br));
+  const lng2 = lng1 + Math.atan2(Math.sin(br) * Math.sin(dR) * Math.cos(lat1), Math.cos(dR) - Math.sin(lat1) * Math.sin(lat2));
+  return { lat: (lat2 * 180) / Math.PI, lng: (lng2 * 180) / Math.PI };
+}
+
+function getDriverHeadingIcon(bearingDeg = 0) {
+  return L.divIcon({
+    className: '',
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    html: `<div style="width:44px;height:44px;border-radius:50%;background:rgba(15,23,42,0.92);border:3px solid #fbbf24;box-shadow:0 4px 14px rgba(0,0,0,0.6),0 0 0 2px #ffffff;display:flex;align-items:center;justify-content:center;transform:rotate(${bearingDeg.toFixed(1)}deg);">
+      <svg width="24" height="24" viewBox="0 0 24 24">
+        <path d="M12 2 L20 20 L12 16 L4 20 Z" fill="#10b981" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+      </svg>
+    </div>`
+  });
+}
+
+function getDriverCurrentNavGoal(trip) {
+  const phase = trip.tripPhase || 'ACCEPTED';
+  if (phase === 'TO_DEST') {
+    return { coords: trip.dest, phaseLabel: '⬆️ DESTINO AL FRENTE', label: trip.destName || 'Punto de Destino' };
+  }
+  if (phase === 'TO_RETURN') {
+    return { coords: trip.returnPoint || trip.origin, phaseLabel: '⬆️ RETORNO AL FRENTE', label: trip.returnName || trip.originName || 'Punto de Retorno' };
+  }
+  return { coords: trip.passengerCoords || trip.origin, phaseLabel: '⬆️ RECOGIDA AL FRENTE', label: trip.originName || trip.userName || 'Ubicación del Pasajero' };
+}
+
+function applyDriverHeadingUpView(trip, driverPos, navGoal) {
+  if (!driverMap || !driverPos || !navGoal?.coords) return;
+  const bearing = calcBearingDeg(driverPos, navGoal.coords);
+  const distM = haversineMeters(driverPos, navGoal.coords);
+  const distLabel = distM < 1000 ? `${Math.round(distM)} m` : `${(distM / 1000).toFixed(2)} km`;
+
+  const pEl = document.getElementById('d-nav-hud-phase');
+  const tEl = document.getElementById('d-nav-hud-target');
+  const dEl = document.getElementById('d-nav-hud-dist');
+  if (pEl) pEl.textContent = driverNavHeadingUp ? navGoal.phaseLabel : '🧭 VISTA NORTE';
+  if (tEl) tEl.textContent = navGoal.label;
+  if (dEl) dEl.textContent = distLabel;
+
+  const rotor = document.getElementById('driver-map-rotor');
+  if (drvLiveMarker) drvLiveMarker.setIcon(getDriverHeadingIcon(bearing));
+
+  if (driverNavHeadingUp) {
+    if (rotor) rotor.style.transform = `rotate(${(-bearing).toFixed(1)}deg)`;
+    // Desplaza el centro ligeramente hacia adelante para que el destino quede en la parte superior del mapa
+    const lookAheadM = Math.min(320, Math.max(90, distM * 0.35));
+    const focalCenter = offsetPointByMeters(driverPos, bearing, lookAheadM);
+    const targetZoom = distM > 2200 ? 15 : 16;
+    driverMap.setView([focalCenter.lat, focalCenter.lng], targetZoom, { animate: true });
+  } else {
+    if (rotor) rotor.style.transform = 'rotate(0deg)';
+  }
+}
+
+function toggleDriverHeadingUp() {
+  driverNavHeadingUp = !driverNavHeadingUp;
+  const btn = document.getElementById('btn-driver-heading-mode');
+  if (btn) btn.textContent = driverNavHeadingUp ? '🧭 Al Frente: ON' : '🗺️ Vista Libre';
+  centerDriverHeadingUp(false);
+}
+
+async function centerDriverHeadingUp(withGpsRefresh = true) {
+  const me = getMe();
+  if (!me) return;
+  const trip = state.trips.find(t => t.driverId === me.id && t.status === 'IN_PROGRESS');
+  if (!trip) return;
+
+  if (withGpsRefresh) {
+    try {
+      const pos = await getGeoPositionSmart(6000);
+      await pushDriverLiveCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }, false);
+    } catch (_) {}
+  }
+
+  const curPos = myGpsCoords || trip.driverCoords || trip.liveCoords || trip.origin;
+  const goal = getDriverCurrentNavGoal(trip);
+  driverNavHeadingUp = true;
+  const btn = document.getElementById('btn-driver-heading-mode');
+  if (btn) btn.textContent = '🧭 Al Frente: ON';
+  applyDriverHeadingUpView(trip, curPos, goal);
+
+  if (withGpsRefresh) {
+    const distM = haversineMeters(curPos, goal.coords);
+    const distSay = distM < 1000 ? `${Math.round(distM)} metros` : `${(distM / 1000).toFixed(1)} kilómetros`;
+    VoiceNav.speak(`Ubicación centrada. ${goal.label} al frente, a ${distSay}.`);
+  }
+}
 function markMyDriverLivePos() {
   if (!navigator.geolocation) return showAppToast('GPS', 'Sin GPS', 'Toca el mapa o arrastra tu moto para marcar tu ubicación.', 'amber');
   navigator.geolocation.getCurrentPosition(
@@ -7363,12 +8123,24 @@ async function driverCompleteTrip() {
   const trip = state.trips.find(t => t.status === 'IN_PROGRESS' && t.driverId === me.id);
   if (!trip) return;
 
+  const isFreeTrip = Boolean(
+    trip.isWelcomeFreeTrip ||
+    trip.paymentMethod === 'FREE_WELCOME' ||
+    Number(trip.totalUsd || 0) === 0
+  );
+  const fid = getDriverFidelityStatus(me);
+  const isFidelityTrip = !fid.completed && isFreeTrip;
   const isCash = trip.paymentMethod === 'CASH';
-  const reward = PromoEngine.computeDriverCompletionBonus(me, trip);
+  const reward = isFidelityTrip
+    ? { commRate: 0, commissionUsd: 0, driverNetUsd: 0, extraBonusUsd: 0, notes: [], claimed: me.claimedPromos || {} }
+    : PromoEngine.computeDriverCompletionBonus(me, trip);
+
   const currentDriverBal = Number(me.dailyEarningsUsd || 0);
-  const newDriverBal = isCash
-    ? +(currentDriverBal - (trip.totalUsd || 0) + reward.extraBonusUsd).toFixed(2)
-    : +(currentDriverBal + reward.driverNetUsd + reward.extraBonusUsd).toFixed(2);
+  const newDriverBal = isFidelityTrip
+    ? currentDriverBal
+    : (isCash
+        ? +(currentDriverBal - reward.commissionUsd + reward.extraBonusUsd).toFixed(2)
+        : +(currentDriverBal + reward.driverNetUsd + reward.extraBonusUsd).toFixed(2));
 
   VoiceNav.speak('Viaje completado con éxito. ¡Qué barato!');
 
@@ -7376,26 +8148,106 @@ async function driverCompleteTrip() {
   await saveDoc('trips', trip.id, {
     status: 'COMPLETED',
     tripPhase: 'COMPLETED',
+    isWelcomeFreeTrip: isFreeTrip,
     completedAt: new Date().toISOString(),
     lastPushEvent: {
       id: 'EV_DONE_' + Date.now(),
       title: '🎉 ¡Viaje completado con éxito! ¡Qué barato!',
-      body: 'Gracias por viajar con Baratazo. Califica a tu motorizado.',
+      body: isFreeTrip
+        ? 'Se descontó 1 viaje de tu Billetera de Viajes Gratis. Califica a tu motorizado.'
+        : 'Gracias por viajar con Baratazo. Califica a tu motorizado.',
       at: Date.now()
     }
   });
 
- // 2. Descontar 100% al cliente SOLO al finalizar (o descontar 1 viaje gratis de referido si lo usó)
-  if (USE_FIREBASE) {
-    const userPatch = { totalTrips: firebase.firestore.FieldValue.increment(1) };
-    if (trip.usedReferralFreeTrip) {
-      userPatch.freeReferralTrips = firebase.firestore.FieldValue.increment(-1);
-    } else if (!isCash && (trip.totalUsd || 0) > 0) {
-      userPatch.balanceUsd = firebase.firestore.FieldValue.increment(-(trip.totalUsd || 0));
-    }
-    await fsDb.collection('users').doc(trip.userId).update(userPatch);
+  // 2. Actualizar primero al CONDUCTOR (siempre suma su progreso 1/3 -> 2/3 -> 3/3)
+  const driverPatch = {
+    dailyEarningsUsd: newDriverBal,
+    tripsToday: (me.tripsToday || 0) + 1,
+    totalTrips: (me.totalTrips || 0) + 1,
+    claimedPromos: reward.claimed
+  };
 
-    // Verificar si este pasajero fue referido y acaba de completar su 1er viaje -> +1 viaje gratis al invitador
+  if (reward.extraBonusUsd > 0) {
+    SystemAlerts.notify('🏆 ¡Bono Baratazo Ganado!', `Sumaste +$${reward.extraBonusUsd.toFixed(2)} extra: ${reward.notes.join(' · ')}`);
+  }
+
+  if (newDriverBal < -10) {
+    driverPatch.status = 'SUSPENDIDO';
+    driverPatch.isOnline = false;
+    driverPatch.sabotageAlert = true;
+    driverPatch.suspensionReason = `ALERTA POR SABOTAJE: Saldo negativo de $${newDriverBal.toFixed(2)} (superó -$10.00 en efectivo).`;
+    const alertId = 'SAB_' + Date.now();
+    await saveDoc('adminAlerts', alertId, {
+      id: alertId, type: 'ALERTA_SABOTAJE',
+      driverId: me.id, driverName: me.name, driverPhone: me.phone, plate: me.plate || '--',
+      balanceUsd: newDriverBal, tripId: trip.id,
+      message: `🚨 ALERTA POR SABOTAJE: ${me.name} (${me.plate || 'Moto'}) superó -$10.00 en negativo (Saldo: $${newDriverBal.toFixed(2)}) por viajes en efectivo.`,
+      resolved: false, createdAt: new Date().toISOString()
+    });
+  }
+
+  let reached3Of3 = false;
+  if (isFidelityTrip) {
+    const nextFidDone = Math.min(fid.required, fid.done + 1);
+    driverPatch.fidelityFreeTripsDone = nextFidDone;
+    driverPatch.fidelityRequired = fid.required;
+    if (nextFidDone >= fid.required) {
+      // Al completar 3/3 queda listo y se notifica al Admin para activar viajes pagados
+      driverPatch.fidelityPendingAdminApproval = true;
+      driverPatch.fidelityCompleted = false;
+      driverPatch.fidelityReadyAt = new Date().toISOString();
+      reached3Of3 = true;
+    }
+  }
+
+  await saveDoc('drivers', me.id, driverPatch);
+
+  if (reached3Of3) {
+    const fidAlertId = `FID_${me.id}`;
+    await saveDoc('adminAlerts', fidAlertId, {
+      id: fidAlertId,
+      type: 'FIDELIDAD_LISTA',
+      driverId: me.id,
+      driverName: me.name,
+      driverPhone: me.phone || '--',
+      plate: me.plate || 'Moto',
+      tripsDone: fid.required,
+      required: fid.required,
+      message: `🎉 FIDELIDAD COMPLETADA (${fid.required}/${fid.required}): ${me.name} (${me.plate || 'Moto'}) terminó sus 3 viajes gratis. Actívalo ahora para viajes pagados.`,
+      resolved: false,
+      createdAt: new Date().toISOString()
+    }).catch(err => console.warn('Aviso enviando alerta fidelidad al Admin:', err.message));
+
+    showAppToast(
+      'META 3/3 COMPLETADA',
+      '🎉 ¡3 viajes gratis completados!',
+      'Enviamos la notificación a Administración para activar tu cuenta para viajes pagados.',
+      'emerald',
+      8500,
+      true
+    );
+    SystemAlerts.notify('🎉 ¡3/3 Viajes Gratis Completados!', 'Administración ya fue notificada para activar tus viajes pagados.');
+  }
+
+  // 3. Descontar en tiempo real el viaje gratis o saldo del PASAJERO (aislado en try/catch)
+  if (USE_FIREBASE) {
+    try {
+      const userPatch = { totalTrips: firebase.firestore.FieldValue.increment(1) };
+      if (isFreeTrip) {
+        userPatch.welcomeFreeTrips = firebase.firestore.FieldValue.increment(-1);
+        userPatch.welcomeFreeTripsUsed = firebase.firestore.FieldValue.increment(1);
+      } else if (trip.usedReferralFreeTrip) {
+        userPatch.freeReferralTrips = firebase.firestore.FieldValue.increment(-1);
+      } else if (!isCash && (trip.totalUsd || 0) > 0) {
+        userPatch.balanceUsd = firebase.firestore.FieldValue.increment(-(trip.totalUsd || 0));
+      }
+      await fsDb.collection('users').doc(trip.userId).update(userPatch);
+    } catch (uErr) {
+      console.warn('No se pudo descontar en users/{uid} (verifica Firestore Rules):', uErr.message);
+    }
+
+    // Verificar referido -> +1 viaje gratis al invitador
     try {
       const refDocRef = fsDb.collection('referrals').doc(`REF_${trip.userId}`);
       const refSnap = await refDocRef.get();
@@ -7415,9 +8267,19 @@ async function driverCompleteTrip() {
   } else {
     const usr = state.users.find(u => u.id === trip.userId);
     if (usr) {
-      const nextUserBal = (isCash || trip.usedReferralFreeTrip) ? (usr.balanceUsd || 0) : Math.max(0, +((usr.balanceUsd || 0) - (trip.totalUsd || 0)).toFixed(2));
+      const nextWelcome = isFreeTrip ? Math.max(0, Number(usr.welcomeFreeTrips ?? 3) - 1) : Number(usr.welcomeFreeTrips ?? 0);
+      const nextWelcomeUsed = isFreeTrip ? Math.min(3, Number(usr.welcomeFreeTripsUsed || 0) + 1) : Number(usr.welcomeFreeTripsUsed || 0);
+      const nextUserBal = (isCash || isFreeTrip || trip.usedReferralFreeTrip)
+        ? (usr.balanceUsd || 0)
+        : Math.max(0, +((usr.balanceUsd || 0) - (trip.totalUsd || 0)).toFixed(2));
       const nextFree = trip.usedReferralFreeTrip ? Math.max(0, (usr.freeReferralTrips || 0) - 1) : (usr.freeReferralTrips || 0);
-      await saveDoc('users', usr.id, { balanceUsd: nextUserBal, freeReferralTrips: nextFree, totalTrips: (usr.totalTrips || 0) + 1 });
+      await saveDoc('users', usr.id, {
+        balanceUsd: nextUserBal,
+        welcomeFreeTrips: nextWelcome,
+        welcomeFreeTripsUsed: nextWelcomeUsed,
+        freeReferralTrips: nextFree,
+        totalTrips: (usr.totalTrips || 0) + 1
+      });
     }
     const refRec = (state.referrals || []).find(r => r.referredUserId === trip.userId && !r.rewardGranted);
     if (refRec) {
@@ -7426,33 +8288,6 @@ async function driverCompleteTrip() {
       if (inviter) await saveDoc('users', inviter.id, { freeReferralTrips: (inviter.freeReferralTrips || 0) + 1 });
     }
   }
-
-  // 3. Sumar 80% al conductor (o descontar efectivo) + alerta de sabotaje si < -$10
- const driverPatch = {
-    dailyEarningsUsd: newDriverBal,
-    tripsToday: (me.tripsToday || 0) + 1,
-    totalTrips: (me.totalTrips || 0) + 1,
-    claimedPromos: reward.claimed
-  };
-  if (reward.extraBonusUsd > 0) {
-    SystemAlerts.notify('🏆 ¡Bono Baratazo Ganado!', `Sumaste +$${reward.extraBonusUsd.toFixed(2)} extra: ${reward.notes.join(' · ')}`);
-  }
-
-  if (newDriverBal < -10) {
-    driverPatch.status = 'SUSPENDIDO';
-    driverPatch.isOnline = false;
-    driverPatch.sabotageAlert = true;
-    driverPatch.suspensionReason = `ALERTA POR SABOTAJE: Saldo negativo de $${newDriverBal.toFixed(2)} (superó -$10.00 en efectivo).`;
-    const alertId = 'SAB_' + Date.now();
-    await saveDoc('adminAlerts', alertId, {
-      id: alertId, type: 'ALERTA_SABOTAJE',
-      driverId: me.id, driverName: me.name, driverPhone: me.phone, plate: me.plate || '--',
-      balanceUsd: newDriverBal, tripId: trip.id,
-      message: `🚨 ALERTA POR SABOTAJE: ${me.name} (${me.plate || 'Moto'}) superó -$10.00 en negativo (Saldo: $${newDriverBal.toFixed(2)}) por viajes en efectivo.`,
-      resolved: false, createdAt: new Date().toISOString()
-    });
-  }
-  await saveDoc('drivers', me.id, driverPatch);
 }
 
 // =========================================================
@@ -7684,6 +8519,7 @@ function renderPushForRole(role, me) {
 function renderHistoryForRole(role, me) {
   const el = document.getElementById(role === 'driver' ? 'd-history-list' : 'u-history-list');
   if (!el || !me) return;
+  el.className = 'space-y-4';
   const fallbackBcv = Number(state.settings.bcvRate || 52.50);
 
   if (currentHistSub === 'trips') {
@@ -7698,55 +8534,94 @@ function renderHistoryForRole(role, me) {
       const drvUsd = Number(t.driverNetUsd ?? +(totalUsd * 0.80).toFixed(2));
       const admUsd = Number(t.commissionUsd ?? +(totalUsd - drvUsd).toFixed(2));
       const isRound = t.serviceKey === 'moto_ida_vuelta';
+      const isDone = t.status === 'COMPLETED';
       const dateStr = t.createdAt ? new Date(t.createdAt).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' }) : '--';
 
-      const statusBadge = t.status === 'COMPLETED'
-        ? '<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">✓ COMPLETADO</span>'
-        : `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">${t.status}</span>`;
+      const cardCls = isDone ? 'bz-hist-gold' : 'bz-hist-silver';
+      const hdrCls = isDone ? 'bz-hist-gold-hdr' : 'bz-hist-silver-hdr';
 
-      const promoBadge = t.usedReferralFreeTrip
-        ? '<div class="text-[11px] font-extrabold text-emerald-700 bg-emerald-500/15 px-2.5 py-1 rounded-lg">🎁 Programa Referidos: Viaje Gratis (100% descuento)</div>'
+      const statusBadge = isDone
+        ? '<span class="text-[10px] font-black bg-emerald-400 text-slate-950 px-2.5 py-1 rounded-full shadow-xs">✓ COMPLETADO</span>'
+        : `<span class="text-[10px] font-black bg-white/20 text-white px-2.5 py-1 rounded-full">${t.status}</span>`;
+
+      const promoHtml = t.usedReferralFreeTrip
+        ? `<div class="bg-emerald-600/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 px-3 py-2 rounded-xl text-[11px] font-extrabold">🎁 Programa Referidos: Viaje Gratis (100% descuento)</div>`
         : (t.promoApplied
-            ? `<div class="text-[11px] font-extrabold text-amber-800 bg-amber-400/20 px-2.5 py-1 rounded-lg">🏷️ Programa / Descuento: ${t.promoApplied}</div>`
-            : '<div class="text-[10px] bz-muted">Sin programa ni descuento aplicado</div>');
+            ? `<div class="bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-300 px-3 py-2 rounded-xl text-[11px] font-extrabold">🏷️ Programa / Descuento: ${t.promoApplied}</div>`
+            : '');
 
       return `
-        <div class="bz-card p-3.5 space-y-2 text-xs shadow-xs">
-          <div class="flex justify-between items-start gap-2">
-            <div>
-              <b class="text-sm">${t.serviceName}</b> · <span>${t.km || 0} km</span>
-              <div class="text-[10px] bz-muted mt-0.5">📅 ${dateStr} · Tasa BCV: <b>Bs. ${bcvDay.toFixed(2)}</b></div>
+        <article class="${cardCls} text-xs">
+          <div class="${hdrCls} flex items-start justify-between gap-2">
+            <div class="space-y-0.5 min-w-0">
+              <div class="font-extrabold text-sm leading-tight flex items-center gap-1.5">
+                <span>🏍️ ${t.serviceName}</span>
+                <span class="text-[11px] font-bold bg-black/20 px-2 py-0.5 rounded-full">${t.km || 0} km</span>
+              </div>
+              <div class="text-[11px] text-white/85">📅 ${dateStr} · BCV: <b>Bs. ${bcvDay.toFixed(2)}</b></div>
             </div>
             ${statusBadge}
           </div>
 
-          <div class="bz-soft p-2.5 space-y-1 text-[11px]">
-            <div><b>🧍 Pasajero:</b> ${t.userName || '--'} · <b>🏍️ Conductor:</b> ${t.driverName || 'No asignado'}</div>
-            <div><b>🟢 Origen:</b> ${t.originName || t.zone || '--'}</div>
-            <div><b>🔴 Destino:</b> ${t.destName || '--'}</div>
-            ${isRound ? `<div><b>🔵 Retorno (Ida y Vuelta):</b> ${t.returnName || t.originName || '--'}</div>` : ''}
-          </div>
+          <div class="p-3.5 space-y-3">
+            <!-- Personas -->
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="bz-hist-panel">
+                <span class="block text-[9px] uppercase font-bold bz-muted">Pasajero</span>
+                <b class="block truncate mt-0.5">${t.userName || '--'}</b>
+              </div>
+              <div class="bz-hist-panel">
+                <span class="block text-[9px] uppercase font-bold bz-muted">Conductor</span>
+                <b class="block truncate mt-0.5">${t.driverName || 'Sin asignar'}</b>
+              </div>
+            </div>
 
-          <div class="bz-soft p-2.5 space-y-1 text-[11px]">
-            <div class="flex justify-between">
-              <span>Pagó el cliente (${t.paymentMethod === 'CASH' ? 'Efectivo' : 'Saldo'}):</span>
-              <b>$${totalUsd.toFixed(2)} (Bs. ${fmtVes(totalUsd * bcvDay)})</b>
+            <!-- Ruta con línea vertical limpia -->
+            <div class="bz-hist-panel space-y-2 text-[11px]">
+              <div class="flex items-start gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mt-1 shrink-0"></span>
+                <div><span class="text-[10px] font-bold bz-muted block">Origen</span><b>${t.originName || t.zone || '--'}</b></div>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500 mt-1 shrink-0"></span>
+                <div><span class="text-[10px] font-bold bz-muted block">Destino</span><b>${t.destName || '--'}</b></div>
+              </div>
+              ${isRound ? `
+              <div class="flex items-start gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600 mt-1 shrink-0"></span>
+                <div><span class="text-[10px] font-bold bz-muted block">Retorno (Ida y Vuelta)</span><b>${t.returnName || t.originName || '--'}</b></div>
+              </div>` : ''}
             </div>
-            <div class="flex justify-between text-emerald-700">
-              <span>Ganancia Conductor (80%):</span>
-              <b>$${drvUsd.toFixed(2)} (Bs. ${fmtVes(drvUsd * bcvDay)})</b>
-            </div>
-            <div class="flex justify-between bz-muted">
-              <span>Comisión Administrador (20%):</span>
-              <b>$${admUsd.toFixed(2)} (Bs. ${fmtVes(admUsd * bcvDay)})</b>
-            </div>
-          </div>
 
-          ${promoBadge}
-          ${(t.ratingGiven || t.userRatingGiven) ? `<div class="text-[10px] bz-muted">Calificación: ${t.ratingGiven ? `Cliente ★${t.ratingGiven}` : ''} ${t.userRatingGiven ? `· Conductor ★${t.userRatingGiven}` : ''}</div>` : ''}
-        </div>`;
+            <!-- Desglose Financiero Dorado/Plata -->
+            <div class="bz-hist-panel space-y-2 text-[11px]">
+              <div class="flex justify-between items-center pb-1.5 border-b" style="border-color: var(--border-col)">
+                <span class="font-bold">Pagó Cliente (${t.paymentMethod === 'CASH' ? '💵 Efectivo' : '💳 Saldo'})</span>
+                <div class="text-right">
+                  <b class="text-sm">$${totalUsd.toFixed(2)}</b>
+                  <span class="block text-[10px] bz-muted">Bs. ${fmtVes(totalUsd * bcvDay)}</span>
+                </div>
+              </div>
+              <div class="flex justify-between items-center text-emerald-700 dark:text-emerald-400">
+                <span class="font-bold">Conductor (80%)</span>
+                <b>$${drvUsd.toFixed(2)} · Bs. ${fmtVes(drvUsd * bcvDay)}</b>
+              </div>
+              <div class="flex justify-between items-center bz-muted">
+                <span>Administrador (20%)</span>
+                <b>$${admUsd.toFixed(2)} · Bs. ${fmtVes(admUsd * bcvDay)}</b>
+              </div>
+            </div>
+
+            ${promoHtml}
+            ${(t.ratingGiven || t.userRatingGiven) ? `
+              <div class="flex justify-between items-center text-[11px] font-bold pt-1 text-amber-700 dark:text-amber-300">
+                <span>Calificación del viaje</span>
+                <span>${t.ratingGiven ? `Cliente ★${t.ratingGiven}` : ''} ${t.userRatingGiven ? `· Moto ★${t.userRatingGiven}` : ''}</span>
+              </div>` : ''}
+          </div>
+        </article>`;
     }).join('') + buildAppPaginationHtml('trips', pg)
-    : '<div class="bz-card p-6 text-center text-xs bz-muted">Aún no tienes viajes registrados.</div>';
+    : '<div class="bz-hist-silver p-6 text-center text-xs bz-muted">Aún no tienes viajes registrados.</div>';
 
   } else if (currentHistSub === 'money') {
     if (role === 'user') {
@@ -7757,24 +8632,41 @@ function renderHistoryForRole(role, me) {
       el.innerHTML = pg.slice.length ? pg.slice.map(r => {
         const bcvDay = Number(r.bcvUsed || fallbackBcv);
         const usd = Number(r.usdAmount || 0);
+        const ok = r.status === 'APROBADA';
         const dt = r.createdAt ? new Date(r.createdAt).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' }) : '--';
         return `
-          <div class="bz-card p-3.5 space-y-1.5 text-xs">
-            <div class="flex justify-between items-center">
-              <b>Recarga ${r.currency}</b>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${r.status === 'APROBADA' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
-                ${r.status === 'APROBADA' ? '✓ COMPLETADO' : r.status}
+          <article class="${ok ? 'bz-hist-gold' : 'bz-hist-silver'} text-xs">
+            <div class="${ok ? 'bz-hist-gold-hdr' : 'bz-hist-silver-hdr'} flex justify-between items-center gap-2">
+              <div>
+                <b class="text-sm block">💳 Recarga ${r.currency}</b>
+                <span class="text-[10px] text-white/85">📅 ${dt}</span>
+              </div>
+              <span class="text-[10px] font-black px-2.5 py-1 rounded-full ${ok ? 'bg-emerald-400 text-slate-950' : 'bg-white/20 text-white'}">
+                ${ok ? '✓ COMPLETADO' : r.status}
               </span>
             </div>
-            <div class="text-[11px] bz-muted">📅 ${dt} · Tasa BCV: <b>Bs. ${bcvDay.toFixed(2)}</b></div>
-            <div class="text-[11px]">Ref: <b class="font-mono">${r.reference || r.id}</b></div>
-            <div class="pt-1 border-t flex justify-between" style="border-color: var(--border-col)">
-              <span>Monto acreditado:</span>
-              <b>$${usd.toFixed(2)} (Bs. ${fmtVes(usd * bcvDay)})</b>
+            <div class="p-3.5 space-y-2.5">
+              <div class="bz-hist-panel flex justify-between items-center">
+                <div>
+                  <span class="text-[10px] bz-muted block">Referencia</span>
+                  <b class="font-mono text-xs">${r.reference || r.id}</b>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] bz-muted block">Tasa BCV</span>
+                  <b>Bs. ${bcvDay.toFixed(2)}</b>
+                </div>
+              </div>
+              <div class="bz-hist-panel flex justify-between items-center">
+                <span class="font-bold">Acreditado en Saldo</span>
+                <div class="text-right">
+                  <b class="text-base text-emerald-700 dark:text-emerald-400">$${usd.toFixed(2)} USD</b>
+                  <span class="block text-[10px] bz-muted">Bs. ${fmtVes(usd * bcvDay)}</span>
+                </div>
+              </div>
             </div>
-          </div>`;
+          </article>`;
       }).join('') + buildAppPaginationHtml('money', pg)
-      : '<div class="bz-card p-6 text-center text-xs bz-muted">Sin solicitudes de recarga.</div>';
+      : '<div class="bz-hist-silver p-6 text-center text-xs bz-muted">Sin solicitudes de recarga.</div>';
     } else {
       const pays = [...(state.payouts || [])]
         .filter(p => p.driverId === me.id)
@@ -7786,25 +8678,41 @@ function renderHistoryForRole(role, me) {
         const ves = Number(p.amountVes || (usd * bcvDay));
         const dt = (p.paidAt || p.createdAt) ? new Date(p.paidAt || p.createdAt).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' }) : '--';
         return `
-          <div class="bz-card p-3.5 space-y-1.5 text-xs border-l-4 border-emerald-500">
-            <div class="flex justify-between items-center">
-              <b class="text-sm">Pago Nómina · ${p.method || 'Pago Móvil'}</b>
-              <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+          <article class="bz-hist-silver text-xs">
+            <div class="bz-hist-silver-hdr flex justify-between items-center gap-2">
+              <div>
+                <b class="text-sm block">🏦 Pago Nómina · ${p.method || 'Pago Móvil'}</b>
+                <span class="text-[10px] text-white/85">📅 ${dt}</span>
+              </div>
+              <span class="text-[10px] font-black bg-emerald-400 text-slate-950 px-2.5 py-1 rounded-full shadow-xs">
                 ✓ COMPLETADO
               </span>
             </div>
-            <div class="text-[11px] bz-muted">📅 ${dt} · Tasa BCV del día: <b>Bs. ${bcvDay.toFixed(2)}</b></div>
-            <div class="text-[11px]">N° Referencia: <b class="font-mono text-emerald-700">${p.reference || '--'}</b></div>
-            <div class="bz-soft p-2.5 flex justify-between items-center font-extrabold">
-              <span>Total Liquidado:</span>
-              <span class="text-emerald-700">$${usd.toFixed(2)} USD · Bs. ${fmtVes(ves)}</span>
+            <div class="p-3.5 space-y-2.5">
+              <div class="bz-hist-panel flex justify-between items-center">
+                <div>
+                  <span class="text-[10px] bz-muted block">N° de Referencia</span>
+                  <b class="font-mono text-xs text-emerald-700 dark:text-emerald-400">${p.reference || '--'}</b>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] bz-muted block">Tasa BCV del día</span>
+                  <b>Bs. ${bcvDay.toFixed(2)}</b>
+                </div>
+              </div>
+              <div class="bz-hist-panel flex justify-between items-center">
+                <span class="font-extrabold">Total Liquidado</span>
+                <div class="text-right">
+                  <b class="text-base text-amber-700 dark:text-amber-300">$${usd.toFixed(2)} USD</b>
+                  <span class="block text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Bs. ${fmtVes(ves)}</span>
+                </div>
+              </div>
             </div>
-          </div>`;
+          </article>`;
       }).join('') + buildAppPaginationHtml('money', pg)
-      : '<div class="bz-card p-6 text-center text-xs bz-muted">Sin pagos de nómina liquidados aún.</div>';
+      : '<div class="bz-hist-silver p-6 text-center text-xs bz-muted">Sin pagos de nómina liquidados aún.</div>';
     }
   } else {
-    // Pestaña Bonos/Premios (Conductor) o Regalos/Premios (Cliente): muestra premios recibidos + programas activos
+    // Bonos / Regalos / Programas en los que participa (Tarjetas Dorado y Plata)
     const audience = role === 'driver' ? 'CONDUCTORES' : 'USUARIOS';
     const activePrograms = state.promotions.filter(p => p.audience === audience && p.state === 'ACTIVE');
     const gifts = [...(state.walletEvents || [])]
@@ -7813,40 +8721,56 @@ function renderHistoryForRole(role, me) {
     const pg = paginateAppList(gifts, 'gifts');
 
     const activeProgramsHtml = activePrograms.length ? `
-      <div class="bz-card p-3.5 space-y-2 text-xs border-2 border-amber-400/70">
-        <div class="font-extrabold text-amber-700 flex items-center gap-1.5">
-          <i data-lucide="sparkles" class="w-4 h-4"></i> Programas y Promociones en los que Participas (${activePrograms.length})
+      <article class="bz-hist-gold text-xs">
+        <div class="bz-hist-gold-hdr flex items-center justify-between gap-2">
+          <b class="text-sm flex items-center gap-1.5"><i data-lucide="trophy" class="w-4 h-4 text-amber-200"></i> Programas Activos (${activePrograms.length})</b>
+          <span class="text-[10px] font-black bg-emerald-400 text-slate-950 px-2.5 py-0.5 rounded-full">✓ PARTICIPANDO</span>
         </div>
-        ${activePrograms.map(p => {
-          const prog = role === 'driver' ? PromoEngine.getDriverStatus(p, me) : PromoEngine.getUserStatus(p, me);
-          return `
-            <div class="bz-soft p-2.5 space-y-1">
-              <div class="flex justify-between items-center">
-                <b>${p.title}</b>
-                <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">✓ PARTICIPANDO</span>
-              </div>
-              <p class="text-[11px] bz-muted">${p.desc || ''}</p>
-              <div class="text-[11px] font-bold text-amber-700">${prog.statusText}</div>
-            </div>`;
-        }).join('')}
-      </div>` : '';
+        <div class="p-3.5 space-y-2.5">
+          ${activePrograms.map(p => {
+            const prog = role === 'driver' ? PromoEngine.getDriverStatus(p, me) : PromoEngine.getUserStatus(p, me);
+            return `
+              <div class="bz-hist-panel space-y-1.5">
+                <div class="flex justify-between items-center gap-2">
+                  <b class="text-xs">${p.title}</b>
+                  <span class="text-[10px] font-extrabold text-amber-700 dark:text-amber-300 shrink-0">${prog.progressPct || 0}%</span>
+                </div>
+                <p class="text-[11px] bz-muted leading-snug">${p.desc || ''}</p>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full bg-amber-500" style="width:${prog.progressPct || 0}%"></div>
+                </div>
+                <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">${prog.statusText}</div>
+              </div>`;
+          }).join('')}
+        </div>
+      </article>` : '';
 
     const giftsHtml = pg.slice.length ? pg.slice.map(g => {
       const bcvDay = Number(g.bcvUsed || fallbackBcv);
       const usd = Number(g.amountUsd || 0);
       const dt = g.createdAt ? new Date(g.createdAt).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' }) : '--';
       return `
-        <div class="bz-card p-3.5 space-y-1 text-xs border-l-4 border-emerald-500">
-          <div class="flex justify-between items-center">
-            <b class="flex items-center gap-1 text-emerald-700"><i data-lucide="award" class="w-3.5 h-3.5"></i> ${g.title || 'Regalo / Bono Baratazo'}</b>
-            <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">✓ ACREDITADO</span>
+        <article class="bz-hist-silver text-xs">
+          <div class="bz-hist-silver-hdr flex justify-between items-center gap-2">
+            <b class="text-sm flex items-center gap-1.5"><i data-lucide="award" class="w-4 h-4 text-amber-300"></i> ${g.title || 'Regalo / Bono Baratazo'}</b>
+            <span class="text-[10px] font-black bg-emerald-400 text-slate-950 px-2.5 py-0.5 rounded-full">✓ ACREDITADO</span>
           </div>
-          <div class="text-[11px]">${g.note || 'Bono otorgado por Baratazo'}</div>
-          <div class="text-[10px] bz-muted">📅 ${dt} · Tasa BCV: Bs. ${bcvDay.toFixed(2)}</div>
-          <div class="font-extrabold text-emerald-600 pt-0.5">+$${usd.toFixed(2)} USD (Bs. ${fmtVes(usd * bcvDay)})</div>
-        </div>`;
+          <div class="p-3.5 space-y-2">
+            <div class="bz-hist-panel space-y-1">
+              <div class="font-semibold">${g.note || 'Bono otorgado por Baratazo'}</div>
+              <div class="text-[10px] bz-muted">📅 ${dt} · Tasa BCV: Bs. ${bcvDay.toFixed(2)}</div>
+            </div>
+            <div class="bz-hist-panel flex justify-between items-center">
+              <span class="font-bold">Premio Recibido</span>
+              <div class="text-right">
+                <b class="text-base text-emerald-700 dark:text-emerald-400">+$${usd.toFixed(2)} USD</b>
+                <span class="block text-[10px] bz-muted">Bs. ${fmtVes(usd * bcvDay)}</span>
+              </div>
+            </div>
+          </div>
+        </article>`;
     }).join('') + buildAppPaginationHtml('gifts', pg)
-    : '<div class="bz-card p-5 text-center text-xs bz-muted">Aún no has recibido bonos o regalos acreditados en tu historial.</div>';
+    : '<div class="bz-hist-silver p-5 text-center text-xs bz-muted">Aún no has recibido bonos o regalos acreditados en tu historial.</div>';
 
     el.innerHTML = activeProgramsHtml + giftsHtml;
   }
@@ -8290,6 +9214,111 @@ function initDraggableCopilotFab() {
       fab.style.top = `${p.y}px`;
     }
   });
+}
+// =========================================================
+// OCULTAR SPLASH INSTANTÁNEO + BIENVENIDA 3 VIAJES GRATIS
+// =========================================================
+function hideBootSplash() {
+  const sp = document.getElementById('bz-boot-splash');
+  if (!sp || sp.dataset.hidden) return;
+  sp.dataset.hidden = '1';
+  sp.style.opacity = '0';
+  setTimeout(() => sp.remove(), 260);
+}
+window.addEventListener('load', hideBootSplash);
+setTimeout(hideBootSplash, 1400);
+
+let welcomeNoticeShownKey = null;
+
+function maybeShowWelcomeOnboarding(role, me) {
+  if (!me || me.status !== 'VERIFICADO') return;
+  const gpsGateOpen = !document.getElementById('modal-gps-gate')?.classList.contains('hidden');
+  if (gpsGateOpen) return;
+
+  const sessionKey = `${role}_${me.id}`;
+  if (welcomeNoticeShownKey === sessionKey) return;
+
+  const badge = document.getElementById('welcome-notice-badge');
+  const title = document.getElementById('welcome-notice-title');
+  const body = document.getElementById('welcome-notice-body');
+  const actions = document.getElementById('welcome-notice-actions');
+  if (!badge || !title || !body || !actions) return;
+
+  const firstName = (me.name || '').split(' ')[0] || 'amigo';
+
+  if (role === 'driver') {
+    const fid = getDriverFidelityStatus(me);
+    if (fid.completed) return; // Ya completó los 3 viajes gratis y está activo para viajes pagados
+
+    welcomeNoticeShownKey = sessionKey;
+    badge.textContent = fid.pendingAdmin
+      ? `✅ Fidelidad ${fid.done}/${fid.required} Completada`
+      : `🛡️ Muestra de Fidelidad (${fid.done}/${fid.required})`;
+    badge.className = fid.pendingAdmin
+      ? 'inline-block text-[10px] font-black bg-emerald-600 text-white px-3 py-1 rounded-full uppercase tracking-wider'
+      : 'inline-block text-[10px] font-black bg-amber-400 text-slate-950 px-3 py-1 rounded-full uppercase tracking-wider';
+
+    title.textContent = `¡Bienvenido a Baratazo, ${firstName}!`;
+    body.innerHTML = fid.pendingAdmin
+      ? `<p><b>¡Excelente trabajo!</b> Ya completaste tus <b>${fid.done}/${fid.required} viajes gratis</b> de muestra de fidelidad.</p>
+         <p>Administración ya recibió la notificación automática para <b>activar tu cuenta a viajes pagados (80% neto)</b>. Mantente atento a tu panel.</p>`
+      : `<p>Nos alegra tenerte en el equipo de motorizados de <b>Baratazo Acarigua–Araure</b>.</p>
+         <p><b>📌 Requisito de Muestra de Fidelidad:</b> antes de recibir viajes pagados, debes completar <b>${fid.required} viajes gratis</b> (actualmente llevas <b>${fid.done}/${fid.required}</b>, te faltan <b>${fid.remaining}</b>).</p>
+         <p>Mientras completas esta etapa solo verás solicitudes de viajes gratis. Al finalizar el 3er viaje, Administración recibirá el aviso automático para <b>habilitarte los viajes pagados</b> y comenzar a ganar el 80% neto.</p>`;
+
+    actions.innerHTML = `
+      <button type="button" onclick="closeModal('modal-welcome-notice')" class="w-full bz-btn-primary py-3 rounded-xl font-extrabold text-xs shadow">
+        ¡Entendido, ir al Radar! 🏍️
+      </button>`;
+
+    showAppToast(
+      'BIENVENIDO CONDUCTOR',
+      `Muestra de Fidelidad (${fid.done}/${fid.required})`,
+      fid.pendingAdmin ? 'Ya completaste 3/3. Esperando activación de Admin.' : `Completa ${fid.remaining} viaje(s) gratis para activar viajes pagados.`,
+      'amber',
+      6500,
+      false
+    );
+    openModal('modal-welcome-notice');
+    return;
+  }
+
+  // PASAJERO / CLIENTE: mostrar aviso si aún tiene viajes gratis o no ha recargado saldo real
+  const freeSt = getUserFreeTripsStats(me);
+  const hasRealBalance = Number(me.balanceUsd || 0) > 0;
+  if (freeSt.remaining <= 0 && hasRealBalance) return;
+
+  welcomeNoticeShownKey = sessionKey;
+  badge.textContent = freeSt.remaining > 0
+    ? `🎁 ${freeSt.remaining} de ${freeSt.total} Viajes Gratis`
+    : '💳 Recarga Saldo Real';
+  badge.className = 'inline-block text-[10px] font-black bg-emerald-600 text-white px-3 py-1 rounded-full uppercase tracking-wider';
+
+  title.textContent = `¡Bienvenido a Baratazo, ${firstName}!`;
+  body.innerHTML = freeSt.remaining > 0
+    ? `<p>Gracias por unirte a <b>Baratazo</b> — <i>viajes desde $0.80 ¡Qué barato!</i></p>
+       <p><b>🎁 Billetera de Viajes Gratis:</b> cuentas con <b>${freeSt.remaining} viaje(s) gratis</b> disponibles (progreso: <b>${freeSt.used}/${freeSt.total}</b>), válidos exclusivamente para <b>Moto Taxi (Solo Ida)</b>.</p>
+       <p><b>🔓 ¿Quieres usar las demás funciones?</b> Para habilitar <b>Viaje Ida y Vuelta</b>, <b>Moto Delivery / Encomiendas</b> y pagos desde tu billetera, solo debes <b>recargar saldo real</b> por Pago Móvil.</p>`
+    : `<p>¡Bienvenido de vuelta a <b>Baratazo</b>!</p>
+       <p>Ya completaste tus <b>3 viajes gratis de bienvenida</b>. Para seguir viajando y usar <b>Moto Taxi, Ida y Vuelta, Delivery y Ofertar</b> desde tu billetera, recarga saldo real en segundos.</p>`;
+
+  actions.innerHTML = `
+    <button type="button" onclick="closeModal('modal-welcome-notice'); openRechargeModal();" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-xs shadow">
+      💳 Recargar Saldo Real Ahora
+    </button>
+    <button type="button" onclick="closeModal('modal-welcome-notice')" class="w-full bz-btn-primary py-2.5 rounded-xl font-extrabold text-xs">
+      ${freeSt.remaining > 0 ? '🏍️ Usar mis Viajes Gratis (Solo Ida)' : 'Entrar al Panel'}
+    </button>`;
+
+  showAppToast(
+    '¡BIENVENIDO!',
+    freeSt.remaining > 0 ? `Tienes ${freeSt.remaining} viaje(s) gratis (Solo Ida)` : 'Recarga saldo real para viajar',
+    'Recarga saldo real cuando quieras para desbloquear todas las funciones.',
+    'emerald',
+    6500,
+    false
+  );
+  openModal('modal-welcome-notice');
 }
 // ARRANQUE INICIAL
 updateApkBannerVisibility();
