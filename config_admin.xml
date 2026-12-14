@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.baratazo.admin" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/cordova">
+    <name>Baratazo Admin</name>
+    <description>Panel de Administración en Tiempo Real — Baratazo Acarigua-Araure</description>
+    <author email="soporte@baratazo.app">Baratazo</author>
+    <content src="index.html" />
+
+    <!-- Arranque instantáneo -->
+    <preference name="SplashScreenDelay" value="0" />
+    <preference name="AutoHideSplashScreen" value="true" />
+    <preference name="FadeSplashScreen" value="false" />
+    <preference name="AndroidWindowSplashScreenBackground" value="#020617" />
+    <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/splash-logo.png" />
+
+    <preference name="AndroidXEnabled" value="true" />
+    <preference name="Scheme" value="https" />
+    <preference name="Hostname" value="localhost" />
+    <preference name="AndroidPersistentFileLocation" value="Compatibility" />
+    <preference name="Orientation" value="default" />
+    <preference name="StatusBarBackgroundColor" value="#020617" />
+
+    <access origin="*" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <allow-intent href="tel:*" />
+    <allow-intent href="https://wa.me/*" />
+    <allow-navigation href="https://*.firebaseapp.com/*" />
+    <allow-navigation href="https://*.googleapis.com/*" />
+    <allow-navigation href="https://*.cloudinary.com/*" />
+
+    <platform name="android">
+        <icon density="ldpi"    src="res/icon-legacy.png" background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
+        <icon density="mdpi"    src="res/icon-legacy.png" background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
+        <icon density="hdpi"    src="res/icon-legacy.png" background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
+        <icon density="xhdpi"   src="res/icon-legacy.png" background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
+        <icon density="xxhdpi"  src="res/icon-legacy.png" background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
+        <icon density="xxxhdpi" src="res/icon-legacy.png" background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
+
+        <config-file parent="/manifest" target="AndroidManifest.xml">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+            <uses-permission android:name="android.permission.VIBRATE" />
+            <uses-permission android:name="android.permission.WAKE_LOCK" />
+        </config-file>
+    </platform>
+</widget>
