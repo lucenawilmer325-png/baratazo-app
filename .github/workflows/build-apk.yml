@@ -22,16 +22,80 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Preparar proyecto Cordova con plugins nativos y compilar APK Release
+      - name: Validar sintaxis JavaScript antes de compilar
+        run: |
+          node -e "
+            const fs = require('fs');
+            for (const file of ['index.html', 'baratazo_admin.html']) {
+              if (!fs.existsSync(file)) continue;
+              const html = fs.readFileSync(file, 'utf8');
+              const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
+                .map(m => m[1]).filter(s => s.trim().length > 0);
+              scripts.forEach((code, i) => {
+                new Function(code);
+                console.log('OK:', file, 'bloque', i + 1);
+              });
+            }
+          "
+
+      - name: Preparar proyecto Cordova, íconos sin recortes, Tailwind local y compilar APK Release
         run: |
           npm install -g cordova
           cordova create build_cordova com.baratazo.motos "Baratazo"
           rm -rf build_cordova/www/*
           cp index.html manifest.json sw.js icon-192.png icon-512.png build_cordova/www/
           mkdir -p build_cordova/res
-          cp icon-512.png build_cordova/res/icon.png
           cp config.xml build_cordova/config.xml
 
+          # 1. Generar íconos adaptativos y splash centrados en zona segura (sin recortar logo ni nombre)
+          python3 -m pip install --quiet pillow
+          python3 - << 'EOF'
+          import os
+          from PIL import Image
+
+          src = 'icon-512.png' if os.path.exists('icon-512.png') else 'icon-192.png'
+          out_dir = 'build_cordova/res'
+          os.makedirs(out_dir, exist_ok=True)
+          img = Image.open(src).convert('RGBA')
+          bg_rgb = img.getpixel((2, 2))[:3]
+          bg_rgba = bg_rgb + (255,)
+
+          # Foreground Adaptive Icon (432x432, logo al 58% dentro del círculo seguro)
+          fg = Image.new('RGBA', (432, 432), (0, 0, 0, 0))
+          fg.paste(img.resize((252, 252), Image.Resampling.LANCZOS), (90, 90), img.resize((252, 252), Image.Resampling.LANCZOS))
+          fg.save(os.path.join(out_dir, 'icon-adaptive-fg.png'))
+
+          # Background Adaptive Icon (color exacto del borde del logo)
+          bg = Image.new('RGBA', (432, 432), bg_rgba)
+          bg.save(os.path.join(out_dir, 'icon-adaptive-bg.png'))
+
+          # Icono clásico con margen seguro
+          leg = Image.new('RGBA', (512, 512), bg_rgba)
+          leg_img = img.resize((390, 390), Image.Resampling.LANCZOS)
+          leg.paste(leg_img, (61, 61), leg_img)
+          leg.save(os.path.join(out_dir, 'icon-legacy.png'))
+
+          # Splash Screen Android 12+ (centrado sin cortes)
+          spl = Image.new('RGBA', (512, 512), (0, 0, 0, 0))
+          spl_img = img.resize((270, 270), Image.Resampling.LANCZOS)
+          spl.paste(spl_img, (121, 121), spl_img)
+          spl.save(os.path.join(out_dir, 'splash-logo.png'))
+          print('Iconos generados correctamente en', out_dir, 'con fondo:', bg_rgb)
+          EOF
+
+          # 2. Compilar Tailwind local dentro de la APK para arranque instantáneo
+          npm install --no-save tailwindcss@3
+          printf "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n" > tw-in.css
+          npx tailwindcss -i tw-in.css -o build_cordova/www/tailwind.min.css --content "./build_cordova/www/index.html" --minify
+          node -e "
+            const fs = require('fs');
+            const p = 'build_cordova/www/index.html';
+            let html = fs.readFileSync(p, 'utf8');
+            html = html.replace(/<script\s+src=[\"']https:\/\/cdn\.tailwindcss\.com[\"']\s*><\/script>/i, '<link rel=\"stylesheet\" href=\"./tailwind.min.css\" />');
+            fs.writeFileSync(p, html);
+          "
+
+          # 3. Configurar firma Release
           if [ -f baratazo.keystore ]; then
             cp baratazo.keystore build_cordova/baratazo.keystore
           else
@@ -56,6 +120,7 @@ jobs:
           }
           EOF
 
+          # 4. Compilar APK Release
           cd build_cordova
           cordova platform add android
           cordova plugin add cordova-plugin-geolocation
