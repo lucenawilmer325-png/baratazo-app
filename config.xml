@@ -29,8 +29,8 @@
     <allow-navigation href="https://*.cloudinary.com/*" />
 
     <platform name="android">
-        <icon src="res/icon.png" />
-        <config-file parent="/manifest" target="AndroidManifest.xml">
+    <icon background="res/icon-adaptive-bg.png" foreground="res/icon-adaptive-fg.png" />
+    <icon src="res/icon-legacy.png" />
             <!-- Red e Internet -->
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
