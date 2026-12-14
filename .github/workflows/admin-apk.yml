@@ -1,0 +1,144 @@
+name: Compilar APK Baratazo ADMIN (Cordova Release)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-admin-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Validar sintaxis JavaScript de baratazo_admin.html
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          const vm = require('vm');
+          const file = 'baratazo_admin.html';
+          const html = fs.readFileSync(file, 'utf8');
+          const re = /<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi;
+          let m, idx = 0;
+          while ((m = re.exec(html)) !== null) {
+            if (!m[1].trim()) continue;
+            idx++;
+            const lineOffset = html.slice(0, m.index).split('\n').length;
+            new vm.Script(m[1], { filename: file, lineOffset: lineOffset - 1 });
+            console.log(`✅ OK: ${file} (bloque ${idx})`);
+          }
+          EOF
+
+      - name: Preparar proyecto Cordova Admin, íconos, Tailwind local y compilar APK Release
+        run: |
+          npm install -g cordova
+          cordova create build_admin_cordova com.baratazo.admin "Baratazo Admin"
+          rm -rf build_admin_cordova/www/*
+          cp baratazo_admin.html build_admin_cordova/www/index.html
+          cp icon-192.png icon-512.png build_admin_cordova/www/
+          mkdir -p build_admin_cordova/res
+          cp config_admin.xml build_admin_cordova/config.xml
+
+          # 1. Generar íconos adaptativos exclusivos de Admin (con anillo rojo/dorado para distinguirlo de la app normal)
+          python3 -m pip install --quiet pillow
+          python3 - << 'EOF'
+          import os
+          from PIL import Image, ImageDraw
+
+          src = 'icon-512.png' if os.path.exists('icon-512.png') else 'icon-192.png'
+          out_dir = 'build_admin_cordova/res'
+          os.makedirs(out_dir, exist_ok=True)
+          img = Image.open(src).convert('RGBA')
+          bg_rgba = (2, 6, 23, 255)  # Azul noche Admin (#020617)
+
+          # Foreground Adaptive Icon (432x432, logo centrado + anillo distintivo rojo/dorado)
+          fg = Image.new('RGBA', (432, 432), (0, 0, 0, 0))
+          draw = ImageDraw.Draw(fg)
+          draw.ellipse((74, 74, 358, 358), outline=(239, 68, 68, 255), width=10)
+          draw.ellipse((84, 84, 348, 348), outline=(251, 191, 36, 255), width=5)
+          logo_fg = img.resize((236, 236), Image.Resampling.LANCZOS)
+          fg.paste(logo_fg, (98, 98), logo_fg)
+          fg.save(os.path.join(out_dir, 'icon-adaptive-fg.png'))
+
+          # Background Adaptive Icon
+          bg = Image.new('RGBA', (432, 432), bg_rgba)
+          bg.save(os.path.join(out_dir, 'icon-adaptive-bg.png'))
+
+          # Icono clásico
+          leg = Image.new('RGBA', (512, 512), bg_rgba)
+          dleg = ImageDraw.Draw(leg)
+          dleg.rounded_rectangle((22, 22, 490, 490), radius=90, outline=(239, 68, 68, 255), width=14)
+          logo_leg = img.resize((360, 360), Image.Resampling.LANCZOS)
+          leg.paste(logo_leg, (76, 76), logo_leg)
+          leg.save(os.path.join(out_dir, 'icon-legacy.png'))
+
+          # Splash Android 12+
+          spl = Image.new('RGBA', (512, 512), (0, 0, 0, 0))
+          logo_spl = img.resize((260, 260), Image.Resampling.LANCZOS)
+          spl.paste(logo_spl, (126, 126), logo_spl)
+          spl.save(os.path.join(out_dir, 'splash-logo.png'))
+          print('Iconos Baratazo Admin generados correctamente.')
+          EOF
+
+          # 2. Compilar Tailwind CSS local dentro de la APK Admin para arranque instantáneo
+          npm install --no-save tailwindcss@3
+          printf "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n" > tw-admin.css
+          npx tailwindcss -i tw-admin.css -o build_admin_cordova/www/tailwind.min.css --content "./build_admin_cordova/www/index.html" --minify
+          node -e "
+            const fs = require('fs');
+            const p = 'build_admin_cordova/www/index.html';
+            let html = fs.readFileSync(p, 'utf8');
+            html = html.replace(/<script\s+src=[\"']https:\/\/cdn\.tailwindcss\.com[\"']\s*><\/script>/i, '<link rel=\"stylesheet\" href=\"./tailwind.min.css\" />');
+            fs.writeFileSync(p, html);
+          "
+
+          # 3. Firma Release propia para la APK Admin
+          if [ -f baratazo_admin.keystore ]; then
+            cp baratazo_admin.keystore build_admin_cordova/baratazo_admin.keystore
+          else
+            keytool -genkey -v -keystore build_admin_cordova/baratazo_admin.keystore \
+              -alias baratazoadmin -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass BaratazoAdmin2026 -keypass BaratazoAdmin2026 \
+              -dname "CN=Baratazo Admin, OU=Administracion, O=Baratazo Motos, L=Acarigua, S=Portuguesa, C=VE"
+          fi
+
+          cat << 'EOF' > build_admin_cordova/build.json
+          {
+            "android": {
+              "release": {
+                "keystore": "baratazo_admin.keystore",
+                "storePassword": "BaratazoAdmin2026",
+                "alias": "baratazoadmin",
+                "password": "BaratazoAdmin2026",
+                "keystoreType": "",
+                "packageType": "apk"
+              }
+            }
+          }
+          EOF
+
+          # 4. Compilar APK Release Admin
+          cd build_admin_cordova
+          cordova platform add android
+          cordova build android --release
+          cp platforms/android/app/build/outputs/apk/release/app-release.apk ../baratazo_admin.apk
+          cp baratazo_admin.keystore ../baratazo_admin.keystore
+
+      - name: Subir APK Release Admin y llave de firma
+        uses: actions/upload-artifact@v7
+        with:
+          name: Baratazo-Admin-Release-APK
+          path: |
+            baratazo_admin.apk
+            baratazo_admin.keystore
