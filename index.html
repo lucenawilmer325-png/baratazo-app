@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#020617" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -454,8 +454,21 @@
       min-height: 100dvh;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-    .bnav-bar {
-      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+   .bnav-bar {
+      padding-bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px));
+    }
+    #bottom-nav {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      top: auto !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      width: 100% !important;
+      max-width: 28rem !important;
+      z-index: 45 !important;
+      transform: translateZ(0);
     }
 
     /* ===================================================== */
@@ -1732,27 +1745,28 @@
       </section>
     </main>
 
-    <!-- BARRA DE NAVEGACIÓN INFERIOR PROFESIONAL (5 SECCIONES CON LUCIDE) -->
-    <nav id="bottom-nav" class="hidden fixed bottom-0 w-full max-w-md bnav-bar px-1 py-2 grid grid-cols-5 text-[10px] font-semibold bz-muted z-40 shadow-lg">
-      <button onclick="switchAppTab('home')" id="bnav-home" class="flex flex-col items-center gap-1 bnav-active">
-        <i data-lucide="home" class="w-5 h-5"></i><span>Inicio</span>
-      </button>
-      <button onclick="switchAppTab('promos')" id="bnav-promos" class="flex flex-col items-center gap-1 relative">
-        <i data-lucide="gift" class="w-5 h-5"></i><span>Promos</span>
-        <span id="bnav-promos-dot" class="hidden absolute top-0 right-4 w-2 h-2 rounded-full bg-emerald-500"></span>
-      </button>
-      <button onclick="switchAppTab('push')" id="bnav-push" class="flex flex-col items-center gap-1 relative">
-        <i data-lucide="bell" class="w-5 h-5"></i><span>Avisos</span>
-        <span id="bnav-push-count" class="hidden absolute -top-1 right-3 bg-red-500 text-white text-[9px] font-black px-1.5 rounded-full">0</span>
-      </button>
-      <button onclick="switchAppTab('history')" id="bnav-history" class="flex flex-col items-center gap-1">
-        <i data-lucide="receipt" class="w-5 h-5"></i><span>Historial</span>
-      </button>
-      <button onclick="switchAppTab('profile')" id="bnav-profile" class="flex flex-col items-center gap-1">
-        <i data-lucide="user-circle-2" class="w-5 h-5"></i><span>Perfil</span>
-      </button>
-    </nav>
-  </div>
+   </div>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA AL FONDO (HIJO DIRECTO DE BODY) -->
+  <nav id="bottom-nav" class="hidden fixed bottom-0 left-0 right-0 mx-auto w-full max-w-md bnav-bar px-1 pt-2 grid grid-cols-5 text-[10px] font-semibold bz-muted z-45 shadow-lg">
+    <button onclick="switchAppTab('home')" id="bnav-home" class="flex flex-col items-center gap-1 bnav-active">
+      <i data-lucide="home" class="w-5 h-5"></i><span>Inicio</span>
+    </button>
+    <button onclick="switchAppTab('promos')" id="bnav-promos" class="flex flex-col items-center gap-1 relative">
+      <i data-lucide="gift" class="w-5 h-5"></i><span>Promos</span>
+      <span id="bnav-promos-dot" class="hidden absolute top-0 right-4 w-2 h-2 rounded-full bg-emerald-500"></span>
+    </button>
+    <button onclick="switchAppTab('push')" id="bnav-push" class="flex flex-col items-center gap-1 relative">
+      <i data-lucide="bell" class="w-5 h-5"></i><span>Avisos</span>
+      <span id="bnav-push-count" class="hidden absolute -top-1 right-3 bg-red-500 text-white text-[9px] font-black px-1.5 rounded-full">0</span>
+    </button>
+    <button onclick="switchAppTab('history')" id="bnav-history" class="flex flex-col items-center gap-1">
+      <i data-lucide="receipt" class="w-5 h-5"></i><span>Historial</span>
+    </button>
+    <button onclick="switchAppTab('profile')" id="bnav-profile" class="flex flex-col items-center gap-1">
+      <i data-lucide="user-circle-2" class="w-5 h-5"></i><span>Perfil</span>
+    </button>
+  </nav>
 
  <!-- ===================================================== -->
   <!-- MODAL RECARGA CLIENTE (PAGO MÓVIL + RÁPIDOS + ESPERA) -->
@@ -3101,7 +3115,7 @@ const NativePerms = {
       }
     });
   },
-  // 1. Pide GPS preciso + aproximado antes de consultar coordenadas en la APK
+ // 1. Pide GPS preciso + aproximado antes de consultar coordenadas en la APK
   async ensureGpsPermission() {
     await waitForCordovaReady();
     if (!this.getApi()) return true;
@@ -3109,7 +3123,30 @@ const NativePerms = {
     if (fineOk) return true;
     return await this.requestOne('android.permission.ACCESS_COARSE_LOCATION');
   },
-  // 2. Pide Notificaciones (Android 13+), Cámara y Ubicación en 2do Plano
+  // 2. Enciende automáticamente el GPS del dispositivo con el diálogo nativo de Android (1 toque)
+  async enableDeviceGpsAuto() {
+    await waitForCordovaReady();
+    const locAcc = window.cordova?.plugins?.locationAccuracy;
+    if (!locAcc || typeof locAcc.request !== 'function') return true;
+    return new Promise(resolve => {
+      try {
+        locAcc.canRequest(canReq => {
+          if (!canReq) return resolve(true);
+          locAcc.request(
+            () => resolve(true),
+            err => {
+              // Código 4 = el usuario rechazó encender el GPS
+              resolve(err?.code !== 4);
+            },
+            locAcc.REQUEST_PRIORITY_HIGH_ACCURACY
+          );
+        });
+      } catch (_) {
+        resolve(true);
+      }
+    });
+  },
+  // 3. Pide Notificaciones (Android 13+), Cámara y Ubicación en 2do Plano
   async requestAllExtendedPermissions() {
     await waitForCordovaReady();
     if (!this.getApi()) return;
@@ -3117,17 +3154,22 @@ const NativePerms = {
       'android.permission.POST_NOTIFICATIONS',
       'android.permission.CAMERA'
     ]);
-    // Android 11+ exige pedir ACCESS_BACKGROUND_LOCATION en un paso aparte, solo después de aprobar el GPS normal
     await this.requestOne('android.permission.ACCESS_BACKGROUND_LOCATION');
   }
 };
 
-// Obtiene ubicación con respaldo automático (primero GPS satelital preciso; si tarda bajo techo, usa ubicación por red/Wi-Fi)
+// Enciende GPS automáticamente en Android y obtiene la ubicación con respaldo rápido
 async function getGeoPositionSmart(timeoutHigh = 9000) {
   const permOk = await NativePerms.ensureGpsPermission();
   if (!permOk) {
     const err = new Error('Permiso de ubicación denegado por Android.');
     err.code = 1;
+    throw err;
+  }
+  const gpsOn = await NativePerms.enableDeviceGpsAuto();
+  if (!gpsOn) {
+    const err = new Error('El GPS del teléfono quedó apagado.');
+    err.code = 2;
     throw err;
   }
   if (!navigator.geolocation) {
@@ -3143,8 +3185,7 @@ async function getGeoPositionSmart(timeoutHigh = 9000) {
   try {
     return await readOnce({ enableHighAccuracy: true, timeout: timeoutHigh, maximumAge: 15000 });
   } catch (e) {
-    if (e && e.code === 1) throw e; // Si el usuario rechazó el permiso, no reintentar
-    // Respaldo rápido por red/Wi-Fi para interiores
+    if (e && e.code === 1) throw e;
     return await readOnce({ enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
   }
 }
@@ -3260,23 +3301,100 @@ function showAppToast(badge, title, body, tone = 'amber', durationMs = 5500, wit
 const VoiceNav = {
   enabled: true,
   lastSpoken: '',
+  nativeReady: false,
+  preferredVoice: null,
+  preferredLocale: 'es-US',
+
   cleanText(text) {
     return String(text || '')
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
       .replace(/\s+/g, ' ')
       .trim();
   },
+
+  async initNative() {
+    if (!window.TTS) return false;
+    try {
+      if (typeof window.TTS.getVoices === 'function') {
+        const voices = await window.TTS.getVoices();
+        if (Array.isArray(voices) && voices.length) {
+          const esVoices = voices.filter(v => /^es[-_]?/i.test(v.language || v.locale || ''));
+          // Priorizar español latino/EEUU/España realmente instalado en el teléfono
+          const pick =
+            esVoices.find(v => /es[-_](US|MX|419|CO|VE)/i.test(v.language || v.locale || '')) ||
+            esVoices.find(v => /es[-_]ES/i.test(v.language || v.locale || '')) ||
+            esVoices[0] || null;
+          if (pick) {
+            this.preferredVoice = pick.identifier || pick.name || null;
+            this.preferredLocale = (pick.language || pick.locale || 'es-US').replace('_', '-');
+          }
+        }
+      }
+      this.nativeReady = true;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  },
+
   stop() {
     try { if (window.TTS && typeof window.TTS.stop === 'function') window.TTS.stop(); } catch (_) {}
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
   },
+
   toggle() {
     this.enabled = !this.enabled;
     const btn = document.getElementById('btn-voice-toggle');
     if (btn) btn.textContent = this.enabled ? '🔊 Voz ON' : '🔇 Voz OFF';
-    if (!this.enabled) this.stop();
+    if (!this.enabled) {
+      this.stop();
+    } else {
+      this.speak('Comandos de voz activados en Baratazo.', false);
+    }
   },
-  speak(text, showDriverBanner = true) {
+
+  async speakNativeWithFallback(spoken) {
+    if (!window.TTS || typeof window.TTS.speak !== 'function') return false;
+    if (!this.nativeReady) await this.initNative();
+
+    // Lista de intentos: primero la voz instalada detectada, luego los paquetes estándar de Android
+    const attempts = [];
+    if (this.preferredVoice) {
+      attempts.push({ text: spoken, identifier: this.preferredVoice, locale: this.preferredLocale, rate: 1.0, pitch: 1.0, cancel: true });
+    }
+    ['es-US', 'es-ES', 'es-MX', 'es'].forEach(loc => {
+      attempts.push({ text: spoken, locale: loc, rate: 1.0, pitch: 1.0, cancel: true });
+    });
+
+    const invokeOnce = (opts) => new Promise((resolve, reject) => {
+      try {
+        let settled = false;
+        const ok = () => { if (!settled) { settled = true; resolve(true); } };
+        const fail = (err) => { if (!settled) { settled = true; reject(err); } };
+        const ret = window.TTS.speak(opts, ok, fail);
+        if (ret && typeof ret.then === 'function') ret.then(ok, fail);
+      } catch (e) {
+        reject(e);
+      }
+    });
+
+    for (const opts of attempts) {
+      try {
+        await invokeOnce(opts);
+        return true;
+      } catch (_) {
+        // Si el motor Android TTS apenas estaba inicializando, esperar 550ms y reintentar
+        await new Promise(r => setTimeout(r, 550));
+        try {
+          await invokeOnce(opts);
+          return true;
+        } catch (_) {}
+      }
+    }
+    return false;
+  },
+
+  async speak(text, showDriverBanner = true) {
     const raw = String(text || '').trim();
     if (!raw) return;
     if (showDriverBanner) {
@@ -3294,22 +3412,8 @@ const VoiceNav = {
 
     // 1. Motor Nativo Android TTS dentro de la APK Cordova
     if (window.TTS && typeof window.TTS.speak === 'function') {
-      const speakNative = (locale, fallbackLocale) => {
-        try {
-          const maybePromise = window.TTS.speak(
-            { text: spoken, locale, rate: 1.0, cancel: true },
-            () => {},
-            () => { if (fallbackLocale) speakNative(fallbackLocale, null); }
-          );
-          if (maybePromise && typeof maybePromise.catch === 'function') {
-            maybePromise.catch(() => { if (fallbackLocale) speakNative(fallbackLocale, null); });
-          }
-        } catch (_) {
-          if (fallbackLocale) speakNative(fallbackLocale, null);
-        }
-      };
-      speakNative('es-VE', 'es-ES');
-      return;
+      const ok = await this.speakNativeWithFallback(spoken);
+      if (ok) return;
     }
 
     // 2. Respaldo Web Speech API en navegadores web
@@ -3317,7 +3421,7 @@ const VoiceNav = {
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(spoken);
-        u.lang = 'es-ES';
+        u.lang = 'es-US';
         u.rate = 1.02;
         const voices = window.speechSynthesis.getVoices() || [];
         const esVoice = voices.find(v => /^es/i.test(v.lang));
@@ -3326,13 +3430,16 @@ const VoiceNav = {
       } catch (_) {}
     }
   },
+
   speakNotification(title, body = '') {
     const msg = [title, body].filter(Boolean).join('. ');
     this.speak(msg, false);
   },
+
   repeatLast() {
     if (this.lastSpoken) this.speak(this.lastSpoken, true);
   },
+
   translateStep(step) {
     if (!step || !step.maneuver) return '';
     const m = step.maneuver;
@@ -3352,6 +3459,11 @@ const VoiceNav = {
     return `Continúa ${dir || 'recto'}${road}${dist}.`;
   }
 };
+
+// Inicializar motor de voz nativo apenas arranque la APK
+document.addEventListener('deviceready', () => {
+  VoiceNav.initNative();
+}, false);
 // =========================================================
 // REPUTACIÓN REAL ACUMULADA (SIN 5 ESTRELLAS AL INICIO)
 // =========================================================
@@ -3648,7 +3760,7 @@ function refreshIcons() { if (window.lucide) lucide.createIcons(); }
 
 function applyTheme(themeId) {
   document.documentElement.setAttribute('data-theme', themeId);
-  localStorage.setItem('baratazo_theme', themeId);
+  localStorage.setItem('baratazo_theme_v2', themeId);
   if (session) renderProfileView(session.role, getMe());
 }
 
@@ -4868,6 +4980,7 @@ async function doLogin() {
 
 
 function startSession(role, id, initialData = null) {
+  if (document.activeElement?.blur) document.activeElement.blur();
   session = { role, id };
   const serialized = JSON.stringify(session);
   sessionStorage.setItem('baratazo_session', serialized);
@@ -4931,6 +5044,7 @@ function switchAppTab(tab) {
     document.getElementById(`${prefix}-tab-${t}`).classList.toggle('hidden', t !== tab);
     document.getElementById(`bnav-${t}`).classList.toggle('bnav-active', t === tab);
   });
+  if (document.activeElement?.blur) document.activeElement.blur();
   if (tab === 'promos') refreshPromotionsSmart(false);
   if (tab === 'push' && session) markMyNotifsAsRead(session.role, getMe());
   if (tab === 'home' && session?.role === 'user' && userMap) setTimeout(() => userMap.invalidateSize(), 150);
@@ -5183,7 +5297,7 @@ VoiceNav.speakNotification(title, body);
 function renderProfileView(role, me) {
   const container = document.getElementById(role === 'driver' ? 'd-tab-profile' : 'u-tab-profile');
   if (!container || !me) return;
-  const curTheme = localStorage.getItem('baratazo_theme') || 'light';
+  const curTheme = localStorage.getItem('baratazo_theme_v2') || 'dark';
   const photo = me.avatarPhoto || me.selfiePhoto;
 
   const bankAndMotoHtml = role === 'driver' ? `
@@ -7612,11 +7726,14 @@ async function toggleDriverOnline() {
   if (nextOnline && myGpsCoords) patch.lastCoords = myGpsCoords;
   await saveDoc('drivers', me.id, patch);
 
-  if (nextOnline && navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(pos => {
-      myGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      saveDoc('drivers', me.id, { lastCoords: myGpsCoords });
-    }, () => {}, { enableHighAccuracy: true, timeout: 7000 });
+  if (nextOnline) {
+    getGeoPositionSmart(9000)
+      .then(pos => {
+        myGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        gpsReady = true;
+        saveDoc('drivers', me.id, { lastCoords: myGpsCoords });
+      })
+      .catch(() => {});
   }
 }
 
@@ -8186,25 +8303,25 @@ renderHeatZonesOnMap('driverIdle', driverIdleMap);
     setTimeout(() => driverIdleMap.invalidateSize(), 150);
   }
 }
-
-function markDriverIdleGPS() {
-  if (!navigator.geolocation) return showAppToast('GPS', 'Sin geolocalización', 'Toca el mapa para fijar tu punto manualmente.', 'amber');
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      if (driverIdleMap && drvIdleMarker) {
-        drvIdleMarker.setLatLng([coords.lat, coords.lng]);
-        driverIdleMap.setView([coords.lat, coords.lng], 15);
-      }
-      pushDriverLiveCoords(coords, true);
-      const hint = document.getElementById('d-gps-hint');
-      if (hint) hint.textContent = `✅ Ubicación marcada: ${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`;
-    },
-    () => showAppToast('GPS', 'Permiso GPS requerido', 'Activa el GPS del teléfono o toca el mapa para fijar tu ubicación.', 'amber'),
-    { enableHighAccuracy: true, timeout: 7000 }
-  );
+async function markDriverIdleGPS() {
+  const hint = document.getElementById('d-gps-hint');
+  if (hint) hint.textContent = '📡 Activando GPS del dispositivo...';
+  try {
+    const pos = await getGeoPositionSmart(10000);
+    const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    gpsReady = true;
+    myGpsCoords = coords;
+    if (driverIdleMap && drvIdleMarker) {
+      drvIdleMarker.setLatLng([coords.lat, coords.lng]);
+      driverIdleMap.setView([coords.lat, coords.lng], 15);
+    }
+    await pushDriverLiveCoords(coords, true);
+    if (hint) hint.textContent = `✅ GPS activo: ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`;
+  } catch (err) {
+    if (hint) hint.textContent = '⚠️ No se pudo activar el GPS. Reintenta o toca el mapa.';
+    showAppToast('GPS CONDUCTOR', 'No se pudo activar el GPS', 'Acepta encender la ubicación en el aviso de Android e intenta de nuevo.', 'amber', 5500);
+  }
 }
-
 async function cancelTripByDriver(tripId) {
   const trip = state.trips.find(t => t.id === tripId);
   if (!trip || trip.status !== 'IN_PROGRESS') return;
@@ -9434,7 +9551,7 @@ function maybeShowWelcomeOnboarding(role, me) {
 // ARRANQUE INICIAL
 updateApkBannerVisibility();
 document.addEventListener('deviceready', () => updateApkBannerVisibility(), false);
-applyTheme(localStorage.getItem('baratazo_theme') || 'light');
+applyTheme(localStorage.getItem('baratazo_theme_v2') || 'dark');
 populateSelects();
 refreshAllCaptchas();
 NetworkMonitor.init();
