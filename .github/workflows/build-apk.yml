@@ -122,9 +122,9 @@ jobs:
 
           # 4. Compilar APK Release
           cd build_cordova
-          cordova platform add android
-          cordova plugin add cordova-plugin-geolocation
+         cordova plugin add cordova-plugin-geolocation
           cordova plugin add cordova-plugin-android-permissions
+          cordova plugin add cordova-plugin-request-location-accuracy --variable PLAY_SERVICES_LOCATION_VERSION=20.0.0
           cordova plugin add cordova-plugin-tts-advanced
           cordova build android --release
           cp platforms/android/app/build/outputs/apk/release/app-release.apk ../baratazo.apk
