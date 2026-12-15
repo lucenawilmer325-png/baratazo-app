@@ -24,19 +24,23 @@ jobs:
 
       - name: Validar sintaxis JavaScript antes de compilar
         run: |
-          node -e "
-            const fs = require('fs');
-            for (const file of ['index.html', 'baratazo_admin.html']) {
-              if (!fs.existsSync(file)) continue;
-              const html = fs.readFileSync(file, 'utf8');
-              const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
-                .map(m => m[1]).filter(s => s.trim().length > 0);
-              scripts.forEach((code, i) => {
-                new Function(code);
-                console.log('OK:', file, 'bloque', i + 1);
-              });
+          node << 'EOF'
+          const fs = require('fs');
+          const vm = require('vm');
+          for (const file of ['index.html', 'baratazo_admin.html']) {
+            if (!fs.existsSync(file)) continue;
+            const html = fs.readFileSync(file, 'utf8');
+            const re = /<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi;
+            let m, idx = 0;
+            while ((m = re.exec(html)) !== null) {
+              if (!m[1].trim()) continue;
+              idx++;
+              const lineOffset = html.slice(0, m.index).split('\n').length;
+              new vm.Script(m[1], { filename: file, lineOffset: lineOffset - 1 });
+              console.log(`✅ OK: ${file} (bloque ${idx})`);
             }
-          "
+          }
+          EOF
 
       - name: Preparar proyecto Cordova, íconos sin recortes, Tailwind local y compilar APK Release
         run: |
@@ -62,7 +66,8 @@ jobs:
 
           # Foreground Adaptive Icon (432x432, logo al 58% dentro del círculo seguro)
           fg = Image.new('RGBA', (432, 432), (0, 0, 0, 0))
-          fg.paste(img.resize((252, 252), Image.Resampling.LANCZOS), (90, 90), img.resize((252, 252), Image.Resampling.LANCZOS))
+          fg_img = img.resize((252, 252), Image.Resampling.LANCZOS)
+          fg.paste(fg_img, (90, 90), fg_img)
           fg.save(os.path.join(out_dir, 'icon-adaptive-fg.png'))
 
           # Background Adaptive Icon (color exacto del borde del logo)
@@ -120,9 +125,10 @@ jobs:
           }
           EOF
 
-          # 4. Compilar APK Release
+          # 4. Agregar plataforma Android, plugins nativos y compilar APK Release
           cd build_cordova
-         cordova plugin add cordova-plugin-geolocation
+          cordova platform add android
+          cordova plugin add cordova-plugin-geolocation
           cordova plugin add cordova-plugin-android-permissions
           cordova plugin add cordova-plugin-request-location-accuracy --variable PLAY_SERVICES_LOCATION_VERSION=20.0.0
           cordova plugin add cordova-plugin-tts-advanced
