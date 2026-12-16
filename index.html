@@ -25,7 +25,7 @@
   <!-- Fuente en segundo plano: no frena el inicio de la APK -->
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- Iconos Lucide sin bloquear el arranque -->
   <script src="https://unpkg.com/lucide@latest" defer onload="if(window.lucide) lucide.createIcons();"></script>
   <!-- Firebase v10 Compat SDK (App + Auth + Firestore) -->
@@ -239,12 +239,19 @@
     }
     .bz-nav-map-rotor {
       position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bz-nav-map-rotor.is-heading-up {
       width: 156%;
       height: 156%;
       left: -28%;
       top: -28%;
-      transform-origin: center center;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      right: auto;
+      bottom: auto;
     }
     #driver-map {
       width: 100%;
@@ -471,6 +478,19 @@
       transform: translateZ(0);
     }
 
+/* ===================================================== */
+    /* NIVELES DE REPUTACIÓN: MARCOS DE FOTO Y SELLOS        */
+    /* ===================================================== */
+    .tier-ring-bronze { padding: 2.5px; background: #8c7058; border-radius: 9999px; opacity: 0.92; box-shadow: 0 2px 4px rgba(92, 69, 50, 0.25); }
+    .tier-ring-silver { padding: 3px; background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 35%, #ffffff 55%, #64748b 100%); border-radius: 9999px; box-shadow: 0 0 12px rgba(203, 213, 225, 0.95), 0 3px 10px rgba(15, 23, 42, 0.28); }
+    .tier-ring-gold { padding: 3.5px; background: linear-gradient(135deg, #fef08a 0%, #f59e0b 28%, #fffbeb 50%, #d97706 72%, #fde047 100%); background-size: 200% 200%; border-radius: 9999px; animation: bzGoldShine 2.6s ease-in-out infinite; box-shadow: 0 0 18px rgba(251, 191, 36, 0.95), 0 0 6px rgba(254, 240, 138, 0.9); }
+    @keyframes bzGoldShine {
+      0%, 100% { background-position: 0% 50%; box-shadow: 0 0 14px rgba(245, 158, 11, 0.85), 0 0 4px #fef08a; }
+      50%      { background-position: 100% 50%; box-shadow: 0 0 24px rgba(251, 191, 36, 1), 0 0 10px #ffffff; }
+    }
+    .tier-seal-bronze { background: #e7ddd4; color: #6b5340; border: 1px solid #b59d88; }
+    .tier-seal-silver { background: linear-gradient(135deg, #f8fafc, #cbd5e1); color: #1e293b; border: 1px solid #94a3b8; box-shadow: 0 1px 6px rgba(148, 163, 184, 0.45); }
+    .tier-seal-gold { background: linear-gradient(135deg, #fef08a 0%, #f59e0b 55%, #fbbf24 100%); color: #0f172a; border: 1px solid #fde047; box-shadow: 0 2px 10px rgba(245, 158, 11, 0.65); }
     /* ===================================================== */
     /* CÍRCULO GIRATORIO PROFESIONAL DE INICIO DE SESIÓN     */
     /* ===================================================== */
@@ -1231,6 +1251,7 @@
           </div>
 
          <!-- BILLETERA DE VIAJES GRATIS CON BARRA DE PROGRESO EN VIVO -->
+          <!-- PAQUETE DE BIENVENIDA HÍBRIDO (1 GRATIS + 2 PROMO $0.60) -->
           <div id="u-free-wallet-card" class="bz-card p-3.5 border-2 border-emerald-500/70 bg-emerald-500/10 space-y-2.5 text-xs">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
@@ -1238,19 +1259,19 @@
                   <i data-lucide="ticket" class="w-5 h-5"></i>
                 </div>
                 <div>
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block">Billetera de Viajes Gratis</span>
-                  <b class="text-sm text-emerald-900 dark:text-emerald-300"><span id="u-free-trips-count">3</span> viaje(s) gratis disponibles</b>
+                  <span id="u-free-wallet-eyebrow" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 block">Pack Bienvenida Baratazo</span>
+                  <b id="u-free-wallet-headline" class="text-sm text-emerald-300"><span id="u-free-trips-count">1</span> gratis + 2 promo a $0.60</b>
                 </div>
               </div>
               <span id="u-free-trips-pill" class="bg-emerald-600 text-white text-xs font-black px-2.5 py-1 rounded-xl shrink-0">0/3</span>
             </div>
             <div class="space-y-1">
-              <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                <div id="u-free-trips-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+              <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                <div id="u-free-trips-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
               </div>
-              <div class="flex justify-between items-center text-[10px] font-bold">
-                <span id="u-free-progress-lbl" class="text-emerald-800 dark:text-emerald-300">Usados: 0/3</span>
-                <span id="u-free-trips-hint" class="bz-muted text-right">Solo Ida · Recarga para más funciones</span>
+              <div class="flex justify-between items-center text-[10px] font-bold gap-2">
+                <span id="u-free-progress-lbl" class="text-emerald-300">Viaje #1 Gratis · Viajes #2 y #3 a $0.60</span>
+                <span id="u-free-trips-hint" class="bz-muted text-right">Solo Ida</span>
               </div>
             </div>
           </div>
@@ -1306,7 +1327,7 @@
                       <div class="text-xs bz-muted mt-0.5">Traslado rápido en Acarigua–Araure</div>
                     </div>
                   </div>
-                  <span class="text-xs font-black bg-emerald-600 text-white px-2.5 py-1 rounded-full shrink-0">$0.80</span>
+                <span class="text-xs font-black bg-emerald-600 text-white px-2.5 py-1 rounded-full shrink-0">Desde $0.80</span>
                 </button>
 
                 <button type="button" id="svc-card-moto_ida_vuelta" onclick="selectServiceType('moto_ida_vuelta')" class="svc-card text-left flex items-center justify-between gap-3">
@@ -1316,10 +1337,10 @@
                     </div>
                     <div>
                       <div class="font-extrabold text-base leading-tight">Viaje Ida y Vuelta</div>
-                      <div class="text-xs bz-muted mt-0.5">Recogida, destino y retorno</div>
+                      <div class="text-xs bz-muted mt-0.5">Recogida, destino y retorno (-10%)</div>
                     </div>
                   </div>
-                  <span class="text-xs font-black bg-indigo-600 text-white px-2.5 py-1 rounded-full shrink-0">$1.80</span>
+                  <span class="text-xs font-black bg-indigo-600 text-white px-2.5 py-1 rounded-full shrink-0">Desde $1.60</span>
                 </button>
 
                 <button type="button" id="svc-card-moto_delivery" onclick="selectServiceType('moto_delivery')" class="svc-card text-left flex items-center justify-between gap-3">
@@ -1332,7 +1353,7 @@
                       <div class="text-xs bz-muted mt-0.5">Recogemos en local y entregamos en puerta</div>
                     </div>
                   </div>
-                  <span class="text-xs font-black bg-sky-600 text-white px-2.5 py-1 rounded-full shrink-0">$1.00</span>
+                  <span class="text-xs font-black bg-sky-600 text-white px-2.5 py-1 rounded-full shrink-0">Desde $1.00</span>
                 </button>
               </div>
             </div>
@@ -1396,6 +1417,7 @@
                 Toca el mapa para fijar tu <b>ORIGEN</b> (puedes arrastrar cualquier pin para afinarlo).
               </p>
               <div id="user-map"></div>
+<div id="pin-resolved-summary" class="hidden bz-soft p-2.5 text-[11px] space-y-1 border-l-4 border-emerald-500"></div>
 <div class="bz-soft px-3 py-2 flex flex-wrap items-center justify-between gap-1.5 text-[10px] font-extrabold">
   <span class="bz-muted">Zonas de demanda:</span>
   <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></i> Sin demanda</span>
@@ -1409,15 +1431,19 @@
               <!-- Detalles específicos (Delivery / Casco / Notas opcionales) -->
               <div id="dynamic-questions" class="bz-soft p-3.5 space-y-2"></div>
 
-              <!-- 3. MÉTODO DE PAGO GRANDE Y CLARO -->
+             <!-- 3. SELECCIÓN OBLIGATORIA DE BILLETERA -->
               <div class="bz-soft p-3.5 space-y-1.5">
                 <label class="font-extrabold block text-sm flex items-center gap-1.5">
-                  <i data-lucide="wallet" class="w-4 h-4 text-amber-500"></i> 3. ¿Cómo vas a pagar?
+                  <i data-lucide="wallet" class="w-4 h-4 text-amber-500"></i> 3. ¿Desde qué billetera vas a pagar?
                 </label>
-                <select id="req-payment-method" onchange="this.dataset.userPicked='1'; syncOfferPayMethod(this.value);" class="bz-input py-2.5 text-sm font-extrabold">
-                  <option value="WALLET">💳 Saldo Baratazo (Se descuenta al finalizar)</option>
-                  <option value="CASH">💵 Efectivo (Pagas al motorizado en $ o Bs)</option>
+                <select id="req-payment-method" onchange="onPaymentWalletChange(this.value)" class="bz-input py-2.5 text-sm font-extrabold">
+                  <option value="">-- Selecciona tu billetera para pagar --</option>
+                  <option value="WALLET">💳 Billetera Saldo Real (Se descuenta al finalizar)</option>
+                  <option value="CASH">💵 Pago en Efectivo (Pagas al motorizado en $ o Bs)</option>
                 </select>
+                <p id="req-payment-hint" class="text-[11px] bz-muted font-semibold">
+                  Elige si deseas usar tu viaje gratis, saldo real o efectivo.
+                </p>
               </div>
              <!-- Canje de Viaje Gratis por Referidos (visible solo si tiene viajes gratis disponibles) -->
               <div id="ref-free-trip-box" class="hidden bg-emerald-500/15 border-2 border-emerald-500 rounded-xl p-3 flex items-center justify-between gap-2">
@@ -1441,7 +1467,17 @@
               <div class="flex justify-between text-white/80"><span>Tramo 1 (Recogida → Destino):</span><b id="fare-km-ida">0 km</b></div>
               <div id="fare-km-vuelta-row" class="hidden flex justify-between text-amber-300"><span>Tramo 2 (Destino → Retorno):</span><b id="fare-km-vuelta">0 km</b></div>
               <div class="flex justify-between text-white font-bold border-t border-white/15 pt-1"><span>Distancia Total del Recorrido:</span><b id="fare-km">0 km</b></div>
-              <div id="fare-disc-row" class="hidden flex justify-between text-emerald-300"><span>Descuento Promo:</span><b id="fare-disc">-$0.00</b></div>
+              <!-- MEDIDOR DINÁMICO DE TARIFA POR KILÓMETRO -->
+              <div id="fare-meter-panel" class="bg-white/10 rounded-xl p-2 space-y-1.5 border border-white/15">
+                <div class="flex justify-between items-center text-[10px]">
+                  <span id="fare-meter-range" class="font-extrabold text-emerald-300">🟢 Tramo Corto (Base hasta 2 km)</span>
+                  <span id="fare-meter-breakdown" class="text-white/80 font-semibold">Base $0.80</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                  <div id="fare-meter-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 25%"></div>
+                </div>
+              </div>
+             <div id="fare-disc-row" class="hidden flex justify-between text-emerald-300"><span>Descuento Promo:</span><b id="fare-disc">-$0.00</b></div>
               <div id="fare-offer-row" class="hidden flex justify-between text-amber-300 font-bold">
                 <span>💬 Modo Oferta del Cliente:</span>
                 <b id="fare-offer-tag">Personalizada</b>
@@ -1552,8 +1588,8 @@
             <div class="flex justify-between items-start">
               <div>
                 <p class="text-[11px] text-white/75 font-semibold">Nómina Hoy (80% neto) · <span id="d-hdr-name"></span></p>
-                <p class="text-2xl font-extrabold text-emerald-300">$<span id="d-earn-usd">0.00</span></p>
-                <p class="text-xs text-white/85 font-semibold">Bs. <span id="d-earn-ves">0.00</span> · Pago a tu banco</p>
+                <p id="d-earn-wrap" class="text-2xl font-extrabold text-emerald-300"><span id="d-earn-usd">$0.00</span></p>
+                <p id="d-earn-sub" class="text-xs text-white/85 font-semibold"><span id="d-earn-ves">Bs. 0.00</span> · Pago a tu banco</p>
               </div>
               <div class="text-right">
                 <span class="text-sm font-extrabold text-amber-300 flex items-center justify-end gap-1">
@@ -1636,8 +1672,8 @@
          <div class="flex flex-wrap items-center justify-between gap-1.5">
               <span class="text-[10px] bz-muted">🧭 Destino siempre arriba al frente</span>
               <div class="flex items-center gap-1.5">
-                <button type="button" id="btn-driver-heading-mode" onclick="toggleDriverHeadingUp()" class="bg-slate-900 text-amber-300 px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold flex items-center gap-1 shadow">
-                  🧭 Al Frente: ON
+               <button type="button" id="btn-driver-heading-mode" onclick="toggleDriverHeadingUp()" class="bg-slate-900 text-amber-300 px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold flex items-center gap-1 shadow">
+                  🗺️ Vista Ruta
                 </button>
                <button type="button" onclick="centerDriverHeadingUp(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold flex items-center gap-1 shadow">
                   <i data-lucide="locate-fixed" class="w-3 h-3"></i> Centrar
@@ -1673,7 +1709,7 @@
                 <h2 class="font-extrabold text-sm flex items-center gap-1.5">
                   <i data-lucide="map-pinned" class="w-4 h-4 text-emerald-600"></i> Mi Ubicación en Tiempo Real
                 </h2>
-                <p id="d-gps-hint" class="text-[10px] bz-muted">Toca el mapa o pulsa Mi GPS para que clientes y Admin te vean.</p>
+               <p id="d-gps-hint" class="text-[10px] bz-muted">Tu ubicación se fija únicamente con tu GPS real exacto.</p>
               </div>
               <button type="button" onclick="markDriverIdleGPS()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 flex items-center gap-1 shadow">
                 <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i> Mi GPS
@@ -1706,7 +1742,7 @@
                 </h2>
                 <p id="d-top5-my-rank" class="text-[11px] bz-muted">Calculando ranking...</p>
               </div>
-              <button type="button" onclick="refreshTop5Drivers(true)" class="bz-soft px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold flex items-center gap-1">
+             <button type="button" id="btn-refresh-top5" onclick="refreshTop5Drivers(true)" class="bz-soft px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold flex items-center gap-1">
                 <i data-lucide="refresh-cw" class="w-3 h-3 text-amber-500"></i> Actualizar
               </button>
             </div>
@@ -1969,12 +2005,12 @@
           <p class="bz-muted">El uso de geolocalización GPS es obligatorio para solicitar y prestar servicios en Acarigua–Araure. La plataforma identifica automáticamente la zona, barrio o sector de origen, destino y retorno para mostrar demanda en vivo, guiar al motorizado y dejar trazabilidad exacta en el historial de viajes.</p>
         </div>
         <div>
-          <b class="text-amber-600 block">3. Viajes Gratis de Bienvenida, Billetera, Ofertas y No Devoluciones</b>
-          <p class="bz-muted">Cada pasajero nuevo aprobado recibe <b>3 viajes gratis</b> exclusivos para <b>Moto Taxi (Solo Ida)</b> en su Billetera de Viajes Gratis. Las funciones adicionales (<b>Viaje Ida y Vuelta</b> y <b>Moto Delivery</b>) permanecen bloqueadas hasta recargar saldo real. En viajes pagos, el cliente puede usar tarifa fija o el botón <b>Ofertar</b> (desde $0.80, pagando con Billetera o Efectivo), aplicando siempre <b>20% de comisión a la plataforma y 80% neto al conductor</b>, calculado en USD y Bolívares a tasa oficial BCV. <b>Política de No Devoluciones:</b> las recargas aprobadas en billetera son de uso exclusivo dentro de la app y no son reembolsables en efectivo ni transferencias de vuelta.</p>
+          <b class="text-amber-600 block">3. Pack Bienvenida Híbrido, Medidor por Km, Ofertas y No Devoluciones</b>
+          <p class="bz-muted"><b>Pack Bienvenida (Solo Ida):</b> los primeros 60 pasajeros verificados reciben su <b>Viaje #1 Gratis ($0.00)</b> y los <b>Viajes #2 y #3 en Tarifa Promo $0.60</b> (o -$0.20 en tramos largos) con <b>0% comisión</b> para el motorizado. A partir del cliente #61, el Pack incluye directamente los 2 viajes Promo de $0.60. Si tienes viaje gratis activo, debes seleccionar expresamente desde qué billetera pagarás. A partir del viaje #4 aplica el <b>Medidor Dinámico por Kilómetro</b> (base $0.80 hasta 2 km) o el botón <b>Ofertar</b>. <b>No Devoluciones:</b> las recargas aprobadas son de uso exclusivo dentro de la app.</p>
         </div>
         <div>
-          <b class="text-amber-600 block">4. Conductores: Evaluación Vial, Muestra de Fidelidad (3 Viajes) y Nómina</b>
-          <p class="bz-muted">Todo aspirante a conductor debe presentar datos bancarios propios (cédula y teléfono coincidentes con sus datos personales) y aprobar la evaluación vial con mínimo <b>60%</b> (reprobar implica un bloqueo automático de 24 horas). Al ser aprobado, el conductor nuevo debe completar <b>3 viajes gratis como Muestra de Fidelidad</b> antes de habilitar los viajes pagados; al cumplir 3/3, Administración recibe aviso para activar su cuenta. En viajes en <b>Efectivo</b>, se descuenta el 20% de comisión de su saldo en plataforma; <b>superar -$10.00 en saldo negativo</b> suspende la cuenta automáticamente con alerta de sabotaje.</p>
+          <b class="text-amber-600 block">4. Conductores: Fidelidad (3 Viajes), Viajes Promo 0% y Niveles (Bronce/Plata/Oro)</b>
+          <p class="bz-muted">Todo conductor nuevo completa primero <b>3 viajes gratis de Muestra de Fidelidad</b> antes de habilitar los viajes pagados. Al activarse: en los viajes Promo de bienvenida ($0.60) el conductor recibe el <b>100% neto (0% comisión)</b>. En viajes regulares la comisión baja según nivel: <b>🥉 Bronce (nuevo, 0★): 20%</b> · <b>🥈 Plata (+60 viajes, ≥2.5★, ≥80% aceptación): 18%</b> · <b>👑 Oro (+120 viajes, ≥4.5★, ≥90% aceptación, ≥15 comentarios positivos): 15% y prioridad #1</b>. En efectivo, superar <b>-$10.00</b> en saldo negativo suspende la cuenta automáticamente.</p>
         </div>
         <div>
           <b class="text-amber-600 block">5. Seguridad en Ruta, Código PIN, Cancelaciones y SOS</b>
@@ -2047,17 +2083,17 @@
             <b>1. Elige tu perfil (Pasajeros o Conductores)</b>
             <p class="bz-muted"><b>Pasajeros:</b> registro rápido sin SMS (solo Foto Selfie y Cédula; una cuenta por cédula y teléfono). <b>Conductores:</b> datos personales y bancarios coincidentes, 6 fotos de moto/cascos/documentos y prueba vial de 5 preguntas (mín. 60%, si repruebas esperas 24h).</p>
           </div>
-          <div class="bz-soft p-3 space-y-1">
-            <b>2. Verificación y Bienvenida con 3 Viajes Gratis</b>
-            <p class="bz-muted">Mientras Administración aprueba tu cuenta verás una pantalla de espera en vivo. Al ser aprobado: los <b>Pasajeros</b> reciben <b>3 viajes gratis (Solo Ida)</b> y los <b>Conductores</b> completan <b>3 viajes gratis de Muestra de Fidelidad</b> para habilitar los viajes pagados.</p>
+         <div class="bz-soft p-3 space-y-1">
+            <b>2. Verificación y Pack Bienvenida Híbrido</b>
+            <p class="bz-muted"><b>Pasajeros (primeros 60):</b> Viaje #1 totalmente <b>Gratis ($0.00)</b> + Viajes #2 y #3 a <b>$0.60</b> (Solo Ida). <b>Conductores:</b> completan <b>3 viajes gratis de fidelidad</b> y luego cobran <b>100% neto (0% comisión)</b> en los viajes Promo $0.60 y hasta <b>85% neto</b> subiendo de Bronce a Oro.</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>3. Mapa Estilo Google Maps con Zonas Hexagonales</b>
-            <p class="bz-muted">Todo Acarigua–Araure está cubierto por hexágonos de demanda en tiempo real (Rojo, Amarillo, Azul y Verde). Al colocar tu pin, la app detecta y guarda el nombre exacto de la zona en tu historial.</p>
+            <b>3. Mapa Satelital con Zonas Hexagonales Reales</b>
+            <p class="bz-muted">Todo Acarigua–Araure está cubierto por hexágonos de demanda en tiempo real (Rojo, Amarillo, Azul y Verde). Al colocar tu pin, la app detecta y guarda el nombre real del sector/barrio y sus coordenadas en tu historial.</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
-            <b>4. Tarifas BCV y Botón Ofertar</b>
-            <p class="bz-muted">Todos los precios se muestran en <b>USD y Bolívares BCV</b> (Moto Taxi $0.80, Delivery $1.00, Ida y Vuelta $1.80) y además puedes usar el botón <b>Ofertar</b> para proponer cuánto deseas pagar.</p>
+            <b>4. Medidor por Kilómetro (BCV) y Botón Ofertar</b>
+            <p class="bz-muted">Todos los precios se muestran en <b>USD y Bolívares BCV</b> (Moto Taxi desde $0.80, Delivery desde $1.00, Ida y Vuelta desde $1.60) ajustándose automáticamente por distancia, y puedes usar el botón <b>Ofertar</b> para proponer tu tarifa.</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
             <b>5. Baratazo Copilot, APK Android y Soporte</b>
@@ -2071,9 +2107,9 @@
             <b class="text-sm block">🧍 Funcionamiento del Panel de Cliente</b>
             <p class="bz-muted mt-0.5">Todo lo que incluye tu portal de pasajero verificado:</p>
           </div>
-          <div class="bz-soft p-3 space-y-1">
-            <b>🎟️ Billetera de Viajes Gratis (0/3 → 3/3) y Desbloqueo</b>
-            <p class="bz-muted">Al iniciar tienes <b>3 viajes gratis de Solo Ida</b> con barra de progreso en vivo. Las funciones de <b>Viaje Ida y Vuelta</b> y <b>Moto Delivery</b> se desbloquean automáticamente apenas recargas saldo real.</p>
+         <div class="bz-soft p-3 space-y-1">
+            <b>🎟️ Pack Bienvenida Híbrido y Selección de Billetera</b>
+            <p class="bz-muted">Tu <b>Viaje #1 es Gratis ($0.00)</b> (para los primeros 60 clientes) y tus <b>Viajes #2 y #3 cuestan $0.60</b> (o -$0.20 en rutas largas). Al pedir moto debes elegir tu billetera (<i>Viajes Gratis</i>, <i>Saldo Real</i> o <i>Efectivo</i>). Al terminar tu viaje gratis o recargar, se desbloquean <b>Ida y Vuelta</b> y <b>Delivery</b>.</p>
           </div>
           <div class="bz-soft p-3 space-y-1">
             <b>💳 Recargas Pago Móvil Rápidas ($1, $3, $5, $10)</b>
@@ -2119,9 +2155,9 @@
             <b>🔐 Flujo por Etapas y Código PIN de 4 Dígitos</b>
             <p class="bz-muted">1) Pulsa <b>Ir a Origen</b>. 2) Avisa al cliente al acercarte y solicita su <b>PIN de 4 dígitos</b> para iniciar la ruta al destino. 3) En Ida y Vuelta, avanza al tramo de Retorno y luego toca <b>Finalizar Viaje</b>. Tras validar el PIN, solo tú puedes cancelar en caso de imprevisto.</p>
           </div>
-          <div class="bz-soft p-3 space-y-1">
-            <b>💰 Nómina 80/20, Efectivo, SOS y Top 5</b>
-            <p class="bz-muted">En viajes con <b>Saldo</b> sumas tu <b>80% neto</b> para liquidación diaria por Pago Móvil (el 20% queda a Administración). En viajes en <b>Efectivo</b> cobras completo al cliente y se descuenta solo el 20% de comisión de tu saldo (superar <b>-$10.00</b> suspende la cuenta). Usa <b>🚨 SOS</b> ante accidentes o fallas para que Admin te asista y reasigne la carrera, y consulta tu posición en el <b>Top 5</b> e <b>Historial Dorado/Plata</b>.</p>
+            <div class="bz-soft p-3 space-y-1">
+            <b>💰 Viajes Promo 0%, Niveles (Bronce/Plata/Oro) y Nómina</b>
+            <p class="bz-muted">En carreras con etiqueta <b>🔥 PROMO $0.60</b> cobras el <b>100% neto (0% comisión)</b>: si es en efectivo no se te descuenta nada de tu saldo. En viajes regulares ganas según tu nivel: <b>🥉 Bronce 80%</b>, <b>🥈 Plata 82%</b> (+60 viajes y ≥2.5★) y <b>👑 Oro 85% + prioridad inmediata</b> (+120 viajes, ≥4.5★ y ≥15 comentarios +). Superar <b>-$10.00</b> en efectivo suspende la cuenta.</p>
           </div>
         </div>
 
@@ -2248,9 +2284,13 @@
           <b>2. Permite la instalación</b>
           <p class="bz-muted text-[11px]">Si Android pregunta por Chrome, activa <b>"Permitir desde esta fuente"</b> y vuelve atrás.</p>
         </div>
-        <div class="bz-soft p-2.5 border-l-4 border-amber-500">
-          <b>3. Si aparece aviso de Play Protect</b>
-          <p class="bz-muted text-[11px]">No necesitas pausarlo: solo toca <b>"Más detalles"</b> y luego <b>"Instalar de todas formas"</b>.</p>
+         <div class="bz-soft p-2.5 border-l-4 border-amber-500 space-y-1">
+          <b>3. Si aparece aviso de Google Play Protect</b>
+          <p class="bz-muted text-[11px]">• Si ves <b>"Analizar app"</b>: tócalo, espera 10 segundos y pulsa <b>Instalar</b>.</p>
+          <p class="bz-muted text-[11px]">• Si dice <b>"App bloqueada"</b>: toca <b>"Más detalles"</b> → <b>"Instalar de todas formas"</b>.</p>
+          <button type="button" onclick="closeModal('modal-apk-help'); openPwaSetupModal();" class="w-full mt-1 bg-sky-600 hover:bg-sky-700 text-white py-1.5 rounded-lg font-extrabold text-[10px]">
+            📲 Plan B: Añadir a Pantalla Principal (Sin Play Protect)
+          </button>
         </div>
       </div>
       <div class="flex gap-2 pt-1">
@@ -2538,14 +2578,55 @@ const THEMES = [
 ];
 
 // true = tarifa fija exacta ($0.80 solo ida, $1.80 ida y vuelta, $1.00 delivery). Cambia a false si deseas cobrar km adicionales.
-const USE_FIXED_FARES = true;
+const USE_FIXED_FARES = false;
 
 const SERVICE_RATES = {
-  moto_taxi:       { name: 'Moto Taxi',            vehicle: 'moto', perKm: 0.45, min: 0.80 },
-  moto_ida_vuelta: { name: 'Moto Ida y Vuelta',    vehicle: 'moto', perKm: 0.45, min: 1.80, isRoundTrip: true },
-  moto_delivery:   { name: 'Moto Delivery/Encom.', vehicle: 'moto', perKm: 0.55, min: 1.00 }
+  moto_taxi:       { name: 'Moto Taxi',            vehicle: 'moto', baseKm: 2.0, min: 0.80, midPerKm: 0.25, longPerKm: 0.35 },
+  moto_ida_vuelta: { name: 'Moto Ida y Vuelta',    vehicle: 'moto', baseKm: 2.0, min: 1.60, midPerKm: 0.25, longPerKm: 0.35, isRoundTrip: true, roundDiscount: 0.10 },
+  moto_delivery:   { name: 'Moto Delivery/Encom.', vehicle: 'moto', baseKm: 2.0, min: 1.00, midPerKm: 0.30, longPerKm: 0.40 }
 };
 
+function roundTo5Cents(val) {
+  return +(Math.round(val * 20) / 20).toFixed(2);
+}
+
+function calcSingleLegMeterUsd(km, svc) {
+  const baseKm = svc.baseKm || 2.0;
+  const baseFare = svc.min;
+  if (km <= baseKm) return { total: baseFare, extraKm: 0, extraUsd: 0 };
+  const midKm = Math.min(km, 5.0) - baseKm;
+  const longKm = Math.max(0, km - 5.0);
+  const extraUsd = (midKm * svc.midPerKm) + (longKm * svc.longPerKm);
+  return { total: roundTo5Cents(baseFare + extraUsd), extraKm: +(km - baseKm).toFixed(2), extraUsd: +extraUsd.toFixed(2) };
+}
+
+function computeMeteredFare(svcKey, kmIda, kmVuelta) {
+  const minMoto = Number(state.settings.minMotoFareUsd || 0.80);
+  SERVICE_RATES.moto_taxi.min = minMoto;
+  SERVICE_RATES.moto_ida_vuelta.min = roundTo5Cents(minMoto * 2);
+  const svc = SERVICE_RATES[svcKey] || SERVICE_RATES.moto_taxi;
+
+  let total = svc.min, extraKm = 0, extraUsd = 0, breakdown = `Base $${svc.min.toFixed(2)}`;
+  if (svcKey === 'moto_ida_vuelta') {
+    const leg1 = calcSingleLegMeterUsd(kmIda, SERVICE_RATES.moto_taxi);
+    const leg2 = calcSingleLegMeterUsd(kmVuelta || kmIda, SERVICE_RATES.moto_taxi);
+    total = Math.max(svc.min, roundTo5Cents((leg1.total + leg2.total) * (1 - (svc.roundDiscount || 0.10))));
+    extraKm = +(leg1.extraKm + leg2.extraKm).toFixed(2);
+    extraUsd = +(leg1.extraUsd + leg2.extraUsd).toFixed(2);
+    breakdown = `Ida $${leg1.total.toFixed(2)} + Vuelta $${leg2.total.toFixed(2)} (-10%)`;
+  } else {
+    const leg = calcSingleLegMeterUsd(kmIda, svc);
+    total = leg.total; extraKm = leg.extraKm; extraUsd = leg.extraUsd;
+    breakdown = extraKm > 0 ? `Base $${svc.min.toFixed(2)} + ${extraKm} km extra ($${extraUsd.toFixed(2)})` : `Tarifa base (≤ ${svc.baseKm} km)`;
+  }
+
+  const totalKm = +(kmIda + (svcKey === 'moto_ida_vuelta' ? kmVuelta : 0)).toFixed(2);
+  let rangeLabel = '🟢 Tramo Corto (Tarifa Base)', rangeColor = 'bg-emerald-400';
+  let rangePct = Math.min(35, Math.max(15, Math.round((totalKm / 2) * 35)));
+  if (totalKm > 5.0) { rangeLabel = '🔴 Tramo Largo (+5 km · Tarifa justa)'; rangeColor = 'bg-amber-400'; rangePct = Math.min(100, Math.round((totalKm / 10) * 100)); }
+  else if (totalKm > 2.0) { rangeLabel = '🟡 Tramo Medio (2 – 5 km)'; rangeColor = 'bg-sky-400'; rangePct = Math.min(72, Math.round((totalKm / 6) * 100)); }
+  return { total, extraKm, extraUsd, breakdown, rangeLabel, rangeColor, rangePct };
+}
 // Catálogo de Barrios, Urbanizaciones, Plazas y Locales de Acarigua - Araure
 const ACARIGUA_ARAURE_PLACES = {
   'Plazas, Centros Comerciales y Puntos Clave': [
@@ -2563,6 +2644,7 @@ const ACARIGUA_ARAURE_PLACES = {
     { name: 'Estadio José Antonio Páez / Parque Musiú Carmelo', lat: 9.5605, lng: -69.2065 },
     { name: 'Parque Curpa (Acarigua)', lat: 9.5505, lng: -69.1755 },
     { name: 'Mercado Municipal de Acarigua', lat: 9.5535, lng: -69.1932 },
+    { name: 'Monumento / Redoma La Espiga (Araure)', lat: 9.5636, lng: -69.2224 },
     { name: 'Av. Eduardo Chollet / Redoma Araure', lat: 9.5622, lng: -69.2165 },
     { name: 'Av. Páez / Av. Libertador (Acarigua)', lat: 9.5560, lng: -69.1988 },
     { name: 'Av. 13 de Junio / Av. Las Lágrimas', lat: 9.5585, lng: -69.2095 }
@@ -2602,7 +2684,8 @@ const ACARIGUA_ARAURE_PLACES = {
     { name: 'Barrio Reja de Guanare', lat: 9.5498, lng: -69.2045 },
     { name: 'Barrio Paraguay / Bello Monte', lat: 9.5468, lng: -69.2080 },
     { name: 'Barrio Bella Vista / 13 de Junio', lat: 9.5575, lng: -69.2078 },
-    { name: 'Barrio El Palito / Ajuro', lat: 9.5538, lng: -69.1865 },
+    { name: 'Sector El Palito (Acarigua)', lat: 9.5542, lng: -69.1862 },
+    { name: 'Sector Ajuro (Acarigua)', lat: 9.5526, lng: -69.1880 },
     { name: 'Barrio Colombia / Simón Bolívar', lat: 9.5440, lng: -69.2010 },
     { name: 'Zona Industrial de Acarigua', lat: 9.5380, lng: -69.1790 }
   ]
@@ -2722,43 +2805,44 @@ function drawAnimatedRoute(mapKey, mapObj, latlngs, mainColor = '#f59e0b') {
     totalDist += d;
   }
 
-  const arrowCount = Math.min(10, Math.max(3, Math.floor(totalDist / 260)));
-  const stepDist = totalDist / (arrowCount + 1);
-  let nextMark = stepDist;
-  let acc = 0;
-  let idx = 0;
+ if (totalDist > 2) {
+    const arrowCount = Math.min(12, Math.max(3, Math.floor(totalDist / 200)));
+    const stepDist = totalDist / (arrowCount + 1);
+    let nextMark = stepDist;
+    let acc = 0;
+    let idx = 0;
 
-  for (let i = 0; i < latlngs.length - 1 && idx < arrowCount; i++) {
-    const d = segDists[i];
-    const a = L.latLng(latlngs[i]);
-    const b = L.latLng(latlngs[i + 1]);
+    for (let i = 0; i < latlngs.length - 1 && idx < arrowCount; i++) {
+      const d = segDists[i];
+      const a = L.latLng(latlngs[i]);
+      const b = L.latLng(latlngs[i + 1]);
 
-    while (acc + d >= nextMark && idx < arrowCount) {
-      const ratio = d > 0 ? (nextMark - acc) / d : 0;
-      const lat = a.lat + (b.lat - a.lat) * ratio;
-      const lng = a.lng + (b.lng - a.lng) * ratio;
+      while (acc + d >= nextMark && idx < arrowCount) {
+        const ratio = d > 0 ? (nextMark - acc) / d : 0;
+        const lat = a.lat + (b.lat - a.lat) * ratio;
+        const lng = a.lng + (b.lng - a.lng) * ratio;
 
-      // Ángulo exacto hacia el siguiente punto de la calle
-      const dy = b.lat - a.lat;
-      const dx = (b.lng - a.lng) * Math.cos(lat * Math.PI / 180);
-      const angleDeg = (Math.atan2(dx, dy) * 180) / Math.PI;
-      const delay = ((idx % 5) * 0.18).toFixed(2);
+        const dy = b.lat - a.lat;
+        const dx = (b.lng - a.lng) * Math.cos(lat * Math.PI / 180);
+        const angleDeg = (Math.atan2(dx, dy) * 180) / Math.PI;
+        const delay = ((idx % 5) * 0.18).toFixed(2);
 
-      const arrowIcon = L.divIcon({
-        className: '',
-        iconSize: [22, 22],
-        iconAnchor: [11, 11],
-        html: `<div class="nav-chevron-badge" style="animation-delay:${delay}s;">
-          <svg width="13" height="13" viewBox="0 0 24 24" style="transform:rotate(${angleDeg.toFixed(1)}deg);">
-            <path d="M12 3 L20 19 L12 15 L4 19 Z" fill="#fbbf24"/>
-          </svg>
-        </div>`
-      });
-      L.marker([lat, lng], { icon: arrowIcon, interactive: false, zIndexOffset: 500 }).addTo(grp);
-      idx++;
-      nextMark += stepDist;
+        const arrowIcon = L.divIcon({
+          className: '',
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+          html: `<div class="nav-chevron-badge" style="animation-delay:${delay}s;">
+            <svg width="14" height="14" viewBox="0 0 24 24" style="transform:rotate(${angleDeg.toFixed(1)}deg);">
+              <path d="M12 3 L20 19 L12 15 L4 19 Z" fill="#fbbf24"/>
+            </svg>
+          </div>`
+        });
+        L.marker([lat, lng], { icon: arrowIcon, interactive: false, zIndexOffset: 750 }).addTo(grp);
+        idx++;
+        nextMark += stepDist;
+      }
+      acc += d;
     }
-    acc += d;
   }
 
   return mainLine;
@@ -2998,7 +3082,7 @@ function updateApkBannerVisibility() {
 // Opcional: si subes la APK en GitHub Releases (repo público), pega aquí su URL directa; si está junto a index.html déjalo en ''
 // IMPORTANTE: Sube este número (1, 2, 3...) cada vez que compiles una APK nueva en GitHub Actions
 
- const APP_APK_BUILD = 1;
+ const APP_APK_BUILD = 2;
 const APK_DIRECT_URL = 'https://github.com/lucenawilmer325-png/baratazo-app/releases/download/v1.0/baratazo.apk';
 
 async function downloadBaratazoApk(event) {
@@ -3467,43 +3551,72 @@ document.addEventListener('deviceready', () => {
 // =========================================================
 // REPUTACIÓN REAL ACUMULADA (SIN 5 ESTRELLAS AL INICIO)
 // =========================================================
-function getPersonStats(role, id, fallbackRec = null) {
-  const isDrv = role === 'driver';
-  const myTrips = state.trips.filter(t => isDrv ? t.driverId === id : t.userId === id);
-  const completed = myTrips.filter(t => t.status === 'COMPLETED');
-  const ratedTrips = completed.filter(t => isDrv ? (t.rated && t.ratingGiven > 0) : (t.driverRated && t.userRatingGiven > 0));
+const TIER_RULES = {
+  bronze: { key: 'bronze', name: 'Nivel Bronce', icon: '🥉', commissionRate: 0.20, driverNetPct: 80, priorityDelaySec: 8, ringClass: 'tier-ring-bronze', sealClass: 'tier-seal-bronze' },
+  silver: { key: 'silver', name: 'Nivel Plata',  icon: '🥈', commissionRate: 0.18, driverNetPct: 82, priorityDelaySec: 4, ringClass: 'tier-ring-silver', sealClass: 'tier-seal-silver' },
+  gold:   { key: 'gold',   name: 'Nivel Oro',    icon: '👑', commissionRate: 0.15, driverNetPct: 85, priorityDelaySec: 0, ringClass: 'tier-ring-gold',   sealClass: 'tier-seal-gold' }
+};
 
-  let ratingAvg = 0;
-  if (ratedTrips.length > 0) {
-    const sum = ratedTrips.reduce((s, t) => s + Number(isDrv ? t.ratingGiven : t.userRatingGiven), 0);
-    ratingAvg = +(sum / ratedTrips.length).toFixed(2);
-  } else if (fallbackRec && Number(fallbackRec.ratingCount || 0) > 0) {
-    ratingAvg = Number(fallbackRec.rating || 0);
-  }
-
-  const totalTrips = Math.max(myTrips.length, Number(fallbackRec?.totalTrips || 0));
-  const completedTrips = Math.max(completed.length, Number(fallbackRec?.completedTrips || 0));
-
-  let level = 'Nuevo (Sin calificaciones)';
-  let levelCls = 'bg-slate-200 text-slate-700';
-  if (ratedTrips.length > 0) {
-    if (ratingAvg >= 4.7 && completedTrips >= 10) { level = '🏆 Top Reputación'; levelCls = 'bg-amber-100 text-amber-900'; }
-    else if (ratingAvg >= 4.3 && completedTrips >= 3) { level = '⭐ Muy Confiable'; levelCls = 'bg-emerald-100 text-emerald-800'; }
-    else if (ratingAvg >= 3.5) { level = '👍 En Crecimiento'; levelCls = 'bg-sky-100 text-sky-800'; }
-    else { level = '⚠️ Reputación Baja'; levelCls = 'bg-red-100 text-red-700'; }
-  }
-
-  return {
-    totalTrips,
-    completedTrips,
-    ratedCount: ratedTrips.length,
-    ratingAvg,
-    ratingLabel: ratedTrips.length > 0 ? `★ ${ratingAvg.toFixed(1)} (${ratedTrips.length})` : 'Nuevo · Sin estrellas',
-    level,
-    levelCls
-  };
+function renderAvatarWithTierFrame(photoUrl, tierKey, sizeCls = 'w-14 h-14', fallbackIcon = 'user') {
+  const cfg = TIER_RULES[tierKey] || TIER_RULES.bronze;
+  return `<div class="${cfg.ringClass} shrink-0 inline-flex items-center justify-center"><div class="${sizeCls} rounded-full overflow-hidden bg-slate-200 flex items-center justify-center">${photoUrl ? `<img src="${photoUrl}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : `<i data-lucide="${fallbackIcon}" class="w-6 h-6 text-slate-500"></i>`}</div></div>`;
 }
 
+function getPersonStats(role, id, fallbackRec = null) {
+  const isDrv = role === 'driver';
+  const myTrips = (state.trips || []).filter(t => isDrv ? t.driverId === id : t.userId === id);
+  const completed = myTrips.filter(t => t.status === 'COMPLETED');
+  const ratedTrips = completed.filter(t => isDrv ? (t.rated && t.ratingGiven > 0) : (t.driverRated && t.userRatingGiven > 0));
+  const cancelledInMem = myTrips.filter(t => t.status === 'CANCELLED' && t.cancelledBy === (isDrv ? 'DRIVER' : 'USER')).length;
+  const posCommentsInMem = ratedTrips.filter(t => {
+    const sc = Number(isDrv ? t.ratingGiven : t.userRatingGiven);
+    const cm = String(isDrv ? (t.ratingComment || '') : (t.driverRatingComment || '')).trim();
+    return sc >= 4 && cm.length >= 4;
+  }).length;
+
+  const completedTrips = Math.max(completed.length, Number(fallbackRec?.completedTrips || fallbackRec?.totalTrips || 0));
+  const totalTrips = Math.max(myTrips.length, completedTrips, Number(fallbackRec?.totalTrips || 0));
+  const cancelledCount = Math.max(cancelledInMem, Number(fallbackRec?.cancelledCount || 0));
+  const positiveComments = Math.max(posCommentsInMem, Number(fallbackRec?.positiveCommentsCount || 0));
+  const denomAcc = completedTrips + cancelledCount;
+  const acceptanceRate = denomAcc > 0 ? Math.round((completedTrips / denomAcc) * 100) : 100;
+
+  const docRatingCount = Number(fallbackRec?.ratingCount || 0);
+  const docRatingSum = Number(fallbackRec?.ratingSum || 0);
+  let rawAvg = 0, ratedCount = ratedTrips.length;
+  if (docRatingCount > ratedTrips.length && docRatingSum > 0) {
+    rawAvg = +(docRatingSum / docRatingCount).toFixed(2);
+    ratedCount = docRatingCount;
+  } else if (ratedTrips.length > 0) {
+    rawAvg = +(ratedTrips.reduce((s, t) => s + Number(isDrv ? t.ratingGiven : t.userRatingGiven), 0) / ratedTrips.length).toFixed(2);
+  }
+
+  let earnedStars = 0;
+  if (completedTrips > 0) {
+    const qualityFactor = rawAvg > 0 ? (rawAvg / 5) : 0.72;
+    const acceptFactor = 0.60 + 0.40 * (acceptanceRate / 100);
+    const volumeProgress = Math.min(1, completedTrips / 110);
+    const commentBonus = Math.min(0.40, positiveComments * 0.02);
+    earnedStars = +Math.min(5.0, (4.60 * volumeProgress * qualityFactor * acceptFactor) + commentBonus).toFixed(2);
+  }
+
+  let tier = TIER_RULES.bronze;
+  if (completedTrips >= 120 && earnedStars >= 4.5 && acceptanceRate >= 90 && positiveComments >= 15) tier = TIER_RULES.gold;
+  else if (completedTrips >= 60 && earnedStars >= 2.5 && acceptanceRate >= 80) tier = TIER_RULES.silver;
+
+  let nextTierHint = '🏆 Nivel máximo alcanzado: Prioridad #1 y 15% comisión.';
+  if (tier.key === 'bronze') nextTierHint = `Para Nivel Plata (18% com.): faltan ${Math.max(0, 60 - completedTrips)} viaje(s), ≥ 2.5★ y ≥ 80% aceptación.`;
+  else if (tier.key === 'silver') nextTierHint = `Para Nivel Oro (15% com.): faltan ${Math.max(0, 120 - completedTrips)} viaje(s), ${Math.max(0, 15 - positiveComments)} comentario(s) positivos y ≥ 90% aceptación.`;
+
+  return {
+    totalTrips, completedTrips, cancelledCount, acceptanceRate, positiveComments,
+    ratedCount, rawAvg, ratingAvg: earnedStars, earnedStars,
+    ratingLabel: `★ ${earnedStars.toFixed(1)} / 5.0`,
+    tier, tierKey: tier.key,
+    commissionRate: tier.commissionRate, driverNetPct: tier.driverNetPct, priorityDelaySec: tier.priorityDelaySec,
+    nextTierHint, level: `${tier.icon} ${tier.name}`, levelCls: tier.sealClass
+  };
+}
 function getVerifiedBadgeHtml() {
   return `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold bg-sky-500 text-white px-2 py-0.5 rounded-full shadow-sm"><i data-lucide="badge-check" class="w-3 h-3"></i> Verificado</span>`;
 }
@@ -3558,9 +3671,7 @@ function renderCounterpartCard(viewerRole, trip) {
     return `
       <div class="bz-soft p-3 space-y-2.5 border-2 border-amber-400/60">
         <div class="flex items-center gap-3">
-          <div class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-amber-400 bg-slate-200 shrink-0 flex items-center justify-center">
-            ${avatar ? `<img src="${avatar}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : `<i data-lucide="user" class="w-7 h-7 text-slate-500"></i>`}
-          </div>
+          ${renderAvatarWithTierFrame(avatar, stats.tierKey, 'w-14 h-14', 'user')}
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
               <b class="text-sm truncate">${trip.driverName || drv.name || 'Conductor'}</b>
@@ -3605,9 +3716,7 @@ function renderCounterpartCard(viewerRole, trip) {
     return `
       <div class="bz-soft p-3 space-y-2.5 border-2 border-emerald-500/50">
         <div class="flex items-center gap-3">
-          <div class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-emerald-500 bg-slate-200 shrink-0 flex items-center justify-center">
-            ${avatar ? `<img src="${avatar}" class="w-full h-full object-cover" />` : `<i data-lucide="user" class="w-7 h-7 text-slate-500"></i>`}
-          </div>
+         ${renderAvatarWithTierFrame(avatar, stats.tierKey, 'w-14 h-14', 'user')}
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
               <b class="text-sm truncate">${trip.userName}</b>
@@ -4000,37 +4109,77 @@ function syncDriverPoolListener(shouldListen) {
   }
 }
 
-// Carga Top 5 Mejores Conductores con caché de 30 minutos + límite de 40 documentos
+// Carga Top 5 Mejores Conductores (caché localStorage 30 min + animación de 5s al pulsar Actualizar)
+let top5Loading = false;
+
 async function refreshTop5Drivers(force = false) {
-  if (!USE_FIREBASE) {
-    if (session?.role === 'driver') renderDriverTop5(getMe());
-    return;
+  if (top5Loading) return;
+  const listEl = document.getElementById('d-top5-list');
+  const btnEl = document.getElementById('btn-refresh-top5');
+
+  if (force) {
+    top5Loading = true;
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerHTML = '<span class="w-3 h-3 border-2 border-amber-400 border-t-transparent rounded-full animate-spin inline-block"></span> Cargando...';
+    }
+    if (listEl) {
+      listEl.innerHTML = `
+        <div class="py-7 flex flex-col items-center justify-center gap-3 text-center">
+          <div class="bz-loader-ring">
+            <div class="bz-loader-core">
+              <i data-lucide="trophy" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="space-y-0.5">
+            <p class="text-xs font-extrabold text-amber-400">Actualizando Top 5 Conductores...</p>
+            <p class="text-[10px] bz-muted">Calculando calificaciones y viajes completados</p>
+          </div>
+        </div>`;
+      refreshIcons();
+    }
   }
-  const cached = !force ? LocalCache.get('top5_drivers', 30 * 60 * 1000) : null;
-  if (cached) {
-    state.topDriversCache = cached;
-    if (session?.role === 'driver') renderDriverTop5(getMe());
-    return;
+
+  const wait5s = force ? new Promise(r => setTimeout(r, 5000)) : Promise.resolve();
+
+  const fetchJob = (async () => {
+    if (!USE_FIREBASE) return;
+    const cached = !force ? LocalCache.get('top5_drivers', 30 * 60 * 1000) : null;
+    if (cached) {
+      state.topDriversCache = cached;
+      return;
+    }
+    try {
+      const snap = await fsDb.collection('drivers').where('status', '==', 'VERIFICADO').limit(40).get();
+      const list = snap.docs.map(d => {
+        const x = d.data();
+        return {
+          id: d.id,
+          name: x.name || 'Conductor',
+          plate: x.plate || '--',
+          brandModel: x.brandModel || 'Moto',
+          avatarPhoto: x.avatarPhoto || x.selfiePhoto || '',
+          rating: Number(x.rating || 0),
+          totalTrips: Number(x.totalTrips || 0),
+          tripsToday: Number(x.tripsToday || 0)
+        };
+      });
+      LocalCache.set('top5_drivers', list);
+      state.topDriversCache = list;
+    } catch (e) {
+      console.warn('Top 5 cache fallback:', e.message);
+    }
+  })();
+
+  await Promise.all([fetchJob, wait5s]);
+
+  top5Loading = false;
+  if (btnEl) {
+    btnEl.disabled = false;
+    btnEl.innerHTML = '<i data-lucide="refresh-cw" class="w-3 h-3 text-amber-500"></i> Actualizar';
   }
-  try {
-    const snap = await fsDb.collection('drivers').where('status', '==', 'VERIFICADO').limit(40).get();
-    const list = snap.docs.map(d => {
-      const x = d.data();
-      return {
-        id: d.id,
-        name: x.name || 'Conductor',
-        plate: x.plate || '--',
-        brandModel: x.brandModel || 'Moto',
-        avatarPhoto: x.avatarPhoto || x.selfiePhoto || '',
-        rating: Number(x.rating || 0),
-        totalTrips: Number(x.totalTrips || 0),
-        tripsToday: Number(x.tripsToday || 0)
-      };
-    });
-    LocalCache.set('top5_drivers', list);
-    state.topDriversCache = list;
-    if (session?.role === 'driver') renderDriverTop5(getMe());
-  } catch (e) { console.warn('Top 5 cache fallback:', e.message); }
+  if (session?.role === 'driver') renderDriverTop5(getMe());
+  refreshIcons();
 }
 
 let liveActivePromos = null;
@@ -4772,8 +4921,12 @@ async function registerClient() {
       selfiePhoto: uploadedUrls['u-avatar'] || '',
       idPhoto: uploadedUrls['u-id'] || '',
       referredBy: validRef,
-      welcomeFreeTrips: 3,
-      welcomeFreeTripsGranted: true,
+     welcomeFreeTrips: 1,
+      welcomeFreeTripsTotal: 1,
+      welcomeFreeTripsUsed: 0,
+      welcomePromoTrips: 2,
+      welcomePromoTripsUsed: 0,
+      welcomeFreeTripsGranted: false,
       freeReferralTrips: 0,
       termsAccepted: true,
       termsAcceptedAt: new Date().toISOString(),
@@ -5088,6 +5241,7 @@ function renderCurrentActiveTab(role, me) {
 // TOP 5 MEJORES CONDUCTORES (VISIBLE EN EL PANEL CONDUCTOR)
 // =========================================================
 function renderDriverTop5(me) {
+  if (top5Loading) return;
   const listEl = document.getElementById('d-top5-list');
   const rankEl = document.getElementById('d-top5-my-rank');
   if (!listEl || !me) return;
@@ -5324,19 +5478,19 @@ function renderProfileView(role, me) {
 
   container.innerHTML = `
     <div class="bz-card p-5 text-center space-y-3">
-      <div class="relative w-24 h-24 mx-auto">
-        <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-amber-400 bz-soft flex items-center justify-center">
-          ${photo ? `<img src="${photo}" class="w-full h-full object-cover" />` : `<i data-lucide="user" class="w-10 h-10 bz-muted"></i>`}
-        </div>
-        <label class="absolute bottom-0 right-0 w-8 h-8 rounded-full bz-btn-primary shadow flex items-center justify-center cursor-pointer" title="Cambiar foto de perfil">
-          <i data-lucide="camera" class="w-4 h-4"></i>
-          <input type="file" accept="image/*" capture="user" class="hidden" onchange="updateProfileAvatar(this)" />
-        </label>
-      </div>
+    ${(() => {
+        const stTop = getPersonStats(role, me.id, me);
+        return `<div class="relative w-28 h-28 mx-auto flex items-center justify-center">
+          ${renderAvatarWithTierFrame(photo, stTop.tierKey, 'w-24 h-24', 'user')}
+          <label class="absolute bottom-1 right-1 w-8 h-8 rounded-full bz-btn-primary shadow flex items-center justify-center cursor-pointer" title="Cambiar foto de perfil">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <input type="file" accept="image/*" capture="user" class="hidden" onchange="updateProfileAvatar(this)" />
+          </label>
+        </div>`;
+      })()}
       <div>
         <div class="flex items-center justify-center gap-1.5">
-          <h2 class="font-extrabold text-base">${me.name}</h2>
-          ${me.status === 'VERIFICADO' ? getVerifiedBadgeHtml() : ''}
+          <h2 class="font-extrabold text-base">${me.name}</h2>${me.status === 'VERIFICADO' ? getVerifiedBadgeHtml() : ''}
         </div>
         <p class="text-xs bz-muted mt-0.5">${me.email || ''} · ${me.cedula} · ${me.phone}</p>
         ${(() => {
@@ -5355,6 +5509,13 @@ function renderProfileView(role, me) {
                 <span class="block text-[10px] bz-muted font-bold uppercase">Viajes Completados</span>
                 <b class="text-lg text-emerald-600">${st.completedTrips}</b>
               </div>
+            </div>
+            <div class="bz-soft p-2.5 mt-2 text-left text-[11px] space-y-1">
+              <div class="flex justify-between font-bold">
+                <span>Aceptación: <b>${st.acceptanceRate}%</b> · Comentarios +: <b>${st.positiveComments}</b></span>
+                ${role === 'driver' ? `<span class="text-emerald-400">Comisión: ${Math.round(st.commissionRate * 100)}%</span>` : ''}
+              </div>
+              <div class="text-[10px] bz-muted">${st.nextTierHint}</div>
             </div>`;
         })()}
       </div>
@@ -5549,21 +5710,34 @@ let routeInputMode = 'pin';     // 'pin' | 'manual'
 let activePinTarget = 'origin'; // 'origin' | 'dest' | 'return'
 
 function getUserFreeTripsStats(me) {
-  const total = 3;
-  if (!me) return { total, used: 0, remaining: 0, pct: 0 };
+  if (!me) return { total: 1, used: 0, remaining: 0, promoTotal: 2, promoUsed: 0, promoRemaining: 0, packTotal: 3, packUsed: 0, pct: 0 };
+  const total = Number(me.welcomeFreeTripsTotal ?? (Number(me.welcomeFreeTrips || 0) > 1 ? 1 : Number(me.welcomeFreeTrips ?? 1)));
   const completedFreeInTrips = (state.trips || []).filter(t =>
-    t.userId === me.id &&
-    t.status === 'COMPLETED' &&
-    (t.isWelcomeFreeTrip || t.paymentMethod === 'FREE_WELCOME')
+    t.userId === me.id && t.status === 'COMPLETED' && (t.isWelcomeFreeTrip || t.paymentMethod === 'FREE_WELCOME')
   ).length;
-  const usedFromDoc = Number(me.welcomeFreeTripsUsed || 0);
-  const used = Math.min(total, Math.max(usedFromDoc, completedFreeInTrips));
-  const docRemaining = (me.welcomeFreeTrips !== undefined && me.welcomeFreeTrips !== null)
+  const used = Math.min(total, Math.max(Number(me.welcomeFreeTripsUsed || 0), completedFreeInTrips));
+  const docRem = (me.welcomeFreeTrips !== undefined && me.welcomeFreeTrips !== null)
     ? Math.max(0, Number(me.welcomeFreeTrips))
     : Math.max(0, total - used);
-  const remaining = Math.max(0, Math.min(docRemaining, total - used));
-  const pct = Math.min(100, Math.round((used / total) * 100));
-  return { total, used, remaining, pct };
+  const remaining = Math.max(0, Math.min(docRem, Math.max(0, total - used)));
+
+  const promoTotal = 2;
+  const completedPromoInTrips = (state.trips || []).filter(t =>
+    t.userId === me.id &&
+    t.status === 'COMPLETED' &&
+    (t.isWelcomePromoTrip || String(t.promoApplied || '').includes('Promo $0.60'))
+  ).length;
+  const docPromoUsed = Number(me.welcomePromoTripsUsed || 0);
+  const docPromoRem = (me.welcomePromoTrips !== undefined && me.welcomePromoTrips !== null)
+    ? Math.max(0, Number(me.welcomePromoTrips))
+    : Math.max(0, promoTotal - docPromoUsed);
+  const promoUsed = Math.min(promoTotal, Math.max(docPromoUsed, completedPromoInTrips, promoTotal - docPromoRem));
+  const promoRemaining = Math.max(0, promoTotal - promoUsed);
+
+  const packTotal = Math.max(1, total + promoTotal);
+  const packUsed = used + promoUsed;
+  const pct = Math.min(100, Math.round((packUsed / packTotal) * 100));
+  return { total, used, remaining, promoTotal, promoUsed, promoRemaining, packTotal, packUsed, pct };
 }
 
 function getUserFreeTripsCount(me) {
@@ -5685,51 +5859,101 @@ function useOriginAsReturnPin() {
 let selectedOriginZoneName = '';
 let selectedDestZoneName = '';
 let selectedReturnZoneName = '';
+let pinGeoPending = { origin: null, dest: null, return: null };
+
+function updatePinResolvedSummary() {
+  const box = document.getElementById('pin-resolved-summary');
+  if (!box) return;
+  const rows = [];
+  if (originLatLng) {
+    rows.push(`<div><b class="text-emerald-400">🟢 Origen:</b> ${selectedOriginZoneName || 'Detectando...'} <span class="font-mono text-[9px] bz-muted">(${originLatLng.lat.toFixed(5)}, ${originLatLng.lng.toFixed(5)})</span></div>`);
+  }
+  if (destLatLng) {
+    rows.push(`<div><b class="text-red-400">🔴 Destino:</b> ${selectedDestZoneName || 'Detectando...'} <span class="font-mono text-[9px] bz-muted">(${destLatLng.lat.toFixed(5)}, ${destLatLng.lng.toFixed(5)})</span></div>`);
+  }
+  if (returnLatLng && document.getElementById('req-service')?.value === 'moto_ida_vuelta') {
+    rows.push(`<div><b class="text-indigo-400">🔵 Retorno:</b> ${selectedReturnZoneName || 'Detectando...'} <span class="font-mono text-[9px] bz-muted">(${returnLatLng.lat.toFixed(5)}, ${returnLatLng.lng.toFixed(5)})</span></div>`);
+  }
+  box.classList.toggle('hidden', rows.length === 0);
+  box.innerHTML = rows.join('');
+}
+
+function resolvePinRealAddress(which, latlng, markerRef, prefixHtml) {
+  const reqLat = latlng.lat, reqLng = latlng.lng;
+  const p = RealGeoResolver.resolve(reqLat, reqLng).then(realName => {
+    const cur = which === 'origin' ? originLatLng : (which === 'dest' ? destLatLng : returnLatLng);
+    if (!cur || Math.abs(cur.lat - reqLat) > 0.0001 || Math.abs(cur.lng - reqLng) > 0.0001) return realName;
+    if (which === 'origin') selectedOriginZoneName = realName;
+    else if (which === 'dest') selectedDestZoneName = realName;
+    else selectedReturnZoneName = realName;
+
+    if (markerRef) {
+      markerRef.setPopupContent(`${prefixHtml} ${realName}<br><small>${reqLat.toFixed(5)}, ${reqLng.toFixed(5)}</small>`);
+    }
+    updatePinResolvedSummary();
+    return realName;
+  }).catch(() => resolveZoneNameByCoords(reqLat, reqLng));
+
+  pinGeoPending[which] = p;
+  return p;
+}
 
 function placeOriginMarker(latlng, label) {
   originLatLng = latlng;
-  const detectedZone = resolveZoneNameByCoords(latlng.lat, latlng.lng);
-  selectedOriginZoneName = (label && !label.startsWith('Pin ')) ? label : detectedZone;
+  const isManualNamed = label && !label.startsWith('Pin ') && !label.includes('Mi Ubicación Actual');
+  selectedOriginZoneName = isManualNamed ? label : resolveZoneNameByCoords(latlng.lat, latlng.lng);
   if (originMarker) userMap.removeLayer(originMarker);
   originMarker = L.marker(originLatLng, { icon: getPersonMapIcon(), draggable: true })
     .addTo(userMap)
-    .bindPopup(`<b>1. Origen:</b> ${selectedOriginZoneName}`);
+    .bindPopup(`<b>1. Origen:</b> ${selectedOriginZoneName}<br><small>${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}</small>`);
+  updatePinResolvedSummary();
+  if (!isManualNamed) resolvePinRealAddress('origin', originLatLng, originMarker, '<b>1. Origen:</b>');
+
   originMarker.on('dragend', () => {
     originLatLng = originMarker.getLatLng();
     selectedOriginZoneName = resolveZoneNameByCoords(originLatLng.lat, originLatLng.lng);
-    originMarker.setPopupContent(`<b>1. Origen:</b> ${selectedOriginZoneName}`);
+    updatePinResolvedSummary();
+    resolvePinRealAddress('origin', originLatLng, originMarker, '<b>1. Origen:</b>');
     if (hasRequiredRoutePoints()) computeRoadRoute();
   });
 }
 
 function placeDestMarker(latlng, label) {
   destLatLng = latlng;
-  const detectedZone = resolveZoneNameByCoords(latlng.lat, latlng.lng);
-  selectedDestZoneName = (label && !label.startsWith('Pin ')) ? label : detectedZone;
+  const isManualNamed = label && !label.startsWith('Pin ');
+  selectedDestZoneName = isManualNamed ? label : resolveZoneNameByCoords(latlng.lat, latlng.lng);
   if (destMarker) userMap.removeLayer(destMarker);
   destMarker = L.marker(destLatLng, { icon: getDestMapIcon(), draggable: true })
     .addTo(userMap)
-    .bindPopup(`<b>2. Destino:</b> ${selectedDestZoneName}`);
+    .bindPopup(`<b>2. Destino:</b> ${selectedDestZoneName}<br><small>${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}</small>`);
+  updatePinResolvedSummary();
+  if (!isManualNamed) resolvePinRealAddress('dest', destLatLng, destMarker, '<b>2. Destino:</b>');
+
   destMarker.on('dragend', () => {
     destLatLng = destMarker.getLatLng();
     selectedDestZoneName = resolveZoneNameByCoords(destLatLng.lat, destLatLng.lng);
-    destMarker.setPopupContent(`<b>2. Destino:</b> ${selectedDestZoneName}`);
+    updatePinResolvedSummary();
+    resolvePinRealAddress('dest', destLatLng, destMarker, '<b>2. Destino:</b>');
     if (hasRequiredRoutePoints()) computeRoadRoute();
   });
 }
 
 function placeReturnMarker(latlng, label) {
   returnLatLng = latlng;
-  const detectedZone = resolveZoneNameByCoords(latlng.lat, latlng.lng);
-  selectedReturnZoneName = (label && !label.startsWith('Pin ')) ? label : detectedZone;
+  const isManualNamed = label && !label.startsWith('Pin ') && !label.includes('mismo punto');
+  selectedReturnZoneName = isManualNamed ? label : resolveZoneNameByCoords(latlng.lat, latlng.lng);
   if (returnMarker) userMap.removeLayer(returnMarker);
   returnMarker = L.marker(returnLatLng, { icon: getReturnMapIcon(), draggable: true })
     .addTo(userMap)
-    .bindPopup(`<b>3. Retorno:</b> ${selectedReturnZoneName}`);
+    .bindPopup(`<b>3. Retorno:</b> ${selectedReturnZoneName}<br><small>${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}</small>`);
+  updatePinResolvedSummary();
+  if (!isManualNamed) resolvePinRealAddress('return', returnLatLng, returnMarker, '<b>3. Retorno:</b>');
+
   returnMarker.on('dragend', () => {
     returnLatLng = returnMarker.getLatLng();
     selectedReturnZoneName = resolveZoneNameByCoords(returnLatLng.lat, returnLatLng.lng);
-    returnMarker.setPopupContent(`<b>3. Retorno:</b> ${selectedReturnZoneName}`);
+    updatePinResolvedSummary();
+    resolvePinRealAddress('return', returnLatLng, returnMarker, '<b>3. Retorno:</b>');
     if (hasRequiredRoutePoints()) computeRoadRoute();
   });
 }
@@ -5816,59 +6040,41 @@ function onSelectPlaceChange(which) {
 // MAPA ESTILO GOOGLE MAPS + HEXÁGONOS DE DEMANDA + ZONAS ACARIGUA-ARAURE
 // =========================================================
 function addGoogleBaseLayer(mapObj, withLayerSwitch = true) {
+  const esriSatFallback = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    { attribution: '© Esri Satélite', maxZoom: 19 }
+  );
   const layers = {
-    '🗺️ Calles': L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-      attribution: '© Google Maps',
-      maxZoom: 20
-    }),
-    '🛰️ Satélite': L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-      attribution: '© Google Satélite',
-      maxZoom: 20
-    }),
-    '🌙 Modo Oscuro': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '© CartoDB Oscuro',
-      maxZoom: 20
-    }),
-    '☀️ Modo Claro': L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '© CartoDB Claro',
-      maxZoom: 20
-    }),
-    '🌐 Clásico (OSM)': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap',
-      maxZoom: 19
-    })
+    '🛰️ Satélite': L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { attribution: '© Satélite Híbrido', maxZoom: 20 }),
+    '🗺️ Calles': L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { attribution: '© Calles', maxZoom: 20 }),
+    '🌙 Modo Oscuro': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '© CartoDB Oscuro', maxZoom: 20 }),
+    '☀️ Modo Claro': L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '© CartoDB Claro', maxZoom: 20 }),
+    '🌐 Clásico (OSM)': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 })
   };
 
-  const savedKey = localStorage.getItem('bz_map_layer');
-  const initialKey = (savedKey && layers[savedKey]) ? savedKey : '🗺️ Calles';
+  const savedKey = localStorage.getItem('bz_map_layer_v2');
+  const initialKey = (savedKey && layers[savedKey]) ? savedKey : '🛰️ Satélite';
   layers[initialKey].addTo(mapObj);
 
-  // Respaldo automático a OpenStreetMap si Google rechaza mosaicos
-  let tileErrCount = 0;
-  let fallbackActive = false;
-  layers['🗺️ Calles'].on('tileerror', () => {
-    tileErrCount++;
-    if (tileErrCount >= 4 && !fallbackActive && mapObj.hasLayer(layers['🗺️ Calles'])) {
-      fallbackActive = true;
-      mapObj.removeLayer(layers['🗺️ Calles']);
-      layers['🌐 Clásico (OSM)'].addTo(mapObj);
-      mapObj._bzActiveLayerKey = '🌐 Clásico (OSM)';
+  let satErr = 0, satFallbackOn = false;
+  layers['🛰️ Satélite'].on('tileerror', () => {
+    satErr++;
+    if (satErr >= 4 && !satFallbackOn && mapObj.hasLayer(layers['🛰️ Satélite'])) {
+      satFallbackOn = true;
+      mapObj.removeLayer(layers['🛰️ Satélite']);
+      esriSatFallback.addTo(mapObj);
     }
   });
 
   mapObj._bzLayers = layers;
   mapObj._bzActiveLayerKey = initialKey;
-
   mapObj.on('baselayerchange', e => {
     if (e && e.name) {
       mapObj._bzActiveLayerKey = e.name;
-      localStorage.setItem('bz_map_layer', e.name);
+      localStorage.setItem('bz_map_layer_v2', e.name);
     }
   });
-
-  if (withLayerSwitch) {
-    L.control.layers(layers, null, { position: 'topright', collapsed: true }).addTo(mapObj);
-  }
+  if (withLayerSwitch) L.control.layers(layers, null, { position: 'topright', collapsed: true }).addTo(mapObj);
 }
 
 function cycleDriverMapLayer() {
@@ -5876,77 +6082,99 @@ function cycleDriverMapLayer() {
   const keys = Object.keys(driverMap._bzLayers);
   const curKey = driverMap._bzActiveLayerKey || keys[0];
   const nextKey = keys[(keys.indexOf(curKey) + 1) % keys.length];
-
-  const curLayer = driverMap._bzLayers[curKey];
-  const nextLayer = driverMap._bzLayers[nextKey];
-  if (curLayer && driverMap.hasLayer(curLayer)) driverMap.removeLayer(curLayer);
-  nextLayer.addTo(driverMap);
-
+  if (driverMap._bzLayers[curKey] && driverMap.hasLayer(driverMap._bzLayers[curKey])) driverMap.removeLayer(driverMap._bzLayers[curKey]);
+  driverMap._bzLayers[nextKey].addTo(driverMap);
   driverMap._bzActiveLayerKey = nextKey;
-  localStorage.setItem('bz_map_layer', nextKey);
-
+  localStorage.setItem('bz_map_layer_v2', nextKey);
   const btn = document.getElementById('btn-driver-map-layer');
   if (btn) btn.textContent = nextKey;
 }
 // Catálogo completo de barrios, urbanizaciones, plazas y comercios de Acarigua–Araure
 // (Se usa internamente para nombrar cada hexágono y guardarlo en historial, sin mostrar globos sobre el mapa)
 const ACARIGUA_ZONE_REFS = [
-  { name: 'Comunidad Río Acarigua', lat: 9.5805, lng: -69.2310, baseLevel: 0 },
-  { name: 'La Misión / Payara', lat: 9.5785, lng: -69.2185, baseLevel: 0 },
-  { name: 'Urb. Baraure Norte', lat: 9.5750, lng: -69.2275, baseLevel: 1 },
-  { name: 'Urb. Baraure I-IV', lat: 9.5715, lng: -69.2245, baseLevel: 2 },
-  { name: 'Urb. Tricentenaria', lat: 9.5695, lng: -69.2255, baseLevel: 1 },
-  { name: 'Urb. Villa Araure', lat: 9.5700, lng: -69.2210, baseLevel: 2 },
-  { name: 'Urb. Villas del Pilar', lat: 9.5710, lng: -69.2175, baseLevel: 2 },
-  { name: 'Urb. Llano Alto', lat: 9.5680, lng: -69.2155, baseLevel: 2 },
-  { name: 'C.C. Buenaventura', lat: 9.5662, lng: -69.2195, baseLevel: 3 },
-  { name: 'Urb. Los Malabares', lat: 9.5645, lng: -69.2225, baseLevel: 1 },
-  { name: 'Barrio Bolívar / Los Cortijos (Araure)', lat: 9.5655, lng: -69.2285, baseLevel: 1 },
-  { name: 'Urb. Los Próceres / San José Araure', lat: 9.5625, lng: -69.2198, baseLevel: 2 },
-  { name: 'Centro de Araure / Plaza Bolívar', lat: 9.5608, lng: -69.2144, baseLevel: 3 },
-  { name: 'Av. Eduardo Chollet / Redoma Araure', lat: 9.5622, lng: -69.2165, baseLevel: 3 },
-  { name: 'Urb. Las Flores / La Lucía', lat: 9.5655, lng: -69.2135, baseLevel: 1 },
-  { name: 'Barrio El Pilar / 24 de Julio', lat: 9.5685, lng: -69.2125, baseLevel: 1 },
-  { name: 'Barrio Quebrada de Araure', lat: 9.5642, lng: -69.2110, baseLevel: 1 },
-  { name: 'Barrio 5 de Diciembre', lat: 9.5635, lng: -69.2085, baseLevel: 2 },
-  { name: 'Estadio J. A. Páez / Parque Musiú Carmelo', lat: 9.5605, lng: -69.2065, baseLevel: 2 },
-  { name: 'Hospital Dr. Jesús M. Casal Ramos', lat: 9.5588, lng: -69.2112, baseLevel: 3 },
-  { name: 'C.C. Llano Mall / Av. 13 de Junio', lat: 9.5570, lng: -69.2055, baseLevel: 3 },
-  { name: 'Clínica Los Llanos / Av. Las Lágrimas', lat: 9.5575, lng: -69.2085, baseLevel: 2 },
-  { name: 'Barrio Bella Vista', lat: 9.5580, lng: -69.2025, baseLevel: 2 },
-  { name: 'C.C. Indio Mara / Av. Páez', lat: 9.5562, lng: -69.2015, baseLevel: 3 },
-  { name: 'Plaza Páez / C.C. Páez', lat: 9.5555, lng: -69.1988, baseLevel: 3 },
-  { name: 'Centro de Acarigua / Plaza Bolívar', lat: 9.5546, lng: -69.1956, baseLevel: 3 },
-  { name: 'Mercado Municipal de Acarigua', lat: 9.5535, lng: -69.1930, baseLevel: 3 },
-  { name: 'Terminal de Pasajeros Acarigua–Araure', lat: 9.5522, lng: -69.1905, baseLevel: 3 },
-  { name: 'Urb. San Antonio / Barrio Bolívar', lat: 9.5528, lng: -69.2005, baseLevel: 2 },
-  { name: 'Barrio La Romana / Reja de Guanare', lat: 9.5502, lng: -69.2040, baseLevel: 1 },
-  { name: 'Urb. Campo Lindo / Paraguay', lat: 9.5470, lng: -69.2075, baseLevel: 1 },
-  { name: 'Urb. Santa Elena / El Samán', lat: 9.5488, lng: -69.1990, baseLevel: 2 },
-  { name: 'Barrio Colombia / Simón Bolívar', lat: 9.5440, lng: -69.2010, baseLevel: 1 },
-  { name: 'Urb. Durigua / Durigua Centro', lat: 9.5420, lng: -69.1965, baseLevel: 2 },
-  { name: 'Durigua Sur / Villas de Durigua', lat: 9.5355, lng: -69.1960, baseLevel: 1 },
-  { name: 'Urb. Gonzalo Barrios', lat: 9.5450, lng: -69.1920, baseLevel: 1 },
-  { name: 'Urb. La Corteza', lat: 9.5465, lng: -69.1885, baseLevel: 2 },
-  { name: 'Barrio El Palito / Ajuro', lat: 9.5538, lng: -69.1865, baseLevel: 1 },
-  { name: 'Urb. La Goajira / Goajira Vieja', lat: 9.5495, lng: -69.1845, baseLevel: 2 },
-  { name: 'Urb. La Fundación', lat: 9.5515, lng: -69.1805, baseLevel: 1 },
-  { name: 'Urb. Curpa / Parque Curpa / 15 de Marzo', lat: 9.5505, lng: -69.1745, baseLevel: 1 },
-  { name: 'Zona Industrial de Acarigua', lat: 9.5380, lng: -69.1795, baseLevel: 0 },
-  { name: 'Sector Sur Acarigua / Bellas Artes', lat: 9.5335, lng: -69.1875, baseLevel: 0 },
-  { name: 'Sector Este Acarigua / Av. Circunvalación', lat: 9.5435, lng: -69.1725, baseLevel: 0 }
+  // --- ARAURE NORTE / OESTE / ENTRADA ---
+  { name: 'Comunidad Río Acarigua', lat: 9.5810, lng: -69.2315, city: 'Araure' },
+  { name: 'Comunidad La Misión', lat: 9.5790, lng: -69.2195, city: 'Araure' },
+  { name: 'Sector Payara', lat: 9.5775, lng: -69.2125, city: 'Araure' },
+  { name: 'Urb. Baraure IV', lat: 9.5755, lng: -69.2285, city: 'Araure' },
+  { name: 'Urb. Baraure III', lat: 9.5735, lng: -69.2265, city: 'Araure' },
+  { name: 'Urb. Baraure II', lat: 9.5718, lng: -69.2248, city: 'Araure' },
+  { name: 'Urb. Baraure I', lat: 9.5702, lng: -69.2232, city: 'Araure' },
+  { name: 'Urb. Tricentenaria', lat: 9.5698, lng: -69.2270, city: 'Araure' },
+  { name: 'Urb. Villa Araure', lat: 9.5694, lng: -69.2212, city: 'Araure' },
+  { name: 'Urb. Villas del Pilar', lat: 9.5708, lng: -69.2178, city: 'Araure' },
+  { name: 'Urb. Llano Alto', lat: 9.5680, lng: -69.2155, city: 'Araure' },
+  { name: 'C.C. Buenaventura', lat: 9.5662, lng: -69.2195, city: 'Araure' },
+  { name: 'Urb. Los Cortijos (Araure)', lat: 9.5664, lng: -69.2288, city: 'Araure' },
+  { name: 'Barrio Bolívar (Araure)', lat: 9.5650, lng: -69.2262, city: 'Araure' },
+  { name: 'Monumento / Redoma La Espiga', lat: 9.5636, lng: -69.2224, city: 'Araure' },
+  { name: 'Av. Los Pioneros (La Espiga)', lat: 9.5624, lng: -69.2242, city: 'Araure' },
+  { name: 'Urb. Los Malabares', lat: 9.5644, lng: -69.2202, city: 'Araure' },
+  { name: 'Urb. Los Próceres', lat: 9.5634, lng: -69.2182, city: 'Araure' },
+  { name: 'Barrio San José de Araure', lat: 9.5618, lng: -69.2198, city: 'Araure' },
+  { name: 'Av. Eduardo Chollet / Redoma Araure', lat: 9.5622, lng: -69.2165, city: 'Araure' },
+  { name: 'Centro de Araure / Plaza Bolívar', lat: 9.5612, lng: -69.2143, city: 'Araure' },
+  { name: 'Urb. Las Flores (Araure)', lat: 9.5655, lng: -69.2145, city: 'Araure' },
+  { name: 'Urb. La Lucía (Araure)', lat: 9.5665, lng: -69.2128, city: 'Araure' },
+  { name: 'Barrio El Pilar (Araure)', lat: 9.5674, lng: -69.2118, city: 'Araure' },
+  { name: 'Barrio 24 de Julio', lat: 9.5692, lng: -69.2144, city: 'Araure' },
+  { name: 'Barrio Quebrada de Araure', lat: 9.5642, lng: -69.2112, city: 'Araure' },
+  { name: 'Barrio 5 de Diciembre', lat: 9.5634, lng: -69.2085, city: 'Araure' },
+  { name: 'Urb. Araguaney (Araure)', lat: 9.5600, lng: -69.2175, city: 'Araure' },
+  { name: 'Urb. La Pradera', lat: 9.5582, lng: -69.2155, city: 'Araure' },
+  { name: 'Sector Las Delicias (Araure)', lat: 9.5565, lng: -69.2180, city: 'Araure' },
+  // --- EJE CENTRAL ACARIGUA–ARAURE ---
+  { name: 'Hospital Dr. Jesús M. Casal Ramos', lat: 9.5588, lng: -69.2112, city: 'Acarigua–Araure' },
+  { name: 'Estadio José Antonio Páez', lat: 9.5606, lng: -69.2066, city: 'Acarigua–Araure' },
+  { name: 'Parque Musiú Carmelo', lat: 9.5594, lng: -69.2054, city: 'Acarigua–Araure' },
+  { name: 'Clínica Los Llanos / Av. Las Lágrimas', lat: 9.5574, lng: -69.2088, city: 'Acarigua–Araure' },
+  { name: 'C.C. Llano Mall / Av. 13 de Junio', lat: 9.5570, lng: -69.2055, city: 'Acarigua' },
+  { name: 'Barrio 13 de Junio', lat: 9.5584, lng: -69.2036, city: 'Acarigua' },
+  { name: 'Barrio Bella Vista', lat: 9.5576, lng: -69.2016, city: 'Acarigua' },
+  { name: 'C.C. Indio Mara / Av. Páez', lat: 9.5562, lng: -69.2014, city: 'Acarigua' },
+  { name: 'Plaza Páez / C.C. Páez', lat: 9.5554, lng: -69.1988, city: 'Acarigua' },
+  { name: 'Av. Libertador / Av. Alianza', lat: 9.5562, lng: -69.1965, city: 'Acarigua' },
+  { name: 'Centro de Acarigua / Plaza Bolívar', lat: 9.5546, lng: -69.1956, city: 'Acarigua' },
+  { name: 'Mercado Municipal de Acarigua', lat: 9.5535, lng: -69.1930, city: 'Acarigua' },
+  { name: 'Terminal de Pasajeros Acarigua–Araure', lat: 9.5522, lng: -69.1905, city: 'Acarigua' },
+  // --- ACARIGUA ESTE / EL PALITO / GOAJIRA / CURPA ---
+  { name: 'Sector El Palito', lat: 9.5542, lng: -69.1862, city: 'Acarigua' },
+  { name: 'Sector Ajuro', lat: 9.5526, lng: -69.1880, city: 'Acarigua' },
+  { name: 'Urb. La Goajira', lat: 9.5498, lng: -69.1848, city: 'Acarigua' },
+  { name: 'Sector Goajira Vieja', lat: 9.5482, lng: -69.1822, city: 'Acarigua' },
+  { name: 'Urb. La Fundación', lat: 9.5515, lng: -69.1805, city: 'Acarigua' },
+  { name: 'Urb. Curpa', lat: 9.5512, lng: -69.1768, city: 'Acarigua' },
+  { name: 'Sector 15 de Marzo', lat: 9.5496, lng: -69.1750, city: 'Acarigua' },
+  { name: 'Parque Curpa', lat: 9.5504, lng: -69.1725, city: 'Acarigua' },
+  { name: 'Av. Circunvalación Este', lat: 9.5442, lng: -69.1728, city: 'Acarigua' },
+  // --- ACARIGUA SUR / OESTE / DURIGUA / ZONA INDUSTRIAL ---
+  { name: 'Urb. San Antonio', lat: 9.5530, lng: -69.2012, city: 'Acarigua' },
+  { name: 'Barrio Bolívar (Acarigua)', lat: 9.5524, lng: -69.1976, city: 'Acarigua' },
+  { name: 'Barrio La Romana', lat: 9.5508, lng: -69.2030, city: 'Acarigua' },
+  { name: 'Barrio Reja de Guanare', lat: 9.5496, lng: -69.2048, city: 'Acarigua' },
+  { name: 'Urb. Campo Lindo', lat: 9.5474, lng: -69.2066, city: 'Acarigua' },
+  { name: 'Barrio Paraguay / Bello Monte', lat: 9.5462, lng: -69.2092, city: 'Acarigua' },
+  { name: 'Urb. Santa Elena', lat: 9.5488, lng: -69.1992, city: 'Acarigua' },
+  { name: 'Urb. El Samán', lat: 9.5476, lng: -69.1968, city: 'Acarigua' },
+  { name: 'Barrio Colombia', lat: 9.5446, lng: -69.2016, city: 'Acarigua' },
+  { name: 'Barrio Simón Bolívar', lat: 9.5426, lng: -69.2004, city: 'Acarigua' },
+  { name: 'Urb. Durigua Centro', lat: 9.5422, lng: -69.1962, city: 'Acarigua' },
+  { name: 'Urb. Durigua Sur / Villas de Durigua', lat: 9.5358, lng: -69.1958, city: 'Acarigua' },
+  { name: 'Urb. Gonzalo Barrios', lat: 9.5450, lng: -69.1920, city: 'Acarigua' },
+  { name: 'Urb. La Corteza', lat: 9.5465, lng: -69.1885, city: 'Acarigua' },
+  { name: 'Sector Bellas Artes', lat: 9.5345, lng: -69.1885, city: 'Acarigua' },
+  { name: 'Zona Industrial de Acarigua', lat: 9.5382, lng: -69.1795, city: 'Acarigua' },
+  { name: 'Sector Chiriguare', lat: 9.5360, lng: -69.2055, city: 'Acarigua' }
 ];
 
-// Genera una malla hexagonal exacta en panal cubriendo todo Acarigua–Araure (0 huecos, 0 solapes)
 function buildSeamlessHexGrid() {
   const REF_LAT = 9.556;
   const DEG_LAT_PER_KM = 1 / 110.574;
   const DEG_LNG_PER_KM = 1 / (111.320 * Math.cos(REF_LAT * Math.PI / 180));
-
   const LAT_MIN = 9.528, LAT_MAX = 9.586;
   const LNG_MIN = -69.238, LNG_MAX = -69.164;
 
-  const R = 0.50; // Radio en km de cada hexágono
+  const R = 0.36;
   const dx = 1.5 * R;
   const dy = Math.sqrt(3) * R;
   const maxX = (LNG_MAX - LNG_MIN) / DEG_LNG_PER_KM;
@@ -5954,49 +6182,28 @@ function buildSeamlessHexGrid() {
 
   const hexes = [];
   let idx = 1;
-
   for (let col = 0; col * dx <= maxX + R * 0.5; col++) {
     const cxKm = col * dx;
     const yOffset = (col % 2 === 1) ? (dy / 2) : 0;
-
     for (let row = 0; row * dy + yOffset <= maxY + R * 0.5; row++) {
       const cyKm = row * dy + yOffset;
       const cLat = +(LAT_MIN + cyKm * DEG_LAT_PER_KM).toFixed(6);
       const cLng = +(LNG_MIN + cxKm * DEG_LNG_PER_KM).toFixed(6);
-
-      // 6 vértices exactos de hexágono plano (comparten aristas exactas con sus vecinos)
       const coords = [];
       for (let i = 0; i < 6; i++) {
         const ang = (Math.PI / 180) * (60 * i);
-        const vxKm = cxKm + R * Math.cos(ang);
-        const vyKm = cyKm + R * Math.sin(ang);
         coords.push([
-          +(LAT_MIN + vyKm * DEG_LAT_PER_KM).toFixed(6),
-          +(LNG_MIN + vxKm * DEG_LNG_PER_KM).toFixed(6)
+          +(LAT_MIN + (cyKm + R * Math.sin(ang)) * DEG_LAT_PER_KM).toFixed(6),
+          +(LNG_MIN + (cxKm + R * Math.cos(ang)) * DEG_LNG_PER_KM).toFixed(6)
         ]);
       }
-
-      // Asignar nombre real de la zona/barrio/comercio más cercano
-      let bestRef = ACARIGUA_ZONE_REFS[0];
-      let bestDist = Infinity;
+      let bestRef = ACARIGUA_ZONE_REFS[0], bestDist = Infinity;
       for (const ref of ACARIGUA_ZONE_REFS) {
         const d = Math.hypot((ref.lat - cLat) / DEG_LAT_PER_KM, (ref.lng - cLng) / DEG_LNG_PER_KM);
-        if (d < bestDist) {
-          bestDist = d;
-          bestRef = ref;
-        }
+        if (d < bestDist) { bestDist = d; bestRef = ref; }
       }
-
-     const zoneName = bestDist <= 0.75 ? bestRef.name : `Sector ${bestRef.name}`;
-
-      hexes.push({
-        id: `HX_${idx++}`,
-        name: zoneName,
-        lat: cLat,
-        lng: cLng,
-        baseLevel: 0,
-        coords
-      });
+      const zoneName = bestDist <= 0.55 ? bestRef.name : `Cerca de ${bestRef.name}`;
+      hexes.push({ id: `HX_${idx++}`, name: zoneName, city: bestRef.city || 'Acarigua–Araure', lat: cLat, lng: cLng, baseLevel: 0, coords });
     }
   }
   return hexes;
@@ -6017,20 +6224,74 @@ function pointInPolygon(lat, lng, poly) {
   return inside;
 }
 
-// Identifica automáticamente el nombre real de la zona/barrio al marcar cualquier punto del mapa
 function resolveZoneNameByCoords(lat, lng) {
   if (lat == null || lng == null) return 'Acarigua–Araure';
-  const insideHex = HEAT_ZONE_POLYGONS.find(h => pointInPolygon(lat, lng, h.coords));
-  if (insideHex) return insideHex.name;
-  let best = ACARIGUA_ZONE_REFS[0];
-  let minD = Infinity;
+  const cosLat = Math.cos(lat * Math.PI / 180);
+  let best = ACARIGUA_ZONE_REFS[0], minKm = Infinity;
   for (const r of ACARIGUA_ZONE_REFS) {
-    const d = Math.hypot(r.lat - lat, r.lng - lng);
-    if (d < minD) { minD = d; best = r; }
+    const dKm = Math.hypot((r.lat - lat) * 110.574, (r.lng - lng) * 111.320 * cosLat);
+    if (dKm < minKm) { minKm = dKm; best = r; }
   }
-  return best ? best.name : 'Acarigua–Araure';
+  if (!best) return 'Acarigua–Araure';
+  return minKm <= 0.65 ? `${best.name} (${best.city})` : `Sector ${best.name} (${best.city})`;
 }
 
+const RealGeoResolver = {
+  inflight: new Map(),
+  cacheKey(lat, lng) { return `geo_v1_${Number(lat).toFixed(4)}_${Number(lng).toFixed(4)}`; },
+  formatNominatim(data, lat, lng) {
+    if (!data || !data.address) return null;
+    const a = data.address;
+    const poi = data.name && !/^\d+$/.test(data.name) ? data.name : '';
+    const barrio = a.neighbourhood || a.suburb || a.quarter || a.residential || a.hamlet || a.village || '';
+    const road = a.road || a.pedestrian || a.path || '';
+    const city = a.city || a.town || a.municipality || '';
+    const parts = [];
+    if (poi && poi !== road && poi !== barrio) parts.push(poi);
+    if (barrio && !parts.includes(barrio)) parts.push(barrio);
+    if (road && !parts.includes(road)) parts.push(road);
+    if (!parts.length) return resolveZoneNameByCoords(lat, lng);
+    const mainTxt = parts.slice(0, 2).join(' · ');
+    return (city && !mainTxt.toLowerCase().includes(city.toLowerCase())) ? `${mainTxt} (${city})` : mainTxt;
+  },
+  formatPhoton(data, lat, lng) {
+    const p = data?.features?.[0]?.properties;
+    if (!p) return null;
+    const parts = [];
+    if (p.name && p.name !== p.street) parts.push(p.name);
+    if (p.district && !parts.includes(p.district)) parts.push(p.district);
+    if (p.street && !parts.includes(p.street)) parts.push(p.street);
+    if (!parts.length) return resolveZoneNameByCoords(lat, lng);
+    const city = p.city || p.county || '';
+    const mainTxt = parts.slice(0, 2).join(' · ');
+    return (city && !mainTxt.toLowerCase().includes(city.toLowerCase())) ? `${mainTxt} (${city})` : mainTxt;
+  },
+  async resolve(lat, lng) {
+    const key = this.cacheKey(lat, lng);
+    const cached = LocalCache.get(key, 30 * 24 * 60 * 60 * 1000);
+    if (cached) return cached;
+    if (this.inflight.has(key)) return this.inflight.get(key);
+    const job = (async () => {
+      let resolved = null;
+      try {
+        const res = await fetchWithTimeout(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=es`, { headers: { 'Accept': 'application/json' } }, 4000);
+        if (res.ok) resolved = this.formatNominatim(await res.json(), lat, lng);
+      } catch (_) {}
+      if (!resolved) {
+        try {
+          const res2 = await fetchWithTimeout(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&lang=es`, {}, 3500);
+          if (res2.ok) resolved = this.formatPhoton(await res2.json(), lat, lng);
+        } catch (_) {}
+      }
+      const finalName = resolved || resolveZoneNameByCoords(lat, lng);
+      LocalCache.set(key, finalName);
+      this.inflight.delete(key);
+      return finalName;
+    })();
+    this.inflight.set(key, job);
+    return job;
+  }
+};
 function getHeatZoneStatus(zone) {
   const recentCutoff = Date.now() - 2 * 3600000;
   const liveDemand = (state.trips || []).filter(t => {
@@ -6108,6 +6369,7 @@ function haversineMeters(a, b) {
 
 function initUserMap() {
   if (userMap) return;
+  if (!window.L) { setTimeout(initUserMap, 250); return; }
   userMap = L.map('user-map').setView([9.5585, -69.2050], 13);
   addGoogleBaseLayer(userMap, true);
   renderHeatZonesOnMap('user', userMap);
@@ -6146,6 +6408,9 @@ function resetPins() {
   if (returnMarker) userMap.removeLayer(returnMarker);
   clearAnimatedRoute('user', userMap);
   originLatLng = null; destLatLng = null; returnLatLng = null;
+  selectedOriginZoneName = ''; selectedDestZoneName = ''; selectedReturnZoneName = '';
+  pinGeoPending = { origin: null, dest: null, return: null };
+  updatePinResolvedSummary();
   currentKmIda = 0; currentKmVuelta = 0; currentKm = 0;
   ['req-origin-place', 'req-dest-place'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   const rSel = document.getElementById('req-return-place');
@@ -6218,6 +6483,52 @@ function renderServiceQuestions() {
 // =========================================================
 // MOTOR DE LÓGICA REAL PARA LOS 40 PROGRAMAS (CLI + COND)
 // =========================================================
+function getEnrolledPromosMap(me) {
+  const uid = me?.id || session?.id || 'guest';
+  let localMap = {};
+  try { localMap = JSON.parse(localStorage.getItem(`bz_enrolled_promos_${uid}`) || '{}'); } catch (_) {}
+  return { ...(me?.enrolledPromos || {}), ...localMap };
+}
+
+function isEnrolledInPromo(me, promoId) {
+  if (!me || !promoId) return false;
+  return !!getEnrolledPromosMap(me)[promoId];
+}
+
+async function togglePromoEnrollment(promoId) {
+  const me = getMe();
+  if (!me || !session) return;
+  const p = state.promotions.find(x => x.id === promoId);
+  if (!p || p.state !== 'ACTIVE') {
+    return showAppToast('PROGRAMA', 'No disponible', 'Este programa no está activo actualmente.', 'amber', 4000, false);
+  }
+  const map = getEnrolledPromosMap(me);
+  const nextVal = !map[promoId];
+  if (nextVal) map[promoId] = true;
+  else delete map[promoId];
+
+  try { localStorage.setItem(`bz_enrolled_promos_${me.id}`, JSON.stringify(map)); } catch (_) {}
+  me.enrolledPromos = map;
+
+  if (!nextVal && appliedPromo && appliedPromo.id === promoId) clearAppliedPromo();
+
+  const col = session.role === 'driver' ? 'drivers' : 'users';
+  saveDoc(col, me.id, { enrolledPromos: map }).catch(() => {});
+
+  showAppToast(
+    nextVal ? 'INSCRIPCIÓN ACTIVA' : 'SALISTE DEL PROGRAMA',
+    nextVal ? `✅ Participando: ${p.title}` : `Desactivado: ${p.title}`,
+    nextVal ? 'Sus beneficios ya están activos para ti.' : 'Ya no participas en este programa.',
+    nextVal ? 'emerald' : 'amber',
+    4500,
+    false
+  );
+  renderPromosForRole(session.role);
+  if (session.role === 'user') renderUserReferralCard(me);
+  if (currentTab === 'history') renderHistoryForRole(session.role, me);
+  refreshIcons();
+}
+
 const PromoEngine = {
   inTimeWindow(winStr) {
     if (!winStr || !winStr.includes('-')) return true;
@@ -6401,8 +6712,11 @@ const PromoEngine = {
   },
   // Calcula comisión real + bonos automáticos para el CONDUCTOR al finalizar cada viaje
   computeDriverCompletionBonus(me, trip) {
-    const activeDriverPromos = state.promotions.filter(p => p.audience === 'CONDUCTORES' && p.state === 'ACTIVE');
-    let commRate = state.settings.commissionRate || 0.20;
+   const activeDriverPromos = state.promotions.filter(p =>
+      p.audience === 'CONDUCTORES' && p.state === 'ACTIVE' && isEnrolledInPromo(me, p.id)
+    );
+    const drvTierStats = getPersonStats('driver', me.id, me);
+    let commRate = trip.isWelcomePromoTrip ? 0 : (drvTierStats.commissionRate ?? (state.settings.commissionRate || 0.20));
     let extraBonusUsd = 0;
     const notes = [];
     const claimed = { ...(me.claimedPromos || {}) };
@@ -6498,6 +6812,21 @@ function renderUserReferralCard(me) {
   box.classList.toggle('hidden', !activePromo);
   if (!activePromo) return;
 
+  if (!isEnrolledInPromo(me, activePromo.id)) {
+    box.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-black bg-emerald-600 text-white px-2.5 py-0.5 rounded-full uppercase">🎁 Programa Opcional Activo</span>
+          <h3 class="font-extrabold text-sm mt-1">Programa de Referidos (1 Viaje Gratis)</h3>
+        </div>
+      </div>
+      <p class="text-[11px] bz-muted">La participación es voluntaria. Pulsa el botón si deseas activar tu enlace personalizado para invitar amigos.</p>
+      <button type="button" onclick="togglePromoEnrollment('${activePromo.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold text-xs shadow">
+        ✓ Participar en el Programa de Referidos
+      </button>`;
+    return;
+  }
+
   const myRefs = (state.referrals || []).filter(r => r.referrerId === me.id);
   const completedRefs = myRefs.filter(r => r.rewardGranted);
   const freeTrips = Number(me.freeReferralTrips || 0);
@@ -6553,8 +6882,70 @@ let currentSubtotalUsd = 0;
 let customOfferActive = false;
 let customOfferUsd = 0;
 
+function syncPaymentWalletOptions(me, freeSt, uBal) {
+  const paySel = document.getElementById('req-payment-method');
+  const hint = document.getElementById('req-payment-hint');
+  if (!paySel || !me) return;
+
+  const welcomeFree = freeSt.remaining;
+  const promoRem = freeSt.promoRemaining;
+  const sig = `${welcomeFree}_${promoRem}_${Number(uBal || 0).toFixed(2)}`;
+
+  if (paySel.dataset.walletSig !== sig) {
+    const prevVal = paySel.value;
+    paySel.dataset.walletSig = sig;
+    let opts = '';
+    if (welcomeFree > 0) {
+      opts += `<option value="">-- Selecciona desde qué billetera pagar --</option>`;
+      opts += `<option value="FREE_WELCOME">🎟️ Viaje #1 Gratis de Bienvenida ($0.00 · Solo Ida)</option>`;
+    }
+    opts += `<option value="WALLET">💳 Billetera Saldo Real ($${Number(uBal || 0).toFixed(2)} disp.)${promoRem > 0 ? ' · Aplica $0.60' : ''}</option>`;
+    opts += `<option value="CASH">💵 Pago en Efectivo (al motorizado)${promoRem > 0 ? ' · Aplica $0.60' : ''}</option>`;
+    paySel.innerHTML = opts;
+
+    const validVals = [...paySel.options].map(o => o.value);
+    if (paySel.dataset.userPicked === '1' && validVals.includes(prevVal)) paySel.value = prevVal;
+    else if (welcomeFree > 0) paySel.value = '';
+    else paySel.value = Number(uBal || 0) > 0 ? 'WALLET' : 'CASH';
+  }
+
+  if (hint) {
+    if (welcomeFree > 0 && !paySel.value) {
+      hint.innerHTML = '<span class="text-amber-400">⚠️ Tienes tu <b>Viaje #1 Gratis</b>: elige arriba si pagarás con <b>Viaje Gratis</b>, <b>Saldo Real</b> o <b>Efectivo</b>.</span>';
+    } else if (paySel.value === 'FREE_WELCOME') {
+      hint.innerHTML = '<span class="text-emerald-400">🎟️ Usando tu <b>Viaje #1 Gratis ($0.00)</b> — solo Moto Taxi (Solo Ida).</span>';
+    } else if (promoRem > 0) {
+      hint.innerHTML = `<span class="text-emerald-400">🔥 <b>Promo Bienvenida activa (${promoRem} rest.):</b> pagarás <b>$0.60</b> en tramo corto (o -$0.20) y tu motorizado recibe el 100% (0% comisión).</span>`;
+    } else if (paySel.value === 'WALLET') {
+      hint.textContent = `💳 Se descontará de tu Saldo Real ($${Number(uBal || 0).toFixed(2)} disp.) al finalizar.`;
+    } else {
+      hint.textContent = '💵 Pagarás en efectivo ($ o Bs BCV) directamente al motorizado.';
+    }
+  }
+}
+
+function onPaymentWalletChange(val) {
+  const paySel = document.getElementById('req-payment-method');
+  if (paySel) { paySel.dataset.userPicked = val ? '1' : ''; setFieldError('req-payment-method', false); }
+  const svcKey = document.getElementById('req-service')?.value || 'moto_taxi';
+  if (val === 'FREE_WELCOME') {
+    if (svcKey !== 'moto_taxi') {
+      showAppToast('VIAJE #1 GRATIS', 'Solo válido en Moto Taxi (Solo Ida)', 'Cambiamos a Moto Taxi para usar tu viaje gratis. Para otros servicios elige Saldo Real o Efectivo.', 'amber', 5500, false);
+      selectServiceType('moto_taxi');
+    }
+    if (customOfferActive) toggleCustomOffer(false);
+  } else if (val === 'WALLET' || val === 'CASH') {
+    syncOfferPayMethod(val);
+  }
+  const me = getMe();
+  if (me) syncPaymentWalletOptions(me, getUserFreeTripsStats(me), Number(me.balanceUsd || 0));
+  recalculateFare();
+}
+
 function getMinAllowedOfferUsd() {
-  return Math.max(0.80, Number(state.settings.minMotoFareUsd || 0.80));
+  const baseMin = Math.max(0.80, Number(state.settings.minMotoFareUsd || 0.80));
+  if (currentSubtotalUsd > baseMin) return Math.max(baseMin, roundTo5Cents(currentSubtotalUsd * 0.85));
+  return baseMin;
 }
 
 function syncOfferPayMethod(method) {
@@ -6630,17 +7021,16 @@ function recalculateFare() {
   SERVICE_RATES.moto_ida_vuelta.min = 1.80;
   SERVICE_RATES.moto_delivery.min = 1.00;
 
-  let subtotal = 0;
-  if (USE_FIXED_FARES) {
-    subtotal = svc.min;
-  } else if (svcKey === 'moto_ida_vuelta') {
-    const oneWayFare = Math.max(minMoto, currentKmIda * svc.perKm);
-    const returnFare = Math.max(minMoto, currentKmVuelta * svc.perKm);
-    subtotal = Math.max(1.80, oneWayFare + returnFare);
-  } else {
-    subtotal = Math.max(svc.min, currentKm * svc.perKm);
-  }
+  const meter = computeMeteredFare(svcKey, currentKmIda || currentKm, currentKmVuelta || 0);
+  const subtotal = meter.total;
   currentSubtotalUsd = +subtotal.toFixed(2);
+
+  const mRange = document.getElementById('fare-meter-range');
+  const mBreak = document.getElementById('fare-meter-breakdown');
+  const mBar = document.getElementById('fare-meter-bar');
+  if (mRange) mRange.textContent = meter.rangeLabel;
+  if (mBreak) mBreak.textContent = meter.breakdown;
+  if (mBar) { mBar.style.width = `${meter.rangePct}%`; mBar.className = `h-full ${meter.rangeColor} transition-all duration-300`; }
 
   const freeTrips = Number(me?.freeReferralTrips || 0);
   const freeBox = document.getElementById('ref-free-trip-box');
@@ -6661,24 +7051,25 @@ function recalculateFare() {
     const comm20 = +(currentFareUsd * (state.settings.commissionRate || 0.20)).toFixed(2);
     const drv80 = +(currentFareUsd - comm20).toFixed(2);
     const hintEl = document.getElementById('custom-offer-hint');
-    if (hintEl) {
-      hintEl.innerHTML = `Mínimo: <b>$${minOffer.toFixed(2)}</b> · Conductor (80%): <b>$${drv80.toFixed(2)}</b> · Plataforma (20%): <b>$${comm20.toFixed(2)}</b>`;
-    }
+    if (hintEl) hintEl.innerHTML = `Mínimo permitido (85% medidor): <b>$${minOffer.toFixed(2)}</b> · Moto (80%): <b>$${drv80.toFixed(2)}</b>`;
     const tagEl = document.getElementById('fare-offer-tag');
     if (tagEl) tagEl.textContent = `$${currentFareUsd.toFixed(2)} (${currentKm.toFixed(2)} km)`;
   } else {
-    const welcomeFree = getUserFreeTripsCount(me);
-    if (svcKey === 'moto_taxi' && welcomeFree > 0) {
+    const freeSt = getUserFreeTripsStats(me);
+    const chosenPay = document.getElementById('req-payment-method')?.value || '';
+    if (chosenPay === 'FREE_WELCOME' && svcKey === 'moto_taxi' && freeSt.remaining > 0) {
       discount = currentSubtotalUsd;
       effectiveMin = 0;
     } else if (chkFree?.checked && freeTrips > 0) {
       discount = currentSubtotalUsd;
       effectiveMin = 0;
+    } else if (svcKey === 'moto_taxi' && freeSt.promoRemaining > 0 && (chosenPay === 'WALLET' || chosenPay === 'CASH')) {
+      discount = +Math.min(0.20, Math.max(0, currentSubtotalUsd - 0.60)).toFixed(2);
+      effectiveMin = 0.60;
     } else if (appliedPromo) {
       const livePromo = state.promotions.find(p => p.id === appliedPromo.id && p.state === 'ACTIVE');
-      if (!livePromo) {
-        clearAppliedPromo();
-      } else {
+      if (!livePromo) clearAppliedPromo();
+      else {
         const calc = PromoEngine.computeUserDiscount(livePromo, subtotal, { svcKey, km: currentKm, minFare: svc.min });
         discount = calc.discount;
         effectiveMin = calc.finalMin;
@@ -6686,7 +7077,6 @@ function recalculateFare() {
     }
     currentFareUsd = +Math.max(effectiveMin, subtotal - discount).toFixed(2);
   }
-
   document.getElementById('fare-offer-row')?.classList.toggle('hidden', !customOfferActive);
   document.getElementById('fare-km-ida').textContent = `${currentKmIda.toFixed(2)} km`;
   document.getElementById('fare-km-vuelta-row').classList.toggle('hidden', svcKey !== 'moto_ida_vuelta');
@@ -6704,6 +7094,7 @@ function applyUserPromo(promoId) {
   const me = getMe();
   const p = state.promotions.find(x => x.id === promoId);
   if (!p || p.state !== 'ACTIVE') return alert('Esta promoción está bloqueada o pausada por Administración.');
+  if (!isEnrolledInPromo(me, p.id)) return showAppToast('PARTICIPACIÓN OPCIONAL', 'Únete primero al programa', 'Pulsa "Participar en este Programa" antes de aplicarlo.', 'amber', 4500, false);
   const st = PromoEngine.getUserStatus(p, me);
   if (!st.eligible) return alert(`Aún no cumples la condición de este programa:\n\n${st.statusText}`);
   appliedPromo = p;
@@ -6751,16 +7142,38 @@ async function requestTrip() {
     currentFareUsd = customOfferUsd;
   }
 
-  const isWelcomeFreeTrip = !isCustomOffer && (svcKey === 'moto_taxi' && welcomeFree > 0);
-  const usedReferralFreeTrip = !isCustomOffer && !isWelcomeFreeTrip && !!(document.getElementById('chk-use-ref-free')?.checked && Number(me.freeReferralTrips || 0) > 0);
-  const rawPayMethod = document.getElementById('req-payment-method')?.value || 'WALLET';
+  const rawPayMethod = document.getElementById('req-payment-method')?.value || '';
+  if (!rawPayMethod) {
+    setFieldError('req-payment-method', true);
+    document.getElementById('req-payment-method')?.focus();
+    return showAppToast('SELECCIONA BILLETERA', '¿Desde qué billetera vas a pagar?', 'Elige Viaje Gratis, Saldo Real o Efectivo antes de pedir tu moto.', 'amber', 6500);
+  }
+  setFieldError('req-payment-method', false);
 
-  if (!isWelcomeFreeTrip && !usedReferralFreeTrip && rawPayMethod === 'WALLET' && !hasRecharged) {
-    return showAppToast('RECARGA REQUERIDA', 'Saldo insuficiente en Billetera', 'Recarga saldo en tu billetera o selecciona pago en Efectivo.', 'amber', 6500);
+  if (rawPayMethod === 'FREE_WELCOME' && (welcomeFree <= 0 || svcKey !== 'moto_taxi' || isCustomOffer)) {
+    return showAppToast('BILLETERA NO COMPATIBLE', 'Viaje Gratis solo en Moto Taxi (Solo Ida)', 'Para Ida y Vuelta, Delivery u Ofertas elige Saldo Real o Efectivo.', 'amber', 6000);
   }
 
-  const originName = document.getElementById('req-origin-place')?.value || selectedOriginZoneName || resolveZoneNameByCoords(originLatLng.lat, originLatLng.lng);
-  const destName = document.getElementById('req-dest-place')?.value || selectedDestZoneName || resolveZoneNameByCoords(destLatLng.lat, destLatLng.lng);
+  const isWelcomeFreeTrip = rawPayMethod === 'FREE_WELCOME' && !isCustomOffer && svcKey === 'moto_taxi' && welcomeFree > 0;
+  const usedReferralFreeTrip = !isCustomOffer && !isWelcomeFreeTrip && !!(document.getElementById('chk-use-ref-free')?.checked && Number(me.freeReferralTrips || 0) > 0);
+  const freeStReq = getUserFreeTripsStats(me);
+  const isWelcomePromoTrip = !isCustomOffer && !isWelcomeFreeTrip && !usedReferralFreeTrip && svcKey === 'moto_taxi' && freeStReq.promoRemaining > 0;
+
+  if (!isWelcomeFreeTrip && !usedReferralFreeTrip && rawPayMethod === 'WALLET' && !hasRecharged) {
+    return showAppToast('RECARGA REQUERIDA', 'Saldo insuficiente en Billetera', 'Recarga saldo real, usa tu Viaje Gratis o elige Efectivo.', 'amber', 6500);
+  }
+
+  await Promise.race([
+    Promise.all([pinGeoPending.origin, pinGeoPending.dest, pinGeoPending.return].filter(Boolean)),
+    new Promise(r => setTimeout(r, 2200))
+  ]).catch(() => {});
+
+  const manualOrig = document.getElementById('req-origin-place')?.value || '';
+  const manualDest = document.getElementById('req-dest-place')?.value || '';
+  const originName = (manualOrig && !manualOrig.includes('Mi Ubicación Actual'))
+    ? manualOrig
+    : (selectedOriginZoneName || resolveZoneNameByCoords(originLatLng.lat, originLatLng.lng));
+  const destName = manualDest || selectedDestZoneName || resolveZoneNameByCoords(destLatLng.lat, destLatLng.lng);
   const referencePoint = '';
 
   let deliveryBusiness = '', deliveryPkg = '', receiverName = '', receiverPhone = '';
@@ -6792,7 +7205,7 @@ async function requestTrip() {
 
   const finalTripUsd = isWelcomeFreeTrip ? 0 : currentFareUsd;
   const baseForDriver = isWelcomeFreeTrip ? 0 : (usedReferralFreeTrip ? (currentSubtotalUsd || 0.80) : finalTripUsd);
-  const commRate = state.settings.commissionRate || 0.20; // Siempre 20% Admin
+  const commRate = isWelcomePromoTrip ? 0 : (state.settings.commissionRate || 0.20); // Siempre 20% Admin
   const commissionUsd = +(baseForDriver * commRate).toFixed(2);
   const driverNetUsd = +(baseForDriver - commissionUsd).toFixed(2);
   const boardingCode = String(Math.floor(1000 + Math.random() * 9000));
@@ -6839,9 +7252,12 @@ async function requestTrip() {
     bcvUsed: state.settings.bcvRate || 52.50,
     commissionUsd,
     driverNetUsd,
-    promoApplied: isWelcomeFreeTrip ? 'Viaje Gratis de Bienvenida (Solo Ida)' : (appliedPromo ? appliedPromo.title : null),
+   promoApplied: isWelcomeFreeTrip
+      ? 'Pack Bienvenida: Viaje #1 Gratis ($0.00)'
+      : (isWelcomePromoTrip ? 'Pack Bienvenida: Promo $0.60 (0% comisión)' : (appliedPromo ? appliedPromo.title : null)),
     promoIdApplied: appliedPromo ? appliedPromo.id : null,
     isWelcomeFreeTrip,
+    isWelcomePromoTrip,
     isCustomOffer,
     suggestedFareUsd: currentSubtotalUsd,
     customOfferUsd: isCustomOffer ? finalTripUsd : null,
@@ -6857,14 +7273,15 @@ async function requestTrip() {
     createdAt: new Date().toISOString()
   };
 
- await saveDoc('trips', id, trip);
+  await saveDoc('trips', id, trip);
   const chkFree = document.getElementById('chk-use-ref-free');
   if (chkFree) chkFree.checked = false;
   clearAppliedPromo();
   toggleCustomOffer(false);
   resetPins();
+  const payResetEl = document.getElementById('req-payment-method');
+  if (payResetEl) { payResetEl.dataset.userPicked = ''; payResetEl.dataset.walletSig = ''; }
 }
-
 function formatTripRouteSummary(t) {
   const isRound = t.serviceKey === 'moto_ida_vuelta';
   const isDeliv = t.serviceKey === 'moto_delivery';
@@ -6876,7 +7293,10 @@ function formatTripRouteSummary(t) {
   const offerBadge = t.isCustomOffer
     ? ` <span class="inline-block mb-1 text-[10px] font-black bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">💬 OFERTA CLIENTE: $${Number(t.totalUsd || 0).toFixed(2)}</span>`
     : '';
-  let html = `<div>${payBadge}${offerBadge}</div><div><b>Recogida:</b> ${isDeliv && t.deliveryBusiness ? `${t.deliveryBusiness} (${t.originName})` : (t.originName || t.zone)}</div>`;
+  const promo0Badge = t.isWelcomePromoTrip
+    ? ' <span class="inline-block mb-1 text-[10px] font-black bg-emerald-500 text-slate-950 px-2 py-0.5 rounded-full">🔥 PROMO $0.60 · 0% COMISIÓN (100% MOTO)</span>'
+    : '';
+  let html = `<div>${payBadge}${offerBadge}${promo0Badge}</div><div><b>Recogida:</b> ${isDeliv && t.deliveryBusiness ? `${t.deliveryBusiness} (${t.originName})` : (t.originName || t.zone)}</div>`;
   html += `<div><b>Destino:</b> ${t.destName || 'Destino marcado'}</div>`;
   if (isRound) {
     html += `<div><b>Retorno:</b> ${t.returnName || 'Mismo punto de recogida'}</div>`;
@@ -6903,7 +7323,7 @@ function renderUserDashboard(me) {
   uBalEl.textContent = uBal.toFixed(2);
   uBalEl.parentElement.className = uBal < 0 ? 'text-2xl font-extrabold text-red-400' : 'text-2xl font-extrabold text-amber-300';
   document.getElementById('u-bal-ves').textContent = fmtVes(uBal * bcv);
-  document.getElementById('u-rating').textContent = myStats.ratedCount > 0 ? myStats.ratingAvg.toFixed(1) : 'Nuevo';
+  document.getElementById('u-rating').textContent = `${myStats.earnedStars.toFixed(1)} · ${myStats.tier.name}`;
 
   const verified = me.status === 'VERIFICADO';
   document.getElementById('u-status-lock').classList.toggle('hidden', verified);
@@ -6913,29 +7333,33 @@ function renderUserDashboard(me) {
   document.getElementById('u-booking-card').classList.toggle('hidden', !verified || !!active);
   document.getElementById('u-active-trip').classList.toggle('hidden', !active);
 
-// Actualizar Billetera de Viajes Gratis + desbloqueo total al completar los 3 viajes gratis o recargar
+  // Actualizar Pack Bienvenida Híbrido (Viaje #1 Gratis + Viajes #2 y #3 a $0.60)
   const freeSt = getUserFreeTripsStats(me);
   const welcomeFree = freeSt.remaining;
-  const hasRecharged = uBal > 0;
   const isUnlocked = isUserFullyUnlocked(me);
+  const totalPackLeft = welcomeFree + freeSt.promoRemaining;
 
   const freeCard = document.getElementById('u-free-wallet-card');
-  if (freeCard) freeCard.classList.toggle('hidden', welcomeFree <= 0);
+  if (freeCard) freeCard.classList.toggle('hidden', totalPackLeft <= 0);
 
-  const freeCountEl = document.getElementById('u-free-trips-count');
+  const hlEl = document.getElementById('u-free-wallet-headline');
   const freePillEl = document.getElementById('u-free-trips-pill');
   const freeBarEl = document.getElementById('u-free-trips-bar');
   const freeProgEl = document.getElementById('u-free-progress-lbl');
   const freeHintEl = document.getElementById('u-free-trips-hint');
-  if (freeCountEl) freeCountEl.textContent = welcomeFree;
-  if (freePillEl) freePillEl.textContent = `${freeSt.used}/${freeSt.total}`;
-  if (freeBarEl) freeBarEl.style.width = `${freeSt.pct}%`;
-  if (freeProgEl) freeProgEl.textContent = `Completados: ${freeSt.used}/${freeSt.total}`;
-  if (freeHintEl) {
-    freeHintEl.textContent = hasRecharged
-      ? 'Funciones desbloqueadas'
-      : 'Solo Ida · Recarga o termina los 3 para desbloquear todo';
+  if (hlEl) {
+    hlEl.innerHTML = welcomeFree > 0
+      ? `🎁 1 Viaje Gratis ($0) + ${freeSt.promoRemaining} a $0.60`
+      : `🔥 ${freeSt.promoRemaining} viaje(s) Promo Bienvenida a $0.60`;
   }
+  if (freePillEl) freePillEl.textContent = `${freeSt.packUsed}/${freeSt.packTotal}`;
+  if (freeBarEl) freeBarEl.style.width = `${freeSt.pct}%`;
+  if (freeProgEl) {
+    freeProgEl.textContent = welcomeFree > 0
+      ? 'Viaje #1 Gratis · Viajes #2 y #3 a $0.60'
+      : `Usados: ${freeSt.packUsed}/${freeSt.packTotal} · ¡Ahorra $0.20 en Solo Ida!`;
+  }
+  if (freeHintEl) freeHintEl.textContent = isUnlocked ? 'Todas las funciones activas' : 'Solo Ida · Recarga para desbloquear todo';
 
   ['moto_ida_vuelta', 'moto_delivery'].forEach(k => {
     const c = document.getElementById(`svc-card-${k}`);
@@ -6949,13 +7373,24 @@ function renderUserDashboard(me) {
     renderServiceQuestions();
   }
 
-  // Si ya completó los 3 viajes gratis y tiene saldo $0, preseleccionar Efectivo automáticamente para que pueda pedir sin recargar
-  const paySel = document.getElementById('req-payment-method');
-  if (paySel && welcomeFree <= 0 && !hasRecharged && !paySel.dataset.userPicked) {
-    paySel.value = 'CASH';
-    syncOfferPayMethod('CASH');
+ // Auto-sincronizar en tiempo real el descuento de viajes gratis y promo $0.60 en el perfil del cliente
+  const packSyncKey = `${me.id}_${freeSt.remaining}_${freeSt.used}_${freeSt.promoRemaining}_${freeSt.promoUsed}`;
+  const docOutOfSync =
+    freeSt.used > Number(me.welcomeFreeTripsUsed || 0) ||
+    freeSt.promoUsed > Number(me.welcomePromoTripsUsed || 0) ||
+    (me.welcomePromoTrips !== undefined && Number(me.welcomePromoTrips) !== freeSt.promoRemaining);
+  if (docOutOfSync && window._lastUserPackSyncKey !== packSyncKey) {
+    window._lastUserPackSyncKey = packSyncKey;
+    saveDoc('users', me.id, {
+      welcomeFreeTrips: freeSt.remaining,
+      welcomeFreeTripsUsed: freeSt.used,
+      welcomePromoTrips: freeSt.promoRemaining,
+      welcomePromoTripsUsed: freeSt.promoUsed
+    }).catch(() => {});
   }
 
+  // Cargar opciones obligatorias de billetera (Viaje #1 Gratis / Saldo Real / Efectivo)
+  syncPaymentWalletOptions(me, freeSt, uBal);
   // Refrescar hexágonos reales en el mapa del pasajero
   if (userMap) renderHeatZonesOnMap('user', userMap);
 
@@ -7114,10 +7549,11 @@ async function updateUserLiveMap(trip) {
       pushPassengerLiveCoords({ lat: e.latlng.lat, lng: e.latlng.lng }, true);
     });
     setTimeout(() => userLiveMap.invalidateSize(), 200);
-  } else {
+ } else {
     usrLiveMotoMarker.setLatLng([motoPos.lat, motoPos.lng]).setPopupContent(`<b>🏍️ ${trip.driverName || 'Conductor'}</b>`);
     usrLiveMeMarker.setLatLng([passengerPos.lat, passengerPos.lng]);
     usrLiveDestMarker.setLatLng([destPoint.lat, destPoint.lng]).setIcon(isRet ? getReturnMapIcon() : getDestMapIcon());
+    setTimeout(() => userLiveMap?.invalidateSize(), 150);
   }
 
   // Envío automático de GPS del pasajero cada 25 s (solo antes de abordar y si se movió >= 20 m)
@@ -7138,22 +7574,22 @@ async function updateUserLiveMap(trip) {
   }
 
   const rKey = `${trip.id}_${trip.tripPhase}_${motoPos.lat.toFixed(3)}_${motoPos.lng.toFixed(3)}_${targetPos.lat.toFixed(3)}_${targetPos.lng.toFixed(3)}`;
-  if (lastUserLiveRouteKey === rKey) return;
+  if (lastUserLiveRouteKey === rKey && mapRouteLayers.userLive) return;
   lastUserLiveRouteKey = rKey;
+
+  const fallbackLine = drawAnimatedRoute('userLive', userLiveMap, [[motoPos.lat, motoPos.lng], [targetPos.lat, targetPos.lng]], routeColor);
+  if (fallbackLine) userLiveMap.fitBounds(fallbackLine.getBounds(), { padding: [26, 26], maxZoom: 16 });
 
   try {
     const url = `https://router.project-osrm.org/route/v1/driving/${motoPos.lng},${motoPos.lat};${targetPos.lng},${targetPos.lat}?overview=full&geometries=geojson`;
     const data = await (await fetchWithTimeout(url, {}, 6000)).json();
     const r = data.routes?.[0];
-    if (r) {
+    if (r && r.geometry?.coordinates?.length >= 2) {
       const coords = r.geometry.coordinates.map(c => [c[1], c[0]]);
       const line = drawAnimatedRoute('userLive', userLiveMap, coords, routeColor);
-      if (line) userLiveMap.fitBounds(line.getBounds(), { padding: [26, 26] });
-      return;
+      if (line) userLiveMap.fitBounds(line.getBounds(), { padding: [26, 26], maxZoom: 16 });
     }
   } catch (_) {}
-
-  drawAnimatedRoute('userLive', userLiveMap, [[motoPos.lat, motoPos.lng], [targetPos.lat, targetPos.lng]], routeColor);
 }
 
 async function cancelSearchingTrip() {
@@ -7164,6 +7600,7 @@ async function cancelSearchingTrip() {
     return alert('El conductor ya verificó el PIN de 4 dígitos. A partir de este punto solo el conductor puede cancelar el servicio.');
   }
   if (active.status === 'IN_PROGRESS' && !confirm('¿Seguro que deseas cancelar este viaje antes de ingresar el PIN?')) return;
+  const wasConfirmed = active.status === 'IN_PROGRESS';
   activeMatchTripId = null;
   closeModal('modal-match-10s');
   await saveDoc('trips', active.id, {
@@ -7172,6 +7609,9 @@ async function cancelSearchingTrip() {
     cancelledBy: 'USER',
     cancelledAt: new Date().toISOString()
   });
+  if (wasConfirmed && me) {
+    await saveDoc('users', me.id, { cancelledCount: Number(me.cancelledCount || 0) + 1 }).catch(() => {});
+  }
 }
 
 // =========================================================
@@ -7179,11 +7619,16 @@ async function cancelSearchingTrip() {
 // =========================================================
 function showTripSuccessAndQueueRating(role, trip) {
   pendingRateTripId = trip.id;
+  const commPct = Math.round((trip.commissionRateUsed ?? 0.20) * 100);
+  const netPct = 100 - commPct;
+  const payLbl = trip.paymentMethod === 'FREE_WELCOME'
+    ? 'Viaje Gratis'
+    : (trip.paymentMethod === 'CASH' ? 'Efectivo' : 'Saldo Baratazo');
   document.getElementById('trip-success-summary').innerHTML = `
     <div><b>Servicio:</b> ${trip.serviceName} (${trip.km} km)</div>
-    <div><b>Total:</b> ${fmtDual(trip.totalUsd)} (${trip.paymentMethod === 'CASH' ? 'Efectivo' : 'Saldo Baratazo'})</div>
+    <div><b>Total:</b> ${fmtDual(trip.totalUsd)} (${payLbl})</div>
     ${role === 'driver'
-      ? `<div class="text-emerald-600 font-bold">Tu ganancia (80%): ${fmtDual(trip.driverNetUsd)} · Admin (20%): $${(trip.commissionUsd || 0).toFixed(2)}</div>`
+      ? `<div class="text-emerald-600 font-bold">Tu ganancia (${netPct}%): ${fmtDual(trip.driverNetUsd)} · Admin (${commPct}%): $${(trip.commissionUsd || 0).toFixed(2)}</div>`
       : `<div class="text-amber-700 font-bold">Motorizado: ${trip.driverName}</div>`}
   `;
   openModal('modal-trip-success');
@@ -7214,30 +7659,57 @@ async function submitRating() {
   const comment = document.getElementById('rate-comment').value.trim();
 
   if (trip) {
+    const isPositiveComment = chosenStars >= 4 && comment.length >= 4;
     if (session.role === 'user') {
-      // Pasajero califica al Conductor (solo al finalizar viaje)
       await saveDoc('trips', trip.id, { rated: true, ratingGiven: chosenStars, ratingComment: comment });
-      const prevRated = state.trips.filter(t => t.driverId === trip.driverId && t.id !== trip.id && t.rated && t.ratingGiven > 0);
-      const totalStars = prevRated.reduce((s, t) => s + Number(t.ratingGiven), 0) + chosenStars;
-      const newAvg = +(totalStars / (prevRated.length + 1)).toFixed(2);
-      const badCount = prevRated.filter(t => Number(t.ratingGiven) <= 2).length + (chosenStars <= 2 ? 1 : 0);
-
-      const drvPatch = { rating: newAvg, badRatingsCount: badCount };
-      if (badCount > 3) drvPatch.status = 'SUSPENDIDO';
+      let drvRec = state.drivers.find(d => d.id === trip.driverId) || {};
+      if (USE_FIREBASE && !drvRec.id && trip.driverId) {
+        try {
+          const snap = await fsDb.collection('drivers').doc(trip.driverId).get();
+          if (snap.exists) drvRec = { id: snap.id, ...snap.data() };
+        } catch (_) {}
+      }
+      const nextCount = Number(drvRec.ratingCount || 0) + 1;
+      const nextSum = Number(drvRec.ratingSum || 0) + chosenStars;
+      const nextPosComm = Number(drvRec.positiveCommentsCount || 0) + (isPositiveComment ? 1 : 0);
+      const nextBad = Number(drvRec.badRatingsCount || 0) + (chosenStars <= 2 ? 1 : 0);
+      const previewStats = getPersonStats('driver', trip.driverId, {
+        ...drvRec, ratingCount: nextCount, ratingSum: nextSum, positiveCommentsCount: nextPosComm
+      });
+      const drvPatch = {
+        rating: previewStats.earnedStars,
+        ratingSum: nextSum,
+        ratingCount: nextCount,
+        positiveCommentsCount: nextPosComm,
+        tierKey: previewStats.tierKey,
+        badRatingsCount: nextBad
+      };
+      if (nextBad > 3) drvPatch.status = 'SUSPENDIDO';
       await saveDoc('drivers', trip.driverId, drvPatch);
     } else {
-      // Conductor califica al Pasajero (solo al finalizar viaje)
       await saveDoc('trips', trip.id, { driverRated: true, userRatingGiven: chosenStars, driverRatingComment: comment });
-      const prevRated = state.trips.filter(t => t.userId === trip.userId && t.id !== trip.id && t.driverRated && t.userRatingGiven > 0);
-      const totalStars = prevRated.reduce((s, t) => s + Number(t.userRatingGiven), 0) + chosenStars;
-      const newAvg = +(totalStars / (prevRated.length + 1)).toFixed(2);
-      const badCount = prevRated.filter(t => Number(t.userRatingGiven) <= 2).length + (chosenStars <= 2 ? 1 : 0);
-
-      const usrPatch = { rating: newAvg, badRatingsCount: badCount };
-      if (badCount > 3) usrPatch.status = 'SUSPENDIDO';
       if (USE_FIREBASE) {
-        await fsDb.collection('users').doc(trip.userId).update(usrPatch);
+        const usrPatch = {
+          ratingSum: firebase.firestore.FieldValue.increment(chosenStars),
+          ratingCount: firebase.firestore.FieldValue.increment(1),
+          positiveCommentsCount: firebase.firestore.FieldValue.increment(isPositiveComment ? 1 : 0),
+          badRatingsCount: firebase.firestore.FieldValue.increment(chosenStars <= 2 ? 1 : 0)
+        };
+        await fsDb.collection('users').doc(trip.userId).update(usrPatch).catch(e => console.warn('Calificación pasajero:', e.message));
       } else {
+        const usrRec = state.users.find(u => u.id === trip.userId) || {};
+        const nextCount = Number(usrRec.ratingCount || 0) + 1;
+        const nextSum = Number(usrRec.ratingSum || 0) + chosenStars;
+        const nextPosComm = Number(usrRec.positiveCommentsCount || 0) + (isPositiveComment ? 1 : 0);
+        const nextBad = Number(usrRec.badRatingsCount || 0) + (chosenStars <= 2 ? 1 : 0);
+        const previewStats = getPersonStats('user', trip.userId, {
+          ...usrRec, ratingCount: nextCount, ratingSum: nextSum, positiveCommentsCount: nextPosComm
+        });
+        const usrPatch = {
+          rating: previewStats.earnedStars, ratingSum: nextSum, ratingCount: nextCount,
+          positiveCommentsCount: nextPosComm, tierKey: previewStats.tierKey, badRatingsCount: nextBad
+        };
+        if (nextBad > 3) usrPatch.status = 'SUSPENDIDO';
         await saveDoc('users', trip.userId, usrPatch);
       }
     }
@@ -7245,7 +7717,6 @@ async function submitRating() {
   ratingTripId = null;
   closeModal('modal-rate');
 }
-
 // =========================================================
 // GUÍA / TUTORIAL INTERACTIVO POR PANEL
 // =========================================================
@@ -7418,15 +7889,18 @@ async function submitRecharge() {
   const bcv = state.settings.bcvRate || 52.50;
   const originalAmount = cur === 'VES' ? +(usdAmount * bcv).toFixed(2) : usdAmount;
   const id = 'REC_' + Date.now();
-  const recData = {
+ const recData = {
     id,
     userId: me.id,
     userName: me.name,
+    userPhone: me.phone || '',
+    userCedula: me.cedula || '',
     currency: cur,
     originalAmount,
     bcvUsed: bcv,
     usdAmount,
     reference: ref,
+    proofUrl: uploadedUrls['rec-proof'] || '',
     proof: uploadedUrls['rec-proof'] || `Ref: ${ref}`,
     status: 'PENDIENTE',
     createdAt: new Date().toISOString()
@@ -7606,12 +8080,24 @@ function renderDriverDashboard(me) {
   const bcv = state.settings.bcvRate || 52.50;
   const myStats = getPersonStats('driver', me.id, me);
   document.getElementById('d-hdr-name').textContent = me.name;
-  const dBal = Number(me.dailyEarningsUsd || 0);
+ const dBal = Number(me.dailyEarningsUsd || 0);
   const dEarnEl = document.getElementById('d-earn-usd');
-  dEarnEl.textContent = dBal.toFixed(2);
-  dEarnEl.parentElement.className = dBal < 0 ? 'text-2xl font-extrabold text-red-400' : 'text-2xl font-extrabold text-emerald-300';
-  document.getElementById('d-earn-ves').textContent = fmtVes(dBal * bcv);
-  document.getElementById('d-rating').textContent = myStats.ratedCount > 0 ? myStats.ratingAvg.toFixed(1) : 'Nuevo';
+  const dEarnWrap = document.getElementById('d-earn-wrap') || dEarnEl?.parentElement;
+  const dEarnSub = document.getElementById('d-earn-sub');
+  const absUsd = Math.abs(dBal).toFixed(2);
+  const absVes = fmtVes(Math.abs(dBal) * bcv);
+
+  if (dEarnEl) dEarnEl.textContent = dBal < 0 ? `-$${absUsd}` : `$${absUsd}`;
+  if (dEarnWrap) dEarnWrap.className = dBal < 0 ? 'text-2xl font-extrabold text-red-400' : 'text-2xl font-extrabold text-emerald-300';
+  if (dEarnSub) {
+    dEarnSub.className = dBal < 0 ? 'text-xs text-red-300 font-bold' : 'text-xs text-white/85 font-semibold';
+    dEarnSub.innerHTML = dBal < 0
+      ? `<span id="d-earn-ves">-Bs. ${absVes}</span> · Saldo negativo (Efectivo · Lím -$10)`
+      : `<span id="d-earn-ves">Bs. ${absVes}</span> · Pago a tu banco`;
+  }
+ document.getElementById('d-rating').textContent = `${myStats.earnedStars.toFixed(1)} · ${myStats.tier.name}`;
+  const dHdrP = document.getElementById('d-hdr-name')?.parentElement;
+  if (dHdrP) dHdrP.innerHTML = `Nómina Hoy (${myStats.driverNetPct}% neto · ${myStats.tier.icon} ${myStats.tier.name}) · <span id="d-hdr-name">${me.name}</span>`;
   document.getElementById('d-trips-today').textContent = me.tripsToday || 0;
   document.getElementById('d-unit-badge').textContent = `${me.brandModel || 'Moto'} · ${me.plate}`;
 
@@ -7775,12 +8261,34 @@ function renderDriverPool(me) {
       return (b.zoneHeat?.score || 0) - (a.zoneHeat?.score || 0);
     });
 
- if (!openTrips.length) {
-    listEl.innerHTML = fid.completed
-      ? '<p class="text-xs bz-muted text-center py-6">Esperando solicitudes de pasajeros...</p>'
-      : (fid.pendingAdmin
-          ? `<p class="text-xs text-emerald-700 dark:text-emerald-300 font-bold text-center py-6">✅ ¡Completaste 3/3 viajes gratis! Administración ya fue notificada para activarte los viajes pagados.</p>`
-          : `<p class="text-xs bz-muted text-center py-6">🔒 Modo Fidelidad (<b>${fid.done}/${fid.required}</b>): esperando solicitudes de viajes gratis...</p>`);
+if (!openTrips.length) {
+    const lastScan = localStorage.getItem('bz_radar_started_at') || new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+    localStorage.setItem('bz_radar_started_at', lastScan);
+
+    if (fid.pendingAdmin) {
+      listEl.innerHTML = `
+        <div class="py-6 flex flex-col items-center justify-center gap-3 text-center">
+          <div class="bz-loader-ring">
+            <div class="bz-loader-core"><i data-lucide="award" class="w-5 h-5"></i></div>
+          </div>
+          <p class="text-xs text-emerald-400 font-extrabold">✅ ¡Completaste 3/3 viajes gratis!</p>
+          <p class="text-[11px] bz-muted">Administración ya recibió el aviso para activar tus viajes pagados.</p>
+        </div>`;
+    } else {
+      const radarTitle = fid.completed
+        ? 'Escaneando solicitudes en tiempo real...'
+        : `Modo Fidelidad (${fid.done}/${fid.required}) · Buscando viajes gratis...`;
+      listEl.innerHTML = `
+        <div class="py-6 flex flex-col items-center justify-center gap-3 text-center">
+          <div class="bz-loader-ring">
+            <div class="bz-loader-core"><i data-lucide="radio" class="w-5 h-5"></i></div>
+          </div>
+          <div class="space-y-1">
+            <p class="text-xs font-extrabold text-amber-400">${radarTitle}</p>
+            <p class="text-[10px] bz-muted">Las solicitudes nuevas aparecerán aquí automáticamente · Activo desde ${lastScan}</p>
+          </div>
+        </div>`;
+    }
     return;
   }
   listEl.innerHTML = openTrips.map(t => {
@@ -7793,7 +8301,17 @@ function renderDriverPool(me) {
       ? `<span class="text-[10px] font-extrabold bg-slate-900 text-white px-2 py-0.5 rounded-full">${t.zoneHeat.label}</span>`
       : '';
 
-    return `<div class="bz-soft border-2 border-amber-400 p-3.5 space-y-2">
+   const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(t.createdAt || Date.now()).getTime()) / 1000));
+    const waitPrioritySec = Math.max(0, myStats.priorityDelaySec - elapsedSec);
+    const effCommRate = t.isWelcomePromoTrip ? 0 : myStats.commissionRate;
+    const effNetPct = Math.round((1 - effCommRate) * 100);
+    const estNet = +(Number(t.totalUsd || 0) * (1 - effCommRate)).toFixed(2);
+
+    const claimBtnHtml = waitPrioritySec > 0
+      ? `<button type="button" disabled class="w-full bg-slate-700 text-slate-300 py-2.5 rounded-xl font-extrabold text-xs cursor-not-allowed">👑 Prioridad Nivel Superior (disponible en ${waitPrioritySec}s)</button>`
+      : `<button onclick="claimTrip('${t.id}')" class="w-full bz-btn-primary py-2.5 rounded-xl font-extrabold text-xs">⚡ Aceptar Servicio (${t.isWelcomePromoTrip ? '🔥 100% neto' : `${myStats.tier.icon} ${effNetPct}% neto`})</button>`;
+
+    return `<div class="bz-soft border-2 ${t.isWelcomePromoTrip ? 'border-emerald-400' : 'border-amber-400'} p-3.5 space-y-2">
       <div class="flex justify-between items-center gap-1.5">
         <span class="font-extrabold text-sm">${t.serviceName} · ${t.km} km</span>
         <span class="bg-red-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">⏱ ${left20}s</span>
@@ -7801,11 +8319,9 @@ function renderDriverPool(me) {
       <div class="flex flex-wrap gap-1">${nearBadge}${heatBadge}</div>
       <div class="text-xs space-y-0.5">
         ${formatTripRouteSummary(t)}
-        <div class="pt-1">Tu ganancia neta (80%): ${fmtDual(t.driverNetUsd)}</div>
+        <div class="pt-1 font-bold text-emerald-400">Tu ganancia neta (${effNetPct}%${t.isWelcomePromoTrip ? ' · 0% comisión' : ''}): ${fmtDual(estNet)}</div>
       </div>
-      <button onclick="claimTrip('${t.id}')" class="w-full bz-btn-primary py-2.5 rounded-xl font-extrabold text-xs">
-        ⚡ Aceptar Servicio Primero (20s)
-      </button>
+      ${claimBtnHtml}
     </div>`;
   }).join('');
 }
@@ -7894,46 +8410,63 @@ const myFid = getDriverFidelityStatus(me);
 // =========================================================
 // NAVEGACIÓN POR ETAPAS (ORIGEN -> DESTINO -> RETORNO -> FIN)
 // =========================================================
+let lastDriverSpokenPhaseKey = '';
+
 async function drawDriverOsrmRouteAndSpeak(trip, fromCoords, toCoords, introMessage) {
-  const routeKey = `${trip.id}_${trip.tripPhase}`;
-  if (lastDriverRouteKey === routeKey) return;
+  if (!driverMap || !fromCoords || !toCoords) return;
+  const phase = trip.tripPhase || 'ACCEPTED';
+  const routeKey = `${trip.id}_${phase}_${Number(fromCoords.lat).toFixed(3)}_${Number(fromCoords.lng).toFixed(3)}_${Number(toCoords.lat).toFixed(3)}_${Number(toCoords.lng).toFixed(3)}`;
+  if (lastDriverRouteKey === routeKey && mapRouteLayers.driver) return;
   lastDriverRouteKey = routeKey;
 
-  clearAnimatedRoute('driver', driverMap);
-  if (drvTargetMarker && driverMap) driverMap.removeLayer(drvTargetMarker);
+  const isOriginTarget = ['ACCEPTED', 'TO_ORIGIN', 'NEAR_ORIGIN'].includes(phase);
+  const targetIcon = isOriginTarget ? getPersonMapIcon() : (phase === 'TO_RETURN' ? getReturnMapIcon() : getDestMapIcon());
+  const color = isOriginTarget ? '#f59e0b' : (phase === 'TO_RETURN' ? '#3b82f6' : '#10b981');
+  const goal = getDriverCurrentNavGoal(trip);
 
-  const isOriginTarget = trip.tripPhase === 'TO_ORIGIN' || trip.tripPhase === 'NEAR_ORIGIN';
-  const targetIcon = isOriginTarget ? getPersonMapIcon() : (trip.tripPhase === 'TO_RETURN' ? getReturnMapIcon() : getDestMapIcon());
-  const color = isOriginTarget ? '#f59e0b' : (trip.tripPhase === 'TO_RETURN' ? '#3b82f6' : '#10b981');
-  drvTargetMarker = L.marker([toCoords.lat, toCoords.lng], { icon: targetIcon }).addTo(driverMap);
+  if (drvTargetMarker && driverMap) driverMap.removeLayer(drvTargetMarker);
+  drvTargetMarker = L.marker([toCoords.lat, toCoords.lng], { icon: targetIcon, zIndexOffset: 850 })
+    .addTo(driverMap)
+    .bindPopup(`<b>${goal.phaseLabel}</b><br>${goal.label}`);
+
+  // 1. Redimensionar el mapa primero y pintar trazado + flechado inmediato
+  driverMap.invalidateSize();
+  const basePts = [[fromCoords.lat, fromCoords.lng], [toCoords.lat, toCoords.lng]];
+  const initLine = drawAnimatedRoute('driver', driverMap, basePts, color);
+  if (!driverNavHeadingUp && initLine) {
+    driverMap.fitBounds(initLine.getBounds(), { padding: [36, 36], maxZoom: 16 });
+  }
+
+  const speakKey = `${trip.id}_${phase}`;
+  const shouldSpeak = introMessage && lastDriverSpokenPhaseKey !== speakKey;
+  if (shouldSpeak) lastDriverSpokenPhaseKey = speakKey;
 
   try {
     const url = `https://router.project-osrm.org/route/v1/driving/${fromCoords.lng},${fromCoords.lat};${toCoords.lng},${toCoords.lat}?overview=full&geometries=geojson&steps=true`;
-    const data = await (await fetchWithTimeout(url, {}, 6000)).json();
+    const data = await (await fetchWithTimeout(url, {}, 6500)).json();
     const r = data.routes?.[0];
-    if (r) {
+    if (r && r.geometry?.coordinates?.length >= 2) {
       const coords = r.geometry.coordinates.map(c => [c[1], c[0]]);
-     const line = drawAnimatedRoute('driver', driverMap, coords, color);
+      driverMap.invalidateSize();
+      const line = drawAnimatedRoute('driver', driverMap, coords, color);
       if (driverNavHeadingUp) {
-        applyDriverHeadingUpView(trip, fromCoords, getDriverCurrentNavGoal(trip));
+        applyDriverHeadingUpView(trip, fromCoords, goal);
       } else if (line) {
-        driverMap.fitBounds(line.getBounds(), { padding: [28, 28] });
+        driverMap.fitBounds(line.getBounds(), { padding: [36, 36], maxZoom: 16 });
       }
-
-      const steps = r.legs?.[0]?.steps || [];
-      const firstTwo = steps.slice(0, 2).map(s => VoiceNav.translateStep(s)).filter(Boolean).join(' Luego, ');
-      VoiceNav.speak(`${introMessage} ${firstTwo}`);
+      if (shouldSpeak) {
+        const steps = r.legs?.[0]?.steps || [];
+        const firstTwo = steps.slice(0, 2).map(s => VoiceNav.translateStep(s)).filter(Boolean).join(' Luego, ');
+        VoiceNav.speak(`${introMessage} ${firstTwo}`);
+      }
       return;
     }
   } catch (_) {}
 
-  const fallbackLine = drawAnimatedRoute('driver', driverMap, [[fromCoords.lat, fromCoords.lng], [toCoords.lat, toCoords.lng]], color);
   if (driverNavHeadingUp) {
-    applyDriverHeadingUpView(trip, fromCoords, getDriverCurrentNavGoal(trip));
-  } else if (fallbackLine) {
-    driverMap.fitBounds(fallbackLine.getBounds(), { padding: [28, 28] });
+    applyDriverHeadingUpView(trip, fromCoords, goal);
   }
-  VoiceNav.speak(introMessage);
+  if (shouldSpeak) VoiceNav.speak(introMessage);
 }
 
 function openExternalGoogleMaps() {
@@ -7965,10 +8498,10 @@ async function driverAdvancePhase(nextPhase) {
     lastPushEvent: ev ? { id: `EV_${nextPhase}_${Date.now()}`, ...ev, at: Date.now() } : trip.lastPushEvent
   };
   if (myGpsCoords) patch.liveCoords = myGpsCoords;
+  lastDriverRouteKey = '';
   await saveDoc('trips', trip.id, patch);
 
- 
-if (nextPhase === 'NEAR_ORIGIN') {
+  if (nextPhase === 'NEAR_ORIGIN') {
     VoiceNav.speak('Notificación enviada al pasajero. Mantente atento en el punto de recogida.');
   }
 }
@@ -7998,7 +8531,8 @@ async function verifyBoardingAndStartDest(tripId) {
       at: Date.now()
     }
   };
-  if (myGpsCoords) patch.liveCoords = myGpsCoords;
+ if (myGpsCoords) patch.liveCoords = myGpsCoords;
+  lastDriverRouteKey = '';
   await saveDoc('trips', trip.id, patch);
 }
 
@@ -8069,46 +8603,52 @@ function renderDriverActiveTrip(trip) {
       <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Cancelar Servicio (Solo Conductor)
     </button>`;}
 
- // Mapa de navegación avanzado del conductor (Google Maps + Destino siempre al frente)
-  const pos = trip.driverCoords || myGpsCoords || trip.liveCoords || trip.origin;
+ // Mapa de navegación del conductor (GPS real bloqueado + trazado y flechado visible en todas las etapas)
+  const pos = myGpsCoords || trip.driverCoords || trip.liveCoords || trip.origin;
   const paxPos = trip.passengerCoords || trip.origin;
   const navGoal = getDriverCurrentNavGoal(trip);
+  const isDeliv = trip.serviceKey === 'moto_delivery';
 
-  if (!driverMap) {
-    driverMap = L.map('driver-map', { zoomControl: false }).setView([pos.lat, pos.lng], 16);
+if (!driverMap) {
+    driverMap = L.map('driver-map', { zoomControl: true, renderer: L.svg({ padding: 2.0 }) }).setView([pos.lat, pos.lng], 15);
     addGoogleBaseLayer(driverMap, false);
-    drvLiveMarker = L.marker([pos.lat, pos.lng], { icon: getDriverHeadingIcon(0), draggable: true, zIndexOffset: 950 })
+    drvLiveMarker = L.marker([pos.lat, pos.lng], { icon: getMotoMapIcon(), draggable: false, zIndexOffset: 950 })
       .addTo(driverMap)
-      .bindPopup('<b>🏍️ Tu Moto (Arrastra para ajustar)</b>');
+      .bindPopup('<b>🏍️ Tu ubicación GPS exacta</b>');
     drvPassengerMarker = L.marker([paxPos.lat, paxPos.lng], { icon: getPersonMapIcon(), zIndexOffset: 800 })
       .addTo(driverMap)
-      .bindPopup(`<b>🧍 Pasajero: ${trip.userName}</b>`);
-    drvLiveMarker.on('dragend', () => {
-      const ll = drvLiveMarker.getLatLng();
-      pushDriverLiveCoords({ lat: ll.lat, lng: ll.lng }, true);
-    });
-    driverMap.on('click', e => {
-      if (driverNavHeadingUp) return; // En modo Al Frente evita mover tu moto por toque accidental
-      drvLiveMarker.setLatLng(e.latlng);
-      pushDriverLiveCoords({ lat: e.latlng.lat, lng: e.latlng.lng }, true);
-    });
+      .bindPopup(isDeliv ? `<b>📦 Recogida: ${trip.deliveryBusiness || trip.originName}</b>` : `<b>🧍 Pasajero: ${trip.userName}</b>`);
     setTimeout(() => {
       driverMap.invalidateSize();
-      applyDriverHeadingUpView(trip, pos, navGoal);
-    }, 220);
+      lastDriverRouteKey = '';
+      renderDriverActiveTrip(trip);
+    }, 280);
   } else {
     drvLiveMarker.setLatLng([pos.lat, pos.lng]);
-    if (drvPassengerMarker) drvPassengerMarker.setLatLng([paxPos.lat, paxPos.lng]).setPopupContent(`<b>🧍 Pasajero: ${trip.userName}</b>`);
+    if (drvPassengerMarker) {
+      drvPassengerMarker.setLatLng([paxPos.lat, paxPos.lng])
+        .setPopupContent(isDeliv ? `<b>📦 Recogida: ${trip.deliveryBusiness || trip.originName}</b>` : `<b>🧍 Pasajero: ${trip.userName}</b>`);
+    }
+    driverMap.invalidateSize();
   }
-
-  if (phase === 'TO_ORIGIN' || phase === 'NEAR_ORIGIN') {
-    drawDriverOsrmRouteAndSpeak(trip, pos, paxPos, `Iniciando ruta hacia el pasajero ${trip.userName} en ${trip.originName}.`);
+  if (phase === 'ACCEPTED') {
+    drawDriverOsrmRouteAndSpeak(
+      trip, pos, paxPos,
+      isDeliv ? `Carrera delivery confirmada. Punto de recogida en ${trip.deliveryBusiness || trip.originName}.` : ''
+    );
+  } else if (phase === 'TO_ORIGIN' || phase === 'NEAR_ORIGIN') {
+    const msg = isDeliv
+      ? `Iniciando ruta al punto de recogida en ${trip.deliveryBusiness || trip.originName}.`
+      : `Iniciando ruta hacia el pasajero ${trip.userName} en ${trip.originName}.`;
+    drawDriverOsrmRouteAndSpeak(trip, pos, paxPos, msg);
   } else if (phase === 'TO_DEST') {
-    drawDriverOsrmRouteAndSpeak(trip, pos, trip.dest, `Ruta iniciada hacia el destino ${trip.destName}.`);
+    const msg = isDeliv
+      ? `Ruta iniciada al punto de entrega en ${trip.destName}${trip.receiverName ? `, recibe ${trip.receiverName}` : ''}.`
+      : `Ruta iniciada hacia el destino ${trip.destName}.`;
+    drawDriverOsrmRouteAndSpeak(trip, pos, trip.dest, msg);
   } else if (phase === 'TO_RETURN') {
     drawDriverOsrmRouteAndSpeak(trip, pos, trip.returnPoint || trip.origin, `Iniciando ruta de retorno hacia ${trip.returnName || trip.originName}.`);
   }
-
   applyDriverHeadingUpView(trip, pos, navGoal);
   // Actualización de GPS cada 25 segundos (ahorra Firebase: solo escribe si se movió >= 20 m)
   if (!gpsTimer) {
@@ -8160,7 +8700,7 @@ async function pushDriverLiveCoords(coords, notifyDriver = false) {
     showAppToast('GPS EN VIVO', 'Ubicación actualizada', 'El pasajero y Administración ya ven tu posición exacta.', 'emerald', 3500, false);
   }
 }
-let driverNavHeadingUp = true;
+let driverNavHeadingUp = false;
 
 function calcBearingDeg(from, to) {
   if (!from || !to) return 0;
@@ -8199,15 +8739,27 @@ function getDriverHeadingIcon(bearingDeg = 0) {
 
 function getDriverCurrentNavGoal(trip) {
   const phase = trip.tripPhase || 'ACCEPTED';
+  const isDeliv = trip.serviceKey === 'moto_delivery';
   if (phase === 'TO_DEST') {
-    return { coords: trip.dest, phaseLabel: '⬆️ DESTINO AL FRENTE', label: trip.destName || 'Punto de Destino' };
+    return {
+      coords: trip.dest,
+      phaseLabel: isDeliv ? '📦 PUNTO DE ENTREGA AL FRENTE' : '⬆️ DESTINO AL FRENTE',
+      label: isDeliv && trip.receiverName ? `${trip.destName || 'Entrega'} · ${trip.receiverName}` : (trip.destName || 'Punto de Destino')
+    };
   }
   if (phase === 'TO_RETURN') {
-    return { coords: trip.returnPoint || trip.origin, phaseLabel: '⬆️ RETORNO AL FRENTE', label: trip.returnName || trip.originName || 'Punto de Retorno' };
+    return {
+      coords: trip.returnPoint || trip.origin,
+      phaseLabel: '⬆️ RETORNO AL FRENTE',
+      label: trip.returnName || trip.originName || 'Punto de Retorno'
+    };
   }
-  return { coords: trip.passengerCoords || trip.origin, phaseLabel: '⬆️ RECOGIDA AL FRENTE', label: trip.originName || trip.userName || 'Ubicación del Pasajero' };
+  return {
+    coords: trip.passengerCoords || trip.origin,
+    phaseLabel: isDeliv ? '📦 PUNTO DE RECOGIDA AL FRENTE' : '⬆️ ORIGEN AL FRENTE',
+    label: isDeliv && trip.deliveryBusiness ? `${trip.deliveryBusiness} (${trip.originName || ''})` : (trip.originName || trip.userName || 'Ubicación del Pasajero')
+  };
 }
-
 function applyDriverHeadingUpView(trip, driverPos, navGoal) {
   if (!driverMap || !driverPos || !navGoal?.coords) return;
   const bearing = calcBearingDeg(driverPos, navGoal.coords);
@@ -8217,30 +8769,48 @@ function applyDriverHeadingUpView(trip, driverPos, navGoal) {
   const pEl = document.getElementById('d-nav-hud-phase');
   const tEl = document.getElementById('d-nav-hud-target');
   const dEl = document.getElementById('d-nav-hud-dist');
-  if (pEl) pEl.textContent = driverNavHeadingUp ? navGoal.phaseLabel : '🧭 VISTA NORTE';
+  if (pEl) pEl.textContent = navGoal.phaseLabel;
   if (tEl) tEl.textContent = navGoal.label;
   if (dEl) dEl.textContent = distLabel;
 
   const rotor = document.getElementById('driver-map-rotor');
-  if (drvLiveMarker) drvLiveMarker.setIcon(getDriverHeadingIcon(bearing));
+  if (drvLiveMarker) {
+    drvLiveMarker.setIcon(driverNavHeadingUp ? getDriverHeadingIcon(bearing) : getMotoMapIcon());
+  }
 
   if (driverNavHeadingUp) {
-    if (rotor) rotor.style.transform = `rotate(${(-bearing).toFixed(1)}deg)`;
-    // Desplaza el centro ligeramente hacia adelante para que el destino quede en la parte superior del mapa
+    if (rotor) {
+      rotor.classList.add('is-heading-up');
+      rotor.style.transform = `rotate(${(-bearing).toFixed(1)}deg)`;
+    }
+    driverMap.invalidateSize();
     const lookAheadM = Math.min(320, Math.max(90, distM * 0.35));
     const focalCenter = offsetPointByMeters(driverPos, bearing, lookAheadM);
     const targetZoom = distM > 2200 ? 15 : 16;
     driverMap.setView([focalCenter.lat, focalCenter.lng], targetZoom, { animate: true });
   } else {
-    if (rotor) rotor.style.transform = 'rotate(0deg)';
+    if (rotor) {
+      rotor.classList.remove('is-heading-up');
+      rotor.style.transform = 'none';
+    }
+    driverMap.invalidateSize();
   }
 }
 
 function toggleDriverHeadingUp() {
   driverNavHeadingUp = !driverNavHeadingUp;
   const btn = document.getElementById('btn-driver-heading-mode');
-  if (btn) btn.textContent = driverNavHeadingUp ? '🧭 Al Frente: ON' : '🗺️ Vista Libre';
-  centerDriverHeadingUp(false);
+  if (btn) btn.textContent = driverNavHeadingUp ? '🧭 Al Frente: ON' : '🗺️ Vista Ruta';
+  const me = getMe();
+  const trip = me ? state.trips.find(t => t.driverId === me.id && t.status === 'IN_PROGRESS') : null;
+  if (trip) {
+    const curPos = myGpsCoords || trip.driverCoords || trip.liveCoords || trip.origin;
+    applyDriverHeadingUpView(trip, curPos, getDriverCurrentNavGoal(trip));
+    if (!driverNavHeadingUp) {
+      lastDriverRouteKey = '';
+      renderDriverActiveTrip(trip);
+    }
+  }
 }
 
 async function centerDriverHeadingUp(withGpsRefresh = true) {
@@ -8269,13 +8839,13 @@ async function centerDriverHeadingUp(withGpsRefresh = true) {
     VoiceNav.speak(`Ubicación centrada. ${goal.label} al frente, a ${distSay}.`);
   }
 }
-function markMyDriverLivePos() {
-  if (!navigator.geolocation) return showAppToast('GPS', 'Sin GPS', 'Toca el mapa o arrastra tu moto para marcar tu ubicación.', 'amber');
-  navigator.geolocation.getCurrentPosition(
-    pos => pushDriverLiveCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }, true),
-    () => showAppToast('GPS', 'No se obtuvo GPS', 'Toca el mapa o arrastra tu ícono de moto manualmente.', 'amber'),
-    { enableHighAccuracy: true, timeout: 7000 }
-  );
+async function markMyDriverLivePos() {
+  try {
+    const pos = await getGeoPositionSmart(9000);
+    await pushDriverLiveCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }, true);
+  } catch (_) {
+    showAppToast('GPS REQUERIDO', 'No se pudo leer tu GPS exacto', 'Enciende la Ubicación de tu teléfono y reintenta.', 'amber', 5000);
+  }
 }
 
 function initDriverIdleMap(me) {
@@ -8283,21 +8853,16 @@ function initDriverIdleMap(me) {
   if (!el) return;
   const pos = myGpsCoords || me.lastCoords || { lat: 9.5585, lng: -69.2050 };
   if (!driverIdleMap) {
-    driverIdleMap = L.map('driver-gps-map').setView([pos.lat, pos.lng], 14);
-   addGoogleBaseLayer(driverIdleMap, true);
-renderHeatZonesOnMap('driverIdle', driverIdleMap);
+    driverIdleMap = L.map('driver-gps-map').setView([pos.lat, pos.lng], 15);
+    addGoogleBaseLayer(driverIdleMap, true);
+    renderHeatZonesOnMap('driverIdle', driverIdleMap);
     renderLandmarksOnMap('driverIdle', driverIdleMap, false);
-    drvIdleMarker = L.marker([pos.lat, pos.lng], { icon: getMotoMapIcon(), draggable: true }).addTo(driverIdleMap).bindPopup('<b>🏍️ Tu ubicación actual</b>');
-    drvIdleMarker.on('dragend', () => {
-      const ll = drvIdleMarker.getLatLng();
-      pushDriverLiveCoords({ lat: ll.lat, lng: ll.lng }, true);
-    });
-    driverIdleMap.on('click', e => {
-      drvIdleMarker.setLatLng(e.latlng);
-      pushDriverLiveCoords({ lat: e.latlng.lat, lng: e.latlng.lng }, true);
-    });
+    drvIdleMarker = L.marker([pos.lat, pos.lng], { icon: getMotoMapIcon(), draggable: false })
+      .addTo(driverIdleMap)
+      .bindPopup('<b>🏍️ Tu ubicación GPS exacta</b>');
     setTimeout(() => driverIdleMap.invalidateSize(), 250);
-  }  else {
+    if (!myGpsCoords) markDriverIdleGPS();
+  } else {
     drvIdleMarker.setLatLng([pos.lat, pos.lng]);
     renderHeatZonesOnMap('driverIdle', driverIdleMap);
     setTimeout(() => driverIdleMap.invalidateSize(), 150);
@@ -8318,7 +8883,7 @@ async function markDriverIdleGPS() {
     await pushDriverLiveCoords(coords, true);
     if (hint) hint.textContent = `✅ GPS activo: ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`;
   } catch (err) {
-    if (hint) hint.textContent = '⚠️ No se pudo activar el GPS. Reintenta o toca el mapa.';
+   if (hint) hint.textContent = '⚠️ No se pudo activar el GPS. Enciende tu Ubicación y pulsa Mi GPS.';
     showAppToast('GPS CONDUCTOR', 'No se pudo activar el GPS', 'Acepta encender la ubicación en el aviso de Android e intenta de nuevo.', 'amber', 5500);
   }
 }
@@ -8329,6 +8894,9 @@ async function cancelTripByDriver(tripId) {
   if (reason === null) return;
   clearInterval(gpsTimer); gpsTimer = null;
   lastDriverRouteKey = '';
+  lastDriverSpokenPhaseKey = '';
+  clearAnimatedRoute('driver', driverMap);
+  if (drvTargetMarker && driverMap) { driverMap.removeLayer(drvTargetMarker); drvTargetMarker = null; }
   await saveDoc('trips', trip.id, {
     status: 'CANCELLED',
     tripPhase: 'CANCELLED',
@@ -8342,6 +8910,16 @@ async function cancelTripByDriver(tripId) {
       at: Date.now()
     }
   });
+  const meDrv = getMe();
+  if (meDrv) {
+    const nextCancelled = Number(meDrv.cancelledCount || 0) + 1;
+    const nextStats = getPersonStats('driver', meDrv.id, { ...meDrv, cancelledCount: nextCancelled });
+    await saveDoc('drivers', meDrv.id, {
+      cancelledCount: nextCancelled,
+      rating: nextStats.earnedStars,
+      tierKey: nextStats.tierKey
+    });
+  }
 }
 
 async function driverCompleteTrip() {
@@ -8351,48 +8929,71 @@ async function driverCompleteTrip() {
   const trip = state.trips.find(t => t.status === 'IN_PROGRESS' && t.driverId === me.id);
   if (!trip) return;
 
-  const isFreeTrip = Boolean(
-    trip.isWelcomeFreeTrip ||
-    trip.paymentMethod === 'FREE_WELCOME' ||
-    Number(trip.totalUsd || 0) === 0
-  );
+ const isFreeTrip = Boolean(trip.isWelcomeFreeTrip || trip.paymentMethod === 'FREE_WELCOME');
   const fid = getDriverFidelityStatus(me);
   const isFidelityTrip = !fid.completed && isFreeTrip;
   const isCash = trip.paymentMethod === 'CASH';
+
+  // En viajes gratis por referidos, la plataforma asume el pago base al conductor
+  const billableTrip = trip.usedReferralFreeTrip
+    ? { ...trip, totalUsd: Number(trip.suggestedFareUsd || 0.80) }
+    : trip;
+
   const reward = isFidelityTrip
     ? { commRate: 0, commissionUsd: 0, driverNetUsd: 0, extraBonusUsd: 0, notes: [], claimed: me.claimedPromos || {} }
-    : PromoEngine.computeDriverCompletionBonus(me, trip);
+    : PromoEngine.computeDriverCompletionBonus(me, billableTrip);
+
+  clearAnimatedRoute('driver', driverMap);
+  if (drvTargetMarker && driverMap) { driverMap.removeLayer(drvTargetMarker); drvTargetMarker = null; }
+  lastDriverSpokenPhaseKey = '';
 
   const currentDriverBal = Number(me.dailyEarningsUsd || 0);
+  // Efectivo en viaje regular: descuenta comisión real (queda negativo si parte de $0.00).
+  // Promo $0.60 o Domingo 0%: commRate es 0, así que descuenta $0.00 (100% neto).
+  const cashCommToDeduct = (isCash && !isFidelityTrip && !isFreeTrip)
+    ? Number(reward.commissionUsd || 0)
+    : 0;
   const newDriverBal = isFidelityTrip
     ? currentDriverBal
     : (isCash
-        ? +(currentDriverBal - reward.commissionUsd + reward.extraBonusUsd).toFixed(2)
+        ? +(currentDriverBal - cashCommToDeduct + reward.extraBonusUsd).toFixed(2)
         : +(currentDriverBal + reward.driverNetUsd + reward.extraBonusUsd).toFixed(2));
 
   VoiceNav.speak('Viaje completado con éxito. ¡Qué barato!');
-
-  // 1. Marcar viaje completado + push de cierre al pasajero
+  // 1. Marcar viaje completado + comisión real aplicada
   await saveDoc('trips', trip.id, {
     status: 'COMPLETED',
     tripPhase: 'COMPLETED',
     isWelcomeFreeTrip: isFreeTrip,
+    isWelcomePromoTrip: !!trip.isWelcomePromoTrip,
+    commissionRateUsed: isCash && !isFidelityTrip && !isFreeTrip && cashCommToDeduct > 0
+      ? +(cashCommToDeduct / Math.max(0.01, Number(trip.totalUsd || 1))).toFixed(2)
+      : reward.commRate,
+    commissionUsd: isCash ? cashCommToDeduct : reward.commissionUsd,
+    driverNetUsd: isCash ? +(Number(trip.totalUsd || 0) - cashCommToDeduct).toFixed(2) : reward.driverNetUsd,
     completedAt: new Date().toISOString(),
     lastPushEvent: {
       id: 'EV_DONE_' + Date.now(),
       title: '🎉 ¡Viaje completado con éxito! ¡Qué barato!',
       body: isFreeTrip
-        ? 'Se descontó 1 viaje de tu Billetera de Viajes Gratis. Califica a tu motorizado.'
-        : 'Gracias por viajar con Baratazo. Califica a tu motorizado.',
+        ? 'Se descontó tu Viaje #1 Gratis de Bienvenida. Califica a tu motorizado.'
+        : (trip.isWelcomePromoTrip ? 'Se descontó 1 viaje de tu Pack Promo $0.60. Califica a tu motorizado.' : 'Gracias por viajar con Baratazo. Califica a tu motorizado.'),
       at: Date.now()
     }
   });
 
-  // 2. Actualizar primero al CONDUCTOR (siempre suma su progreso 1/3 -> 2/3 -> 3/3)
+  // 2. Actualizar al CONDUCTOR (con respaldo automático para que el saldo negativo SIEMPRE se guarde)
+  const nextCompletedDrv = (me.completedTrips || me.totalTrips || 0) + 1;
+  const nextDrvStats = getPersonStats('driver', me.id, {
+    ...me, completedTrips: nextCompletedDrv, totalTrips: (me.totalTrips || 0) + 1
+  });
   const driverPatch = {
     dailyEarningsUsd: newDriverBal,
     tripsToday: (me.tripsToday || 0) + 1,
     totalTrips: (me.totalTrips || 0) + 1,
+    completedTrips: nextCompletedDrv,
+    rating: nextDrvStats.earnedStars,
+    tierKey: nextDrvStats.tierKey,
     claimedPromos: reward.claimed
   };
 
@@ -8404,13 +9005,13 @@ async function driverCompleteTrip() {
     driverPatch.status = 'SUSPENDIDO';
     driverPatch.isOnline = false;
     driverPatch.sabotageAlert = true;
-    driverPatch.suspensionReason = `ALERTA POR SABOTAJE: Saldo negativo de $${newDriverBal.toFixed(2)} (superó -$10.00 en efectivo).`;
+    driverPatch.suspensionReason = `ALERTA POR SABOTAJE: Saldo negativo de -$${Math.abs(newDriverBal).toFixed(2)} (superó -$10.00 en efectivo).`;
     const alertId = 'SAB_' + Date.now();
     await saveDoc('adminAlerts', alertId, {
       id: alertId, type: 'ALERTA_SABOTAJE',
       driverId: me.id, driverName: me.name, driverPhone: me.phone, plate: me.plate || '--',
       balanceUsd: newDriverBal, tripId: trip.id,
-      message: `🚨 ALERTA POR SABOTAJE: ${me.name} (${me.plate || 'Moto'}) superó -$10.00 en negativo (Saldo: $${newDriverBal.toFixed(2)}) por viajes en efectivo.`,
+      message: `🚨 ALERTA POR SABOTAJE: ${me.name} (${me.plate || 'Moto'}) superó -$10.00 en negativo (Saldo: -$${Math.abs(newDriverBal).toFixed(2)}) por viajes en efectivo.`,
       resolved: false, createdAt: new Date().toISOString()
     });
   }
@@ -8421,7 +9022,6 @@ async function driverCompleteTrip() {
     driverPatch.fidelityFreeTripsDone = nextFidDone;
     driverPatch.fidelityRequired = fid.required;
     if (nextFidDone >= fid.required) {
-      // Al completar 3/3 queda listo y se notifica al Admin para activar viajes pagados
       driverPatch.fidelityPendingAdminApproval = true;
       driverPatch.fidelityCompleted = false;
       driverPatch.fidelityReadyAt = new Date().toISOString();
@@ -8429,7 +9029,18 @@ async function driverCompleteTrip() {
     }
   }
 
-  await saveDoc('drivers', me.id, driverPatch);
+  me.dailyEarningsUsd = newDriverBal;
+  try {
+    await saveDoc('drivers', me.id, driverPatch);
+  } catch (drvErr) {
+    console.warn('Reintentando guardar saldo conductor (campos base):', drvErr.message);
+    await saveDoc('drivers', me.id, {
+      dailyEarningsUsd: newDriverBal,
+      tripsToday: driverPatch.tripsToday,
+      totalTrips: driverPatch.totalTrips,
+      ...(driverPatch.status ? { status: driverPatch.status, isOnline: false } : {})
+    });
+  }
 
   if (reached3Of3) {
     const fidAlertId = `FID_${me.id}`;
@@ -8458,23 +9069,34 @@ async function driverCompleteTrip() {
     SystemAlerts.notify('🎉 ¡3/3 Viajes Gratis Completados!', 'Administración ya fue notificada para activar tus viajes pagados.');
   }
 
-  // 3. Descontar en tiempo real el viaje gratis o saldo del PASAJERO (aislado en try/catch)
+// 3. Descontar en tiempo real el viaje gratis, promo $0.60 o saldo del PASAJERO
   if (USE_FIREBASE) {
     try {
-      const userPatch = { totalTrips: firebase.firestore.FieldValue.increment(1) };
+      const uRef = fsDb.collection('users').doc(trip.userId);
+      const uSnap = await uRef.get().catch(() => null);
+      const uData = uSnap?.exists ? uSnap.data() : {};
+      const userPatch = {
+        totalTrips: firebase.firestore.FieldValue.increment(1),
+        completedTrips: firebase.firestore.FieldValue.increment(1)
+      };
       if (isFreeTrip) {
-        userPatch.welcomeFreeTrips = firebase.firestore.FieldValue.increment(-1);
-        userPatch.welcomeFreeTripsUsed = firebase.firestore.FieldValue.increment(1);
+        const curFreeRem = Number(uData.welcomeFreeTrips ?? 1);
+        userPatch.welcomeFreeTrips = Math.max(0, curFreeRem - 1);
+        userPatch.welcomeFreeTripsUsed = Number(uData.welcomeFreeTripsUsed || 0) + 1;
+      } else if (trip.isWelcomePromoTrip) {
+        const curPromoRem = Number(uData.welcomePromoTrips ?? Math.max(0, 2 - Number(uData.welcomePromoTripsUsed || 0)));
+        userPatch.welcomePromoTrips = Math.max(0, curPromoRem - 1);
+        userPatch.welcomePromoTripsUsed = Math.min(2, Number(uData.welcomePromoTripsUsed || 0) + 1);
       } else if (trip.usedReferralFreeTrip) {
         userPatch.freeReferralTrips = firebase.firestore.FieldValue.increment(-1);
-      } else if (!isCash && (trip.totalUsd || 0) > 0) {
+      }
+      if (!isFreeTrip && !trip.usedReferralFreeTrip && !isCash && (trip.totalUsd || 0) > 0) {
         userPatch.balanceUsd = firebase.firestore.FieldValue.increment(-(trip.totalUsd || 0));
       }
-      await fsDb.collection('users').doc(trip.userId).update(userPatch);
+      await uRef.update(userPatch);
     } catch (uErr) {
-      console.warn('No se pudo descontar en users/{uid} (verifica Firestore Rules):', uErr.message);
+      console.warn('Descuento remoto pasajero diferido al auto-sync del pasajero:', uErr.message);
     }
-
     // Verificar referido -> +1 viaje gratis al invitador
     try {
       const refDocRef = fsDb.collection('referrals').doc(`REF_${trip.userId}`);
@@ -8495,8 +9117,11 @@ async function driverCompleteTrip() {
   } else {
     const usr = state.users.find(u => u.id === trip.userId);
     if (usr) {
-      const nextWelcome = isFreeTrip ? Math.max(0, Number(usr.welcomeFreeTrips ?? 3) - 1) : Number(usr.welcomeFreeTrips ?? 0);
-      const nextWelcomeUsed = isFreeTrip ? Math.min(3, Number(usr.welcomeFreeTripsUsed || 0) + 1) : Number(usr.welcomeFreeTripsUsed || 0);
+      const nextWelcome = isFreeTrip ? Math.max(0, Number(usr.welcomeFreeTrips ?? 1) - 1) : Number(usr.welcomeFreeTrips ?? 0);
+      const nextWelcomeUsed = isFreeTrip ? Math.min(1, Number(usr.welcomeFreeTripsUsed || 0) + 1) : Number(usr.welcomeFreeTripsUsed || 0);
+      const curPromoRem = Number(usr.welcomePromoTrips ?? Math.max(0, 2 - Number(usr.welcomePromoTripsUsed || 0)));
+      const nextPromoRem = trip.isWelcomePromoTrip ? Math.max(0, curPromoRem - 1) : curPromoRem;
+      const nextPromoUsed = trip.isWelcomePromoTrip ? Math.min(2, Number(usr.welcomePromoTripsUsed || 0) + 1) : Number(usr.welcomePromoTripsUsed || 0);
       const nextUserBal = (isCash || isFreeTrip || trip.usedReferralFreeTrip)
         ? (usr.balanceUsd || 0)
         : Math.max(0, +((usr.balanceUsd || 0) - (trip.totalUsd || 0)).toFixed(2));
@@ -8505,6 +9130,8 @@ async function driverCompleteTrip() {
         balanceUsd: nextUserBal,
         welcomeFreeTrips: nextWelcome,
         welcomeFreeTripsUsed: nextWelcomeUsed,
+        welcomePromoTrips: nextPromoRem,
+        welcomePromoTripsUsed: nextPromoUsed,
         freeReferralTrips: nextFree,
         totalTrips: (usr.totalTrips || 0) + 1
       });
@@ -8597,7 +9224,9 @@ function renderPromosForRole(role) {
         ? '<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1"><i data-lucide="pause-circle" class="w-3 h-3"></i> PAUSADO</span>'
         : '<span class="text-[10px] font-extrabold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1"><i data-lucide="lock" class="w-3 h-3"></i> BLOQUEADO</span>';
 
-    const progressHtml = isActive ? `
+    const enrolled = me ? isEnrolledInPromo(me, p.id) : false;
+
+    const progressHtml = (isActive && enrolled) ? `
       <div class="pt-1 space-y-1">
         <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--border-col)">
           <div class="h-full bg-emerald-500 transition-all duration-300" style="width:${prog.progressPct || 0}%"></div>
@@ -8606,27 +9235,41 @@ function renderPromosForRole(role) {
       </div>` : '';
 
     const footer = isActive
-      ? (role === 'user'
-          ? (prog.canApplyAtCheckout
-              ? `<button onclick="applyUserPromo('${p.id}')" class="w-full mt-2 ${prog.eligible ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bz-soft bz-muted'} py-2.5 rounded-xl text-xs font-extrabold">${prog.eligible ? '✓ Aplicar a mi próximo viaje' : 'Condición aún pendiente'}</button>`
-              : `<div class="mt-2 bg-emerald-500/15 text-emerald-700 text-[11px] font-bold px-3 py-2 rounded-xl text-center">Se acredita automáticamente al cumplir la meta</div>`)
-          : `<div class="mt-2 bg-emerald-500/15 text-emerald-700 text-[11px] font-bold px-3 py-2 rounded-xl text-center">Programa activo · Bonos automáticos al cerrar viaje</div>`)
+      ? (!enrolled
+          ? `<div class="pt-2 space-y-1.5">
+               <p class="text-[10px] bz-muted text-center">Participación opcional: actívalo solo si deseas participar.</p>
+               <button type="button" onclick="togglePromoEnrollment('${p.id}')" class="w-full bz-btn-primary py-2.5 rounded-xl text-xs font-extrabold shadow">
+                 ✓ Participar en este Programa
+               </button>
+             </div>`
+          : `<div class="pt-2 space-y-1.5">
+               ${role === 'user'
+                 ? (prog.canApplyAtCheckout
+                     ? `<button type="button" onclick="applyUserPromo('${p.id}')" class="w-full ${prog.eligible ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bz-soft bz-muted'} py-2.5 rounded-xl text-xs font-extrabold">${prog.eligible ? '✓ Aplicar a mi próximo viaje' : 'Condición aún pendiente'}</button>`
+                     : `<div class="bg-emerald-500/15 text-emerald-400 text-[11px] font-bold px-3 py-2 rounded-xl text-center">✓ Participando · Se acredita al cumplir la meta</div>`)
+                 : `<div class="bg-emerald-500/15 text-emerald-400 text-[11px] font-bold px-3 py-2 rounded-xl text-center">✓ Participando · Bonos activos al cerrar viaje</div>`}
+               <button type="button" onclick="togglePromoEnrollment('${p.id}')" class="w-full bz-soft py-1.5 rounded-xl text-[11px] font-bold text-red-400">
+                 Salir de este programa
+               </button>
+             </div>`)
       : `<div class="mt-2 bz-soft bz-muted text-[11px] font-semibold px-3 py-2 text-center">${isPaused ? 'Pausado temporalmente por Administración' : 'Desbloqueo exclusivo del Administrador'}</div>`;
 
-    return `<div class="bz-card p-4 ${isActive ? 'border-emerald-500 shadow-md' : 'opacity-85'} space-y-1.5">
-      <div class="flex justify-between items-center">
+    return `<div class="bz-card p-4 ${isActive ? (enrolled ? 'border-emerald-500 shadow-md' : 'border-amber-400/70') : 'opacity-85'} space-y-1.5">
+      <div class="flex justify-between items-center gap-1.5">
         <span class="text-[10px] font-extrabold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">${p.category}</span>
-        ${badge}
+        <div class="flex items-center gap-1">
+          ${isActive && enrolled ? '<span class="text-[10px] font-black bg-emerald-500 text-slate-950 px-2 py-0.5 rounded-full">✓ INSCRITO</span>' : ''}
+          ${badge}
+        </div>
       </div>
       <h3 class="font-extrabold text-sm">${p.title}</h3>
       <p class="text-xs bz-muted">${p.desc}</p>
-      <div class="text-xs text-emerald-600">Beneficio: ${valText}</div>
+      <div class="text-xs text-emerald-500">Beneficio: ${valText}</div>
       ${progressHtml}
       ${footer}
     </div>`;
   }).join('') : '<div class="bz-card p-6 text-center text-xs bz-muted">Sin promociones publicadas aún.</div>';
 }
-
 
 function getMyNotifs(role, me) {
   const targetRole = role === 'driver' ? 'CONDUCTORES' : 'USUARIOS';
@@ -8830,12 +9473,12 @@ function renderHistoryForRole(role, me) {
                   <span class="block text-[10px] bz-muted">Bs. ${fmtVes(totalUsd * bcvDay)}</span>
                 </div>
               </div>
-              <div class="flex justify-between items-center text-emerald-700 dark:text-emerald-400">
-                <span class="font-bold">Conductor (80%)</span>
+             <div class="flex justify-between items-center text-emerald-700 dark:text-emerald-400">
+                <span class="font-bold">Conductor (${Math.round((1 - (t.commissionRateUsed ?? 0.20)) * 100)}%)</span>
                 <b>$${drvUsd.toFixed(2)} · Bs. ${fmtVes(drvUsd * bcvDay)}</b>
               </div>
               <div class="flex justify-between items-center bz-muted">
-                <span>Administrador (20%)</span>
+                <span>Administrador (${Math.round((t.commissionRateUsed ?? 0.20) * 100)}%)</span>
                 <b>$${admUsd.toFixed(2)} · Bs. ${fmtVes(admUsd * bcvDay)}</b>
               </div>
             </div>
@@ -8942,7 +9585,9 @@ function renderHistoryForRole(role, me) {
   } else {
     // Bonos / Regalos / Programas en los que participa (Tarjetas Dorado y Plata)
     const audience = role === 'driver' ? 'CONDUCTORES' : 'USUARIOS';
-    const activePrograms = state.promotions.filter(p => p.audience === audience && p.state === 'ACTIVE');
+    const activePrograms = state.promotions.filter(p =>
+      p.audience === audience && p.state === 'ACTIVE' && isEnrolledInPromo(me, p.id)
+    );
     const gifts = [...(state.walletEvents || [])]
       .filter(ev => ev.targetId === me.id && (ev.kind === 'GIFT' || ev.kind === 'BONUS'))
       .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
@@ -9209,10 +9854,10 @@ const BaratazoCopilot = {
           return `<b>Tu estado en vivo (Cliente):</b><br>• Estado: <b>${me.status}</b><br>• Saldo disponible: <b>$${bal.toFixed(2)}</b> (Bs. ${fmtVes(bal * bcv)})<br>• Viajes gratis por referidos: <b>${Number(me.freeReferralTrips || 0)}</b>${pendingRec ? `<br>• ⏳ Tienes una recarga pendiente de <b>$${Number(pendingRec.usdAmount).toFixed(2)}</b> en verificación.` : ''}`;
         }
       },
-      {
+     {
         id: 'tarifas_bcv',
-        keywords: ['tarifa', 'precio', 'cuesta', 'vale', 'bcv', 'dolar', 'bolivares', 'tasa', 'cuanto sale', 'barato', '0 80', '1 80'],
-        answer: () => `<b>Tarifas oficiales Baratazo (Acarigua–Araure):</b><br>• 🏍️ <b>Moto Taxi (Solo Ida):</b> $${minMoto.toFixed(2)} (Bs. ${fmtVes(minMoto * bcv)})<br>• 🔁 <b>Viaje Ida y Vuelta:</b> $1.80 (Bs. ${fmtVes(1.80 * bcv)})<br>• 📦 <b>Moto Delivery / Encomienda:</b> $1.00 (Bs. ${fmtVes(1.00 * bcv)})<br><br>💱 <b>Tasa BCV actual en la app:</b> Bs. ${bcv.toFixed(2)} por dólar.`
+        keywords: ['tarifa', 'precio', 'cuesta', 'vale', 'bcv', 'dolar', 'bolivares', 'tasa', 'cuanto sale', 'barato', '0 80', '0 60', '1 60', '1 80', 'hibrido', 'nivel', 'bronce', 'plata', 'oro'],
+        answer: () => `<b>Tarifas con Medidor por Km (Acarigua–Araure):</b><br>• 🏍️ <b>Moto Taxi:</b> desde $${minMoto.toFixed(2)} (cubre hasta 2 km; luego +$0.25/km)<br>• 🔁 <b>Ida y Vuelta:</b> desde $1.60 (-10% ahorro)<br>• 📦 <b>Moto Delivery:</b> desde $1.00<br><br>🎁 <b>Pack Bienvenida Híbrido:</b> Viaje #1 Gratis ($0.00 para los primeros 60 clientes) + Viajes #2 y #3 a <b>$0.60</b> con <b>0% comisión</b> para el motorizado.<br>🏆 <b>Niveles Conductor:</b> Bronce (80%), Plata (82%) y Oro (85% + prioridad #1).<br>💱 <b>BCV hoy:</b> Bs. ${bcv.toFixed(2)} / $.`
       },
       {
         id: 'recargas_pago_movil',
@@ -9223,7 +9868,7 @@ const BaratazoCopilot = {
       {
         id: 'pedir_moto_ruta',
         keywords: ['pedir moto', 'solicitar', 'como viajo', 'pin en mapa', 'seleccion manual', 'origen', 'destino', 'gps', '59', '10 segundos', 'confirmacion'],
-        answer: () => `<b>Cómo pedir un viaje paso a paso:</b><br>1. Activa tu <b>GPS</b> (es obligatorio para ver tu punto azul en el mapa).<br>2. Elige el servicio: <b>Moto Taxi ($0.80)</b>, <b>Ida y Vuelta ($1.80)</b> o <b>Delivery ($1.00)</b>.<br>3. Marca tu ruta con <b>Pin en Mapa</b> (tocando o arrastrando pines) o con <b>Selección Manual</b> de zonas de Acarigua–Araure.<br>4. Elige pagar con <b>Saldo Baratazo</b> (se descuenta solo al finalizar) o <b>Efectivo</b>.<br>5. Al pedir moto corre un conteo de <b>59 segundos</b>. Al asignarse el motorizado verás su foto, placa y reputación, y ambos tienen <b>10 segundos</b> para confirmar.`
+        answer: () => `<b>Cómo pedir un viaje paso a paso:</b><br>1. Activa tu <b>GPS</b> (es obligatorio para ver tu punto azul en el mapa).<br>2. Elige el servicio: <b>Moto Taxi desde ($0.80)</b>, <b>Ida y Vuelta ($1.80)</b> o <b>Delivery ($1.00)</b>.<br>3. Marca tu ruta con <b>Pin en Mapa</b> (tocando o arrastrando pines) o con <b>Selección Manual</b> de zonas de Acarigua–Araure.<br>4. Elige pagar con <b>Saldo Baratazo</b> (se descuenta solo al finalizar) o <b>Efectivo</b>.<br>5. Al pedir moto corre un conteo de <b>59 segundos</b>. Al asignarse el motorizado verás su foto, placa y reputación, y ambos tienen <b>10 segundos</b> para confirmar.`
       },
       {
         id: 'pin_codigo_cancelar',
@@ -9474,9 +10119,9 @@ function maybeShowWelcomeOnboarding(role, me) {
 
   const firstName = (me.name || '').split(' ')[0] || 'amigo';
 
-  if (role === 'driver') {
+ if (role === 'driver') {
     const fid = getDriverFidelityStatus(me);
-    if (fid.completed) return; // Ya completó los 3 viajes gratis y está activo para viajes pagados
+    if (fid.completed) return;
 
     welcomeNoticeShownKey = sessionKey;
     badge.textContent = fid.pendingAdmin
@@ -9486,13 +10131,13 @@ function maybeShowWelcomeOnboarding(role, me) {
       ? 'inline-block text-[10px] font-black bg-emerald-600 text-white px-3 py-1 rounded-full uppercase tracking-wider'
       : 'inline-block text-[10px] font-black bg-amber-400 text-slate-950 px-3 py-1 rounded-full uppercase tracking-wider';
 
-    title.textContent = `¡Bienvenido a Baratazo, ${firstName}!`;
+    title.textContent = `¡Bienvenido al equipo, ${firstName}!`;
     body.innerHTML = fid.pendingAdmin
-      ? `<p><b>¡Excelente trabajo!</b> Ya completaste tus <b>${fid.done}/${fid.required} viajes gratis</b> de muestra de fidelidad.</p>
-         <p>Administración ya recibió la notificación automática para <b>activar tu cuenta a viajes pagados (80% neto)</b>. Mantente atento a tu panel.</p>`
-      : `<p>Nos alegra tenerte en el equipo de motorizados de <b>Baratazo Acarigua–Araure</b>.</p>
-         <p><b>📌 Requisito de Muestra de Fidelidad:</b> antes de recibir viajes pagados, debes completar <b>${fid.required} viajes gratis</b> (actualmente llevas <b>${fid.done}/${fid.required}</b>, te faltan <b>${fid.remaining}</b>).</p>
-         <p>Mientras completas esta etapa solo verás solicitudes de viajes gratis. Al finalizar el 3er viaje, Administración recibirá el aviso automático para <b>habilitarte los viajes pagados</b> y comenzar a ganar el 80% neto.</p>`;
+      ? `<p><b>¡Excelente trabajo!</b> Completaste tus <b>${fid.done}/${fid.required} viajes de fidelidad</b>. Administración ya recibió el aviso para activar tus <b>viajes pagados</b>.</p>
+         <p><b>🔥 Modelo Híbrido (0% comisión):</b> en los viajes con etiqueta <b>PROMO $0.60</b> el 100% queda para ti.</p>`
+      : `<p><b>1. Muestra de Fidelidad (${fid.done}/${fid.required}):</b> completa primero tus <b>${fid.remaining} viaje(s) gratis</b> para activar tu cuenta a viajes pagados.</p>
+         <p><b>2. Viajes Promo $0.60 al 0% comisión:</b> al activarte, en los viajes <b>🔥 PROMO $0.60</b> ganas el <b>100% neto</b> (en efectivo no se descuenta comisión).</p>
+         <p><b>3. Sube de Nivel y paga menos comisión:</b> arrancas en <b>🥉 Bronce (80% neto)</b> → <b>🥈 Plata (82%)</b> → <b>👑 Oro (85% + prioridad #1)</b>.</p>`;
 
     actions.innerHTML = `
       <button type="button" onclick="closeModal('modal-welcome-notice')" class="w-full bz-btn-primary py-3 rounded-xl font-extrabold text-xs shadow">
@@ -9511,37 +10156,35 @@ function maybeShowWelcomeOnboarding(role, me) {
     return;
   }
 
-  // PASAJERO / CLIENTE: mostrar aviso si aún tiene viajes gratis o no ha recargado saldo real
+  // PASAJERO / CLIENTE — Pack Bienvenida Híbrido (1 Gratis + 2 Promo $0.60)
   const freeSt = getUserFreeTripsStats(me);
-  const hasRealBalance = Number(me.balanceUsd || 0) > 0;
-  if (freeSt.remaining <= 0) return; // Al completar sus 3 viajes gratis ya tiene todo desbloqueado (Billetera o Efectivo)
+  if (freeSt.remaining <= 0 && freeSt.promoRemaining <= 0) return;
 
   welcomeNoticeShownKey = sessionKey;
   badge.textContent = freeSt.remaining > 0
-    ? `🎁 ${freeSt.remaining} de ${freeSt.total} Viajes Gratis`
-    : '💳 Recarga Saldo Real';
+    ? '🎁 Pack Bienvenida (1 Gratis + 2 a $0.60)'
+    : `🔥 ${freeSt.promoRemaining} Viaje(s) Promo a $0.60`;
   badge.className = 'inline-block text-[10px] font-black bg-emerald-600 text-white px-3 py-1 rounded-full uppercase tracking-wider';
 
   title.textContent = `¡Bienvenido a Baratazo, ${firstName}!`;
-  body.innerHTML = freeSt.remaining > 0
-    ? `<p>Gracias por unirte a <b>Baratazo</b> — <i>viajes desde $0.80 ¡Qué barato!</i></p>
-       <p><b>🎁 Billetera de Viajes Gratis:</b> cuentas con <b>${freeSt.remaining} viaje(s) gratis</b> disponibles (progreso: <b>${freeSt.used}/${freeSt.total}</b>), válidos exclusivamente para <b>Moto Taxi (Solo Ida)</b>.</p>
-       <p><b>🔓 ¿Quieres usar las demás funciones?</b> Para habilitar <b>Viaje Ida y Vuelta</b>, <b>Moto Delivery / Encomiendas</b> y pagos desde tu billetera, solo debes <b>recargar saldo real</b> por Pago Móvil.</p>`
-    : `<p>¡Bienvenido de vuelta a <b>Baratazo</b>!</p>
-       <p>Ya completaste tus <b>3 viajes gratis de bienvenida</b>. Para seguir viajando y usar <b>Moto Taxi, Ida y Vuelta, Delivery y Ofertar</b> desde tu billetera, recarga saldo real en segundos.</p>`;
+  body.innerHTML = `
+    <p>Así funciona tu <b>Pack de Bienvenida (Solo Ida)</b>:</p>
+    ${freeSt.remaining > 0 ? `<p>🎟️ <b>Viaje #1 GRATIS ($0.00):</b> al pedir tu moto selecciona la <b>Billetera Viaje Gratis</b>.</p>` : ''}
+    ${freeSt.promoRemaining > 0 ? `<p>🔥 <b>Viajes #2 y #3 a $0.60</b> (o -$0.20 en rutas largas): aplica automáticamente pagando con <b>Saldo Real</b> o <b>Efectivo</b>.</p>` : ''}
+    <p>📏 <b>A partir del Viaje #4:</b> medidor justo por km desde <b>$0.80</b>. Al terminar tu viaje gratis o recargar, se desbloquean <b>Ida y Vuelta</b> y <b>Delivery</b>.</p>`;
 
   actions.innerHTML = `
     <button type="button" onclick="closeModal('modal-welcome-notice'); openRechargeModal();" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-xs shadow">
       💳 Recargar Saldo Real Ahora
     </button>
     <button type="button" onclick="closeModal('modal-welcome-notice')" class="w-full bz-btn-primary py-2.5 rounded-xl font-extrabold text-xs">
-      ${freeSt.remaining > 0 ? '🏍️ Usar mis Viajes Gratis (Solo Ida)' : 'Entrar al Panel'}
+      ${freeSt.remaining > 0 ? '🏍️ Usar mi Viaje #1 Gratis' : '🏍️ Usar mis Viajes Promo ($0.60)'}
     </button>`;
 
   showAppToast(
     '¡BIENVENIDO!',
-    freeSt.remaining > 0 ? `Tienes ${freeSt.remaining} viaje(s) gratis (Solo Ida)` : 'Recarga saldo real para viajar',
-    'Recarga saldo real cuando quieras para desbloquear todas las funciones.',
+    freeSt.remaining > 0 ? 'Tienes 1 viaje gratis + 2 promo a $0.60' : `Tienes ${freeSt.promoRemaining} viaje(s) promo a $0.60`,
+    'Elige tu billetera al pedir moto. ¡Qué barato!',
     'emerald',
     6500,
     false
