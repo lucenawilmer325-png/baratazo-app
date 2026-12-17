@@ -148,6 +148,8 @@
     .bz-btn-primary:hover { filter: brightness(0.95); transform: translateY(-1px); }
     .bz-input {
       width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
       border: 1.5px solid var(--border-col);
       border-radius: 12px;
       padding: 10px 12px;
@@ -158,6 +160,12 @@
       transition: border-color 0.15s ease;
     }
     .bz-input:focus { border-color: var(--accent); }
+    /* Fija el ancho exacto de prefijos telefónicos y cédula para que los 7 dígitos se escriban cómodos en APK */
+    .flex > select.bz-input.w-16 { width: 3.5rem !important; flex: 0 0 3.5rem !important; padding: 10px 4px !important; }
+    .flex > select.bz-input.w-20 { width: 4.3rem !important; flex: 0 0 4.3rem !important; padding: 10px 6px !important; }
+    .flex > select.bz-input.w-24 { width: 5.3rem !important; flex: 0 0 5.3rem !important; padding: 10px 6px !important; }
+    .flex > select.bz-input.w-28 { width: 5.6rem !important; flex: 0 0 5.6rem !important; padding: 10px 6px !important; }
+    .flex > input.bz-input.flex-1 { width: auto !important; flex: 1 1 0% !important; min-width: 0 !important; padding-left: 10px !important; padding-right: 10px !important; }
     .upload-box {
       border: 1.5px dashed var(--border-col);
       border-radius: 14px;
@@ -1121,6 +1129,12 @@
                     <img id="d-med-prev" class="hidden mt-1.5 h-14 w-full object-cover rounded-lg" />
                   </label>
                 </div>
+
+                <!-- Fecha de vencimiento de la Licencia subida en la foto -->
+                <div class="pt-2">
+                  <label class="text-[10px] font-bold bz-muted uppercase block mb-1">Fecha de Vencimiento de tu Licencia 2do Grado (Obligatorio)</label>
+                  <input id="d-lic-exp" type="date" class="bz-input text-xs font-bold" />
+                </div>
               </div>
 
               <div class="flex gap-2">
@@ -1232,8 +1246,11 @@
       <!-- ===================================================== -->
       <section id="view-user" class="hidden space-y-4">
 
-        <!-- SUBTAB: INICIO -->
+      <!-- SUBTAB: INICIO -->
         <div id="u-tab-home" class="space-y-4">
+          <!-- COMPRA DE RCV (APARECE JUSTO ENCIMA DEL SALDO Y RECARGAS CUANDO ADMIN LA ACTIVA) -->
+          <div id="u-rcv-promo-card" class="hidden bz-card p-3.5 border-2 border-sky-500/80 bg-sky-500/10 space-y-2.5 text-xs"></div>
+
           <div class="rounded-2xl app-header text-white p-4 shadow-md flex justify-between items-center">
             <div>
               <p class="text-[11px] text-white/75 font-semibold">Saldo Baratazo · <span id="u-hdr-name"></span></p>
@@ -1622,6 +1639,9 @@
             </div>
           </div>
 
+          <!-- COMPRA DE RCV PARA CONDUCTORES (VISIBLE SI ADMIN LA ACTIVA) -->
+          <div id="d-rcv-promo-card" class="hidden bz-card p-3.5 border-2 border-sky-500/80 bg-sky-500/10 space-y-2.5 text-xs"></div>
+
           <!-- BOTÓN DE EMERGENCIA SOS CONDUCTOR -->
           <div class="bz-card p-3 border-2 border-red-500/60 bg-red-500/10 flex items-center justify-between gap-2">
             <div class="text-xs">
@@ -1817,6 +1837,17 @@
             <i data-lucide="wallet" class="w-5 h-5 text-amber-500"></i> Recargar Saldo
           </h3>
           <button onclick="closeModal('modal-recharge')" class="bz-muted font-bold text-lg">✕</button>
+        </div>
+
+        <!-- Acceso directo a Compra de RCV justo encima del formulario de recarga -->
+        <div id="rec-rcv-shortcut" class="hidden rounded-2xl bg-sky-500/15 border-2 border-sky-400/70 p-3 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <b class="text-sky-400 block leading-tight">🛡️ ¿Necesitas RCV para tu vehículo?</b>
+            <span id="rec-rcv-shortcut-sub" class="text-[10px] bz-muted">Págalo en 2 partes desde tu saldo</span>
+          </div>
+          <button type="button" onclick="closeModal('modal-recharge'); openRcvBuyModal();" class="bg-sky-500 hover:bg-sky-600 text-slate-950 px-3 py-1.5 rounded-xl font-black text-[11px] shrink-0">
+            Solicitar
+          </button>
         </div>
 
         <!-- Datos Oficiales de Pago Móvil del Administrador -->
@@ -2028,6 +2059,162 @@
     </div>
   </div>
 <!-- ===================================================== -->
+  <!-- MODAL: COMPRA DE PÓLIZA RCV (SOLO PAGO MÓVIL · 48H)   -->
+  <!-- ===================================================== -->
+  <div id="modal-rcv-buy" class="hidden fixed inset-0 bg-slate-950/85 z-[74] flex items-center justify-center p-4">
+    <div id="modal-rcv-scroll" class="bz-card max-w-sm w-full max-h-[92dvh] overflow-y-auto p-5 space-y-3.5 border-t-4 border-sky-500 shadow-2xl text-xs">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-extrabold text-base flex items-center gap-1.5 text-sky-400">
+          <i data-lucide="shield-check" class="w-5 h-5"></i> Adquirir Póliza RCV
+        </h3>
+        <button type="button" onclick="closeModal('modal-rcv-buy')" class="bz-muted font-bold text-lg">✕</button>
+      </div>
+
+      <!-- Mensaje visible tras enviar cualquier pago RCV -->
+      <div id="rcv-48h-confirm-banner" class="hidden rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 p-3.5 space-y-1 text-center">
+        <b class="text-sm text-emerald-300 block">✅ ¡Pago RCV Recibido con Éxito!</b>
+        <p class="text-xs text-white font-semibold leading-relaxed">
+          Tu RCV será enviado a tu <b>correo o WhatsApp</b> en un lapso no mayor a <b>48 horas</b>. ¡Mantente atento!
+        </p>
+      </div>
+
+      <!-- Precio oficial y desglose en 2 cuotas (15 días) -->
+      <div class="rounded-2xl app-header text-white p-3.5 space-y-1.5">
+        <div class="flex justify-between items-center">
+          <span class="text-[11px] text-white/80 font-bold">Precio Oficial RCV:</span>
+          <b id="rcv-modal-price-usd" class="text-lg font-black text-amber-300">$15.00</b>
+        </div>
+        <div class="flex justify-between items-center text-[11px]">
+          <span class="text-white/75">Equivalente BCV:</span>
+          <b id="rcv-modal-price-ves" class="text-emerald-300">Bs. 0.00</b>
+        </div>
+        <div class="pt-1.5 border-t border-white/15 text-[11px] text-sky-200 font-semibold">
+          📅 Pago Móvil (1 pago o 2 cuotas a 15 días): <b id="rcv-modal-half-lbl">2 cuotas de $7.50</b>
+        </div>
+        <p id="rcv-modal-agency-note" class="text-[10px] text-white/75 pt-0.5"></p>
+      </div>
+
+      <!-- Solicitudes RCV activas con Calendario de Cuenta Regresiva -->
+      <div id="rcv-my-orders-box" class="space-y-2.5"></div>
+
+      <!-- Caja desplegable para pagar la 2da Cuota por Pago Móvil -->
+      <div id="rcv-second-pay-panel" class="hidden bz-soft p-3.5 border-2 border-emerald-500/70 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <b class="text-xs text-emerald-400 uppercase">🏦 Pagar 2da Cuota por Pago Móvil</b>
+          <button type="button" onclick="closeSecondRcvPayPanel()" class="text-xs bz-muted font-bold">✕ Cancelar</button>
+        </div>
+        <input type="hidden" id="rcv2-order-id" />
+        <div id="rcv2-amount-banner" class="rounded-xl bg-slate-900 text-white p-2.5 text-center font-bold"></div>
+
+        <div class="space-y-2">
+          <div class="rounded-xl app-header text-white p-2.5 space-y-1 text-[11px]">
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-amber-300">🏦 Pago Móvil Oficial Baratazo</span>
+              <button type="button" onclick="copyPagoMovilData('all')" class="bg-amber-400 text-slate-950 px-2 py-0.5 rounded font-extrabold text-[10px]">Copiar Todo</button>
+            </div>
+            <div>Banco: <b>0102 · Banco de Venezuela</b></div>
+            <div>Cédula: <b class="font-mono">V-27145645</b> · Tel: <b class="font-mono">04262333684</b></div>
+          </div>
+          <input id="rcv2-bank-ref" type="text" placeholder="N° de Referencia Pago Móvil (Obligatorio)" class="bz-input text-xs font-semibold" />
+          <label id="box-rcv2-proof" class="upload-box p-2.5 flex justify-between items-center cursor-pointer text-xs">
+            <span class="font-bold flex items-center gap-1.5"><i data-lucide="image-plus" class="w-4 h-4 text-amber-400"></i> Captura Comprobante 2da Cuota</span>
+            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'rcv2-proof', 'rcv2-proof-prev', 'rcv2-proof-lbl')" />
+            <span id="rcv2-proof-lbl" class="bz-soft px-2 py-0.5 font-bold">Subir</span>
+          </label>
+          <img id="rcv2-proof-prev" class="hidden h-24 w-full object-cover rounded-xl border" />
+        </div>
+
+        <button type="button" id="btn-confirm-rcv2" onclick="submitSecondRcvPay()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold text-xs shadow">
+          🏦 Enviar Pago Móvil 2da Cuota
+        </button>
+      </div>
+
+      <!-- Formulario de nueva solicitud RCV (Solo Pago Móvil desde Banco) -->
+      <div id="rcv-new-form" class="space-y-2.5 pt-1 border-t" style="border-color: var(--border-col)">
+        <b class="text-xs block uppercase text-amber-400">Nueva Solicitud de Póliza RCV</b>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold bz-muted uppercase block mb-1">Tipo de Vehículo</label>
+            <select id="rcv-veh-type" class="bz-input text-xs font-bold">
+              <option value="Moto">🏍️ Moto</option>
+              <option value="Carro / Sedán">🚗 Carro / Sedán</option>
+              <option value="Camioneta / Pickup">🛻 Camioneta / Pickup</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold bz-muted uppercase block mb-1">Placa</label>
+            <input id="rcv-plate" type="text" maxlength="10" placeholder="Ej: AB123CD" class="bz-input text-xs uppercase font-bold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[10px] font-bold bz-muted uppercase block mb-1">Correo para recibir tu Póliza RCV (PDF)</label>
+          <input id="rcv-email" type="email" placeholder="tucorreo@gmail.com" class="bz-input text-xs font-semibold" />
+        </div>
+
+        <div>
+          <label class="text-[10px] font-bold bz-muted uppercase block mb-1">Modalidad de Pago Móvil</label>
+          <select id="rcv-pay-plan" onchange="updateRcvPlanPreview()" class="bz-input text-xs font-extrabold">
+            <option value="2_PARTS">✂️ Pagar en 2 Cuotas (50% hoy + 50% a los 15 días)</option>
+            <option value="FULL">✅ Pago Completo (100% hoy)</option>
+          </select>
+          <p id="rcv-plan-preview" class="text-[11px] font-bold text-amber-400 mt-1"></p>
+        </div>
+
+        <!-- Datos Bancarios Oficiales Pago Móvil + Referencia + Comprobante -->
+        <div id="rcv-bank-box" class="space-y-2 bz-soft p-3 border-2 border-amber-400/60">
+          <div class="rounded-xl app-header text-white p-3 space-y-1.5 text-[11px]">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-amber-300">🏦 Pago Móvil Oficial Baratazo</span>
+              <button type="button" onclick="copyPagoMovilData('all')" class="bg-amber-400 text-slate-950 px-2 py-0.5 rounded-lg font-extrabold text-[10px]">Copiar Todo</button>
+            </div>
+            <div class="flex justify-between"><span class="text-white/75">Banco:</span><b>0102 · Banco de Venezuela</b></div>
+            <div class="flex justify-between">
+              <span class="text-white/75">Cédula:</span>
+              <span><b class="font-mono">V-27145645</b> <button type="button" onclick="copyPagoMovilData('ci')" class="text-amber-300 underline text-[10px] ml-1">Copiar</button></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-white/75">Teléfono:</span>
+              <span><b class="font-mono">04262333684</b> <button type="button" onclick="copyPagoMovilData('tel')" class="text-amber-300 underline text-[10px] ml-1">Copiar</button></span>
+            </div>
+          </div>
+
+          <div id="rcv-bank-due-preview" class="bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-2.5 text-center font-extrabold text-emerald-400"></div>
+
+          <input id="rcv-bank-ref" type="text" placeholder="N° de Referencia Pago Móvil (Obligatorio)" class="bz-input text-xs font-semibold" />
+
+          <label id="box-rcv-bank-proof" class="upload-box p-2.5 flex justify-between items-center cursor-pointer text-xs">
+            <span class="font-bold flex items-center gap-1.5"><i data-lucide="image-plus" class="w-4 h-4 text-amber-400"></i> Captura Comprobante Pago Móvil</span>
+            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'rcv-bank-proof', 'rcv-bank-proof-prev', 'rcv-bank-proof-lbl')" />
+            <span id="rcv-bank-proof-lbl" class="bz-soft px-2.5 py-1 font-bold">Subir</span>
+          </label>
+          <img id="rcv-bank-proof-prev" class="hidden h-24 w-full object-cover rounded-xl border" />
+        </div>
+
+        <!-- Requisito obligatorio: Foto Carnet de Circulación -->
+        <label id="box-rcv-carnet" class="upload-box p-3 text-center cursor-pointer block">
+          <i data-lucide="file-badge" class="w-5 h-5 mx-auto text-sky-400 mb-1"></i>
+          <span class="font-extrabold block">Foto Carnet de Circulación (Obligatorio)</span>
+          <span id="rcv-carnet-lbl" class="text-[10px] bz-muted">Toca aquí para subir foto legible</span>
+          <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'rcv-carnet', 'rcv-carnet-prev', 'rcv-carnet-lbl')" />
+          <img id="rcv-carnet-prev" class="hidden mt-2 h-24 w-full object-cover rounded-xl border" />
+        </label>
+
+        <div class="bg-sky-500/10 border border-sky-500/30 rounded-xl p-2.5 text-[11px] text-sky-300 font-semibold text-center">
+          📩 Al pagar, tu RCV será enviado a tu <b>correo o WhatsApp</b> en un lapso no mayor a <b>48 horas</b>. ¡Mantente atento!
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-rcv-buy')" class="w-1/3 bz-soft py-2.5 rounded-xl font-bold">Cerrar</button>
+          <button type="button" id="btn-submit-rcv" onclick="submitRcvOrder()" class="w-2/3 bg-sky-500 hover:bg-sky-600 text-slate-950 py-2.5 rounded-xl font-black shadow">
+            🏦 Enviar Pago Móvil RCV
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ===================================================== -->
   <!-- MODAL: BOTÓN SOS EMERGENCIA CONDUCTOR                 -->
   <!-- ===================================================== -->
   <div id="modal-sos" class="hidden fixed inset-0 bg-slate-950/85 z-[75] flex items-center justify-center p-4">
@@ -3331,7 +3518,7 @@ async function triggerPwaInstall() {
 let state = {
   settings: { bcvRate: 52.50, commissionRate: 0.20, minMotoFareUsd: 0.80, autoEquity: true },
   users: [], drivers: [], trips: [], recharges: [], payouts: [],
-  notifications: [], promotions: [], walletEvents: [], referrals: [], sosAlerts: []
+  notifications: [], promotions: [], walletEvents: [], referrals: [], sosAlerts: [], rcvOrders: []
 };
 
 let session = null;
@@ -4423,6 +4610,19 @@ function startAuthenticatedSync(role, uid) {
     refreshTop5Drivers(false);
   }
 
+  // Escucha en tiempo real de solicitudes RCV del usuario/conductor
+  unsubListeners.push(
+    fsDb.collection('rcvOrders').where('userId', '==', uid).onSnapshot(
+      snap => {
+        state.rcvOrders = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        scheduleUIUpdate();
+      },
+      err => console.warn('rcvOrders listener:', err.message)
+    )
+  );
+
   // Notificaciones Push: SOLO últimas 24 horas (ordenadas de más nueva a más vieja)
   notifListenerArmed = false;
   seenPushIds.clear();
@@ -4703,7 +4903,7 @@ function setDriverPhase(step) {
   // Limpiar errores visuales previos
   ['d-name','d-email','d-pass','d-bank','box-d-avatar','box-d-id',
    'd-model','d-year','d-color','d-plate','d-chassis','d-exp-years','d-comfort',
-   'box-d-carnet','box-d-veh','box-d-veh-back','box-d-helmets','box-d-lic','box-d-med'
+  'box-d-carnet','box-d-veh','box-d-veh-back','box-d-helmets','box-d-lic','box-d-med','d-lic-exp'
   ].forEach(id => setFieldError(id, false));
 
   if (step === 2) {
@@ -4763,7 +4963,9 @@ function setDriverPhase(step) {
     if (!uploadedUrls['d-veh-back']) { setFieldError('box-d-veh-back', true); missing2.push('Foto Trasera y Lateral Izquierdo'); }
     if (!uploadedUrls['d-helmets']) { setFieldError('box-d-helmets', true); missing2.push('Foto de los 2 Cascos'); }
     if (!uploadedUrls['d-lic']) { setFieldError('box-d-lic', true); missing2.push('Licencia 2do Grado'); }
-    if (!uploadedUrls['d-med']) { setFieldError('box-d-med', true); missing2.push('Certificado Médico'); }
+   if (!uploadedUrls['d-med']) { setFieldError('box-d-med', true); missing2.push('Certificado Médico'); }
+    const licExp = document.getElementById('d-lic-exp')?.value || '';
+    if (!licExp) { setFieldError('d-lic-exp', true); missing2.push('Fecha de vencimiento de Licencia'); }
 
     if (missing2.length) {
       showAppToast('PASO 2 INCOMPLETO', 'Faltan datos o fotos de tu moto', `Completa: ${missing2.join(', ')}.`, 'red', 7500);
@@ -5050,7 +5252,8 @@ try {
       vehiclePhoto: uploadedUrls['d-veh'] || '',
       vehicleBackPhoto: uploadedUrls['d-veh-back'] || '',
       helmetsPhoto: uploadedUrls['d-helmets'] || '',
-      licensePhoto: uploadedUrls['d-lic'] || '',
+     licensePhoto: uploadedUrls['d-lic'] || '',
+      licenseExpiration: document.getElementById('d-lic-exp')?.value || '',
       medicalPhoto: uploadedUrls['d-med'] || '',
       examScore: score,
       examTotal,
@@ -7394,9 +7597,10 @@ function renderUserDashboard(me) {
   // Refrescar hexágonos reales en el mapa del pasajero
   if (userMap) renderHeatZonesOnMap('user', userMap);
 
+ renderRcvCardForRole('user', me);
+
   // Renderizar panel de referidos (solo si Admin lo activó)
   renderUserReferralCard(me);
-
   // Auto-reparación anti-bucle: si ambos ya aceptaron, pasar directo a IN_PROGRESS y cerrar modal
   if (active && (active.status === 'MATCH_10S' || active.status === 'LOCKED_15S') && active.driverConfirmed10s && active.userConfirmed10s) {
     activeMatchTripId = null;
@@ -7756,7 +7960,443 @@ function openRechargeModal(forceNewForm = false) {
     document.getElementById('rec-waiting-view')?.classList.add('hidden');
     previewRecharge();
   }
+syncRechargeRcvShortcut();
   openModal('modal-recharge');
+}
+// =========================================================
+// LÓGICA COMPRA DE PÓLIZA RCV (SOLO PAGO MÓVIL + CALENDARIO 15D + AVISO 48H)
+// =========================================================
+const RCV_INSTALLMENT_DAYS = 15;
+const RCV_DELIVERY_48H_MSG = 'Tu RCV será enviado a tu correo o WhatsApp en un lapso no mayor a 48 horas. ¡Mantente atento!';
+const rcvReminderSentLocal = new Set();
+
+function getRcvConfig() {
+  const s = state.settings || {};
+  const priceUsd = Math.max(1, Number(s.rcvPriceUsd || 15.00));
+  const half1 = +(priceUsd / 2).toFixed(2);
+  const half2 = +(priceUsd - half1).toFixed(2);
+  return {
+    enabled: !!s.rcvSalesEnabled,
+    priceUsd,
+    half1,
+    half2,
+    note: s.rcvAgencyNote || 'Póliza RCV oficial emitida por nuestra agencia aliada y enviada a tu correo o WhatsApp en máx. 48 horas.'
+  };
+}
+
+function getRcvCountdownInfo(dueMs) {
+  if (!dueMs) return null;
+  const dueDate = new Date(Number(dueMs));
+  if (isNaN(dueDate.getTime())) return null;
+  const months = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+  const diffMs = Number(dueMs) - Date.now();
+  const daysLeft = Math.ceil(diffMs / 86400000);
+  const hoursLeft = Math.max(1, Math.ceil(diffMs / 3600000));
+  const dayNum = String(dueDate.getDate()).padStart(2, '0');
+  const monthTxt = months[dueDate.getMonth()];
+  const fullDate = dueDate.toLocaleDateString('es-VE', { day: '2-digit', month: 'short', year: 'numeric' });
+
+  let statusTxt = `Faltan ${daysLeft} días`;
+  let tone = 'emerald';
+  if (diffMs <= 0) {
+    const overdueDays = Math.max(1, Math.floor(Math.abs(diffMs) / 86400000));
+    statusTxt = `⚠️ Vencida (hace ${overdueDays}d)`;
+    tone = 'red';
+  } else if (diffMs <= 24 * 60 * 60 * 1000) {
+    statusTxt = `🔔 ¡Vence en ${hoursLeft}h (Mañana/Hoy)!`;
+    tone = 'red';
+  } else if (daysLeft <= 3) {
+    statusTxt = `⏳ Faltan ${daysLeft} días`;
+    tone = 'amber';
+  }
+
+  return { dayNum, monthTxt, year: dueDate.getFullYear(), fullDate, diffMs, daysLeft, hoursLeft, statusTxt, tone };
+}
+
+function buildRcvCalendarWidgetHtml(dueMs, amountUsd, bcv) {
+  const info = getRcvCountdownInfo(dueMs);
+  if (!info) return '';
+  const hdrBg = info.tone === 'red' ? 'bg-red-600' : (info.tone === 'amber' ? 'bg-amber-500 text-slate-950' : 'bg-sky-600');
+  const borderCol = info.tone === 'red' ? 'border-red-500/70 bg-red-500/10' : (info.tone === 'amber' ? 'border-amber-400/70 bg-amber-500/10' : 'border-sky-500/50 bg-sky-500/10');
+  const txtCol = info.tone === 'red' ? 'text-red-400' : (info.tone === 'amber' ? 'text-amber-300' : 'text-sky-300');
+
+  return `
+    <div class="rounded-xl border ${borderCol} p-2.5 flex items-center gap-3">
+      <div class="w-12 rounded-xl overflow-hidden border border-white/20 bg-slate-950 text-center shrink-0 shadow">
+        <div class="${hdrBg} text-white text-[9px] font-black py-0.5 tracking-wider">${info.monthTxt}</div>
+        <div class="text-lg font-black text-white leading-tight py-1">${info.dayNum}</div>
+      </div>
+      <div class="min-w-0 flex-1 space-y-0.5">
+        <span class="text-[10px] font-extrabold uppercase bz-muted block">📅 Próximo Pago 2da Cuota (${info.fullDate})</span>
+        <b class="text-xs block ${txtCol}">${info.statusTxt}</b>
+        <span class="text-[10px] bz-muted block">Monto: <b class="text-white">$${Number(amountUsd || 0).toFixed(2)}</b> (Bs. ${fmtVes(Number(amountUsd || 0) * bcv)})</span>
+      </div>
+    </div>`;
+}
+
+// Envía automáticamente notificación Push 1 día antes (<= 24h) del vencimiento de la 2da cuota
+async function checkRcvDueReminder(me) {
+  if (!me || !session) return;
+  const bcv = Number(state.settings.bcvRate || 52.50);
+  const dueSoon = (state.rcvOrders || []).filter(o =>
+    o.userId === me.id &&
+    o.status === 'CUOTA_1_PAGADA' &&
+    o.secondDueAt &&
+    !o.reminder1DaySent &&
+    !rcvReminderSentLocal.has(o.id) &&
+    (Number(o.secondDueAt) - Date.now()) <= (24 * 60 * 60 * 1000)
+  );
+
+  for (const o of dueSoon) {
+    rcvReminderSentLocal.add(o.id);
+    const rem = Number(o.remainingUsd || 0);
+    const info = getRcvCountdownInfo(o.secondDueAt);
+    const title = '📅 Recordatorio RCV: tu 2da cuota vence en menos de 1 día';
+    const body = `Hola ${me.name.split(' ')[0]}, recuerda cancelar la 2da cuota de tu Póliza RCV ($${rem.toFixed(2)} / Bs. ${fmtVes(rem * bcv)}) antes del ${info?.fullDate || 'vencimiento'} por Pago Móvil desde tu banco.`;
+    const pushId = `PUSH_RCV_REM_${o.id}`;
+
+    try {
+      await saveDoc('rcvOrders', o.id, {
+        reminder1DaySent: true,
+        reminder1DaySentAt: new Date().toISOString()
+      });
+      await saveDoc('notifications', pushId, {
+        id: pushId,
+        target: 'ESPECIFICO',
+        targetPhone: String(me.phone || o.userPhone || '').replace(/\D/g, ''),
+        type: 'ALERTA',
+        title,
+        body,
+        sentAt: new Date().toISOString(),
+        expireAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+      }).catch(() => {});
+    } catch (_) {}
+
+    showAppToast('PAGO RCV MAÑANA', title, body, 'amber', 9000, true);
+    SystemAlerts.notify(title, body);
+    VoiceNav.speakNotification(title, body);
+  }
+}
+
+function syncRechargeRcvShortcut() {
+  const cfg = getRcvConfig();
+  const el = document.getElementById('rec-rcv-shortcut');
+  if (!el) return;
+  el.classList.toggle('hidden', !cfg.enabled);
+  const sub = document.getElementById('rec-rcv-shortcut-sub');
+  if (sub) sub.textContent = `$${cfg.priceUsd.toFixed(2)} USD · 2 cuotas (15 días) · Pago Móvil`;
+}
+
+function renderRcvCardForRole(role, me) {
+  const card = document.getElementById(role === 'driver' ? 'd-rcv-promo-card' : 'u-rcv-promo-card');
+  if (!card || !me) return;
+  const cfg = getRcvConfig();
+  const bcv = Number(state.settings.bcvRate || 52.50);
+  const myOrders = (state.rcvOrders || []).filter(o => o.userId === me.id);
+
+  checkRcvDueReminder(me);
+
+  if (!cfg.enabled && !myOrders.length) {
+    card.classList.add('hidden');
+    return;
+  }
+  card.classList.remove('hidden');
+
+  const latest = myOrders[0];
+  let statusLine = `Precio: <b>$${cfg.priceUsd.toFixed(2)}</b> (Bs. ${fmtVes(cfg.priceUsd * bcv)}) · Págalo por <b>Pago Móvil</b> (1 pago o 2 cuotas a 15 días).`;
+  let btnLabel = '🛡️ Adquirir RCV';
+  let calendarHtml = '';
+
+  if (latest) {
+    if (latest.status === 'VERIFICANDO_CUOTA_1' || latest.status === 'VERIFICANDO_FULL') {
+      statusLine = `⏳ <b>Verificando Pago Móvil</b> (Ref: ${latest.bankRef1 || '--'}). ${RCV_DELIVERY_48H_MSG}`;
+      btnLabel = 'Ver Estado';
+    } else if (latest.status === 'VERIFICANDO_CUOTA_2') {
+      statusLine = `⏳ <b>Verificando 2da cuota</b> (Ref: ${latest.bankRef2 || '--'}). ${RCV_DELIVERY_48H_MSG}`;
+      btnLabel = 'Ver Estado';
+    } else if (latest.status === 'CUOTA_1_PAGADA') {
+      statusLine = `✅ Cuota 1/2 pagada (<b>$${Number(latest.paidUsd || 0).toFixed(2)}</b>). ${RCV_DELIVERY_48H_MSG}`;
+      btnLabel = 'Pagar 2da Cuota';
+      calendarHtml = buildRcvCalendarWidgetHtml(latest.secondDueAt, latest.remainingUsd, bcv);
+    } else if (latest.status === 'PAGADO_ESPERANDO_CORREO') {
+      statusLine = `⏳ <b>RCV 100% Pagado.</b> ${RCV_DELIVERY_48H_MSG}`;
+      btnLabel = 'Ver Estado RCV';
+    } else if (latest.status === 'ENVIADO_AL_CORREO') {
+      statusLine = `📧 <b>¡Póliza RCV enviada a ${latest.userEmail} / WhatsApp!</b>${latest.policyNumber ? ` · N° ${latest.policyNumber}` : ''}`;
+      btnLabel = 'Ver Mi RCV';
+    }
+  }
+
+  card.innerHTML = `
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400 block">Agencia de Seguros Aliada</span>
+          <b class="text-sm leading-tight block">Póliza RCV para tu Vehículo</b>
+        </div>
+      </div>
+      <button type="button" onclick="openRcvBuyModal()" class="bg-sky-500 hover:bg-sky-600 text-slate-950 px-3 py-2 rounded-xl font-black text-[11px] shrink-0 shadow">
+        ${btnLabel}
+      </button>
+    </div>
+    <p class="text-[11px] bz-muted leading-snug">${statusLine}</p>
+    ${calendarHtml}
+  `;
+}
+
+function openRcvBuyModal(show48hConfirm = false) {
+  const me = getMe();
+  if (!me || !session) return;
+  const cfg = getRcvConfig();
+  const bcv = Number(state.settings.bcvRate || 52.50);
+
+  document.getElementById('rcv-48h-confirm-banner')?.classList.toggle('hidden', !show48hConfirm);
+  document.getElementById('rcv-modal-price-usd').textContent = `$${cfg.priceUsd.toFixed(2)} USD`;
+  document.getElementById('rcv-modal-price-ves').textContent = `Bs. ${fmtVes(cfg.priceUsd * bcv)}`;
+  document.getElementById('rcv-modal-half-lbl').textContent = `2 cuotas de $${cfg.half1.toFixed(2)} (Bs. ${fmtVes(cfg.half1 * bcv)} c/u)`;
+  document.getElementById('rcv-modal-agency-note').textContent = cfg.note;
+
+  const emailIn = document.getElementById('rcv-email');
+  if (emailIn && !emailIn.value) emailIn.value = me.email || '';
+  const plateIn = document.getElementById('rcv-plate');
+  if (plateIn && !plateIn.value && me.plate) plateIn.value = me.plate;
+
+  closeSecondRcvPayPanel();
+  document.getElementById('rcv-new-form')?.classList.toggle('hidden', !cfg.enabled);
+  renderMyRcvOrdersInModal(me, bcv);
+  updateRcvPlanPreview();
+  openModal('modal-rcv-buy');
+  if (show48hConfirm) {
+    const sc = document.getElementById('modal-rcv-scroll');
+    if (sc) sc.scrollTop = 0;
+  }
+}
+
+function updateRcvPlanPreview() {
+  const cfg = getRcvConfig();
+  const bcv = Number(state.settings.bcvRate || 52.50);
+  const plan = document.getElementById('rcv-pay-plan')?.value || '2_PARTS';
+  const dueNow = plan === 'FULL' ? cfg.priceUsd : cfg.half1;
+  const dueVes = dueNow * bcv;
+
+  const prev = document.getElementById('rcv-plan-preview');
+  if (prev) {
+    prev.innerHTML = plan === 'FULL'
+      ? `Total Pago Móvil hoy: <b>$${dueNow.toFixed(2)}</b> (Bs. ${fmtVes(dueVes)}) · Pago completo 100%.`
+      : `1ra Cuota hoy: <b>$${dueNow.toFixed(2)}</b> (Bs. ${fmtVes(dueVes)}) · 2da Cuota a los <b>15 días</b>: <b>$${cfg.half2.toFixed(2)}</b>.`;
+  }
+
+  const bankPrev = document.getElementById('rcv-bank-due-preview');
+  if (bankPrev) {
+    bankPrev.innerHTML = `Transfiere exacto: <span class="text-amber-300">$${dueNow.toFixed(2)} USD</span> · <span class="text-white">Bs. ${fmtVes(dueVes)}</span> (BCV)`;
+  }
+}
+
+function renderMyRcvOrdersInModal(me, bcv) {
+  const box = document.getElementById('rcv-my-orders-box');
+  if (!box) return;
+  const mine = (state.rcvOrders || []).filter(o => o.userId === me.id);
+  if (!mine.length) { box.innerHTML = ''; return; }
+
+  box.innerHTML = `<b class="text-[11px] uppercase bz-muted block">Mis Solicitudes RCV (${mine.length})</b>` +
+    mine.map(o => {
+      const stMap = {
+        VERIFICANDO_CUOTA_1: ['bg-amber-400 text-slate-950', '⏳ Verificando Pago Móvil (1/2)'],
+        VERIFICANDO_FULL: ['bg-amber-400 text-slate-950', '⏳ Verificando Pago Móvil (100%)'],
+        VERIFICANDO_CUOTA_2: ['bg-sky-400 text-slate-950', '⏳ Verificando 2da Cuota'],
+        CUOTA_1_PAGADA: ['bg-amber-400 text-slate-950', '✂️ Cuota 1/2 Pagada'],
+        PAGADO_ESPERANDO_CORREO: ['bg-sky-500 text-slate-950', '⏳ 100% Pagado · En envío (48h)'],
+        ENVIADO_AL_CORREO: ['bg-emerald-500 text-slate-950', '📧 Enviada al Correo / WA'],
+        RECHAZADO: ['bg-red-500 text-white', '✕ Rechazada']
+      };
+      const [cls, lbl] = stMap[o.status] || ['bg-slate-600 text-white', o.status];
+      const rem = Number(o.remainingUsd || 0);
+      const canPay2 = o.status === 'CUOTA_1_PAGADA' && rem > 0;
+      const show48Note = ['VERIFICANDO_CUOTA_1', 'VERIFICANDO_FULL', 'VERIFICANDO_CUOTA_2', 'CUOTA_1_PAGADA', 'PAGADO_ESPERANDO_CORREO'].includes(o.status);
+      const calHtml = (o.status === 'CUOTA_1_PAGADA' && o.secondDueAt)
+        ? buildRcvCalendarWidgetHtml(o.secondDueAt, rem, bcv)
+        : '';
+
+      return `<div class="bz-soft p-3 space-y-2 border border-sky-500/40">
+        <div class="flex justify-between items-center gap-1.5">
+          <b>${o.vehicleType || 'Vehículo'} ${o.vehiclePlate ? `(${o.vehiclePlate})` : ''}</b>
+          <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${cls}">${lbl}</span>
+        </div>
+        <div class="text-[11px] bz-muted">Envío: <b class="text-white">${o.userEmail}</b> / WhatsApp</div>
+        <div class="text-[11px]">Pagado: <b class="text-emerald-400">$${Number(o.paidUsd || 0).toFixed(2)}</b> / $${Number(o.totalUsd || 0).toFixed(2)}${rem > 0 ? ` · Resta: <b class="text-amber-400">$${rem.toFixed(2)}</b>` : ''}</div>
+        ${show48Note ? `<div class="text-[10px] text-emerald-300 font-semibold bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-2 py-1.5">📩 ${RCV_DELIVERY_48H_MSG}</div>` : ''}
+        ${calHtml}
+        ${o.policyNumber ? `<div class="text-[11px] text-emerald-400 font-bold">N° Póliza: ${o.policyNumber}</div>` : ''}
+        ${canPay2 ? `<button type="button" onclick="openSecondRcvPayPanel('${o.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl font-extrabold text-xs shadow">🏦 Pagar 2da Cuota ($${rem.toFixed(2)}) por Pago Móvil</button>` : ''}
+      </div>`;
+    }).join('');
+}
+
+function openSecondRcvPayPanel(orderId) {
+  const o = (state.rcvOrders || []).find(x => x.id === orderId);
+  if (!o) return;
+  document.getElementById('rcv2-order-id').value = o.id;
+  document.getElementById('rcv2-bank-ref').value = '';
+  uploadedUrls['rcv2-proof'] = '';
+  const pImg = document.getElementById('rcv2-proof-prev');
+  if (pImg) { pImg.src = ''; pImg.classList.add('hidden'); }
+  const pLbl = document.getElementById('rcv2-proof-lbl');
+  if (pLbl) pLbl.textContent = 'Subir';
+
+  document.getElementById('rcv-second-pay-panel')?.classList.remove('hidden');
+  updateSecondRcvPayUI();
+  document.getElementById('rcv-second-pay-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  refreshIcons();
+}
+
+function closeSecondRcvPayPanel() {
+  document.getElementById('rcv-second-pay-panel')?.classList.add('hidden');
+}
+
+function updateSecondRcvPayUI() {
+  const orderId = document.getElementById('rcv2-order-id')?.value;
+  const o = (state.rcvOrders || []).find(x => x.id === orderId);
+  if (!o) return;
+
+  const bcv = Number(state.settings.bcvRate || 52.50);
+  const rem = Number(o.remainingUsd || 0);
+  const banner = document.getElementById('rcv2-amount-banner');
+  if (banner) {
+    banner.innerHTML = `2da Cuota Pago Móvil: <span class="text-amber-300">$${rem.toFixed(2)} USD</span> · <span class="text-emerald-300">Bs. ${fmtVes(rem * bcv)}</span>`;
+  }
+}
+
+async function submitRcvOrder() {
+  const me = getMe();
+  if (!me || !session) return;
+  const cfg = getRcvConfig();
+  if (!cfg.enabled) return showAppToast('RCV', 'Servicio inactivo', 'La venta de RCV no está activa actualmente.', 'amber');
+
+  const vehType = document.getElementById('rcv-veh-type')?.value || 'Moto';
+  const plate = (document.getElementById('rcv-plate')?.value || '').trim().toUpperCase();
+  const email = (document.getElementById('rcv-email')?.value || '').trim().toLowerCase();
+  const plan = document.getElementById('rcv-pay-plan')?.value || '2_PARTS';
+  const carnetUrl = uploadedUrls['rcv-carnet'] || '';
+  const bankRef1 = (document.getElementById('rcv-bank-ref')?.value || '').trim();
+  const bankProof1 = uploadedUrls['rcv-bank-proof'] || '';
+
+  if (!email || !email.includes('@')) {
+    return showAppToast('RCV', 'Correo obligatorio', 'Ingresa un correo válido para recibir tu póliza RCV.', 'amber');
+  }
+  if (!bankRef1) {
+    return showAppToast('PAGO MÓVIL', 'Falta N° de Referencia', 'Escribe el número de referencia de tu Pago Móvil.', 'amber', 5500);
+  }
+  if (!bankProof1) {
+    setFieldError('box-rcv-bank-proof', true);
+    return showAppToast('PAGO MÓVIL', 'Falta Comprobante', 'Sube la captura del comprobante de Pago Móvil.', 'red', 6000);
+  }
+  setFieldError('box-rcv-bank-proof', false);
+
+  if (!carnetUrl) {
+    setFieldError('box-rcv-carnet', true);
+    return showAppToast('REQUISITO OBLIGATORIO', 'Falta Carnet de Circulación', 'Debes subir la foto del Carnet de Circulación del vehículo.', 'red', 6000);
+  }
+  setFieldError('box-rcv-carnet', false);
+
+  const bcv = Number(state.settings.bcvRate || 52.50);
+  const dueNow = plan === 'FULL' ? cfg.priceUsd : cfg.half1;
+  const remAfter = plan === 'FULL' ? 0 : cfg.half2;
+  const dueVes = +(dueNow * bcv).toFixed(2);
+  const nowMs = Date.now();
+  const orderId = 'RCV_' + nowMs;
+
+  const orderData = {
+    id: orderId,
+    userId: me.id,
+    userRole: session.role,
+    userName: me.name,
+    userCedula: me.cedula || '',
+    userPhone: me.phone || '',
+    userEmail: email,
+    vehicleType: vehType,
+    vehiclePlate: plate,
+    carnetPhoto: carnetUrl,
+    totalUsd: cfg.priceUsd,
+    bcvUsed: bcv,
+    paymentPlan: plan,
+    paymentSource: 'BANCO',
+    installment1Usd: dueNow,
+    installment1Ves: dueVes,
+    installment2Usd: remAfter,
+    paidUsd: 0,
+    remainingUsd: cfg.priceUsd,
+    paidViaSaldoUsd: 0,
+    installmentsPaid: 0,
+    installmentsTotal: plan === 'FULL' ? 1 : 2,
+    bankRef1,
+    bankProof1,
+    firstPaidAt: '',
+    secondDueAt: null,
+    secondDueDateIso: '',
+    reminder1DaySent: false,
+    status: plan === 'FULL' ? 'VERIFICANDO_FULL' : 'VERIFICANDO_CUOTA_1',
+    policyNumber: '',
+    createdAt: new Date(nowMs).toISOString()
+  };
+
+  await saveDoc('rcvOrders', orderId, orderData);
+
+  // Limpiar campos temporales
+  uploadedUrls['rcv-carnet'] = '';
+  uploadedUrls['rcv-bank-proof'] = '';
+  ['rcv-carnet-prev', 'rcv-bank-proof-prev'].forEach(id => {
+    const im = document.getElementById(id);
+    if (im) { im.src = ''; im.classList.add('hidden'); }
+  });
+  const refIn = document.getElementById('rcv-bank-ref');
+  if (refIn) refIn.value = '';
+  const lblC = document.getElementById('rcv-carnet-lbl');
+  if (lblC) lblC.textContent = 'Toca aquí para subir foto legible';
+  const lblP = document.getElementById('rcv-bank-proof-lbl');
+  if (lblP) lblP.textContent = 'Subir';
+
+  AppAudio.playCashRegister();
+  showAppToast('PAGO RCV ENVIADO', '✅ Pago recibido en verificación', RCV_DELIVERY_48H_MSG, 'emerald', 9500, false);
+  SystemAlerts.notify('✅ Pago RCV Recibido', RCV_DELIVERY_48H_MSG);
+  openRcvBuyModal(true);
+}
+
+async function submitSecondRcvPay() {
+  const me = getMe();
+  const orderId = document.getElementById('rcv2-order-id')?.value;
+  const o = (state.rcvOrders || []).find(x => x.id === orderId);
+  if (!me || !o || !session || o.status !== 'CUOTA_1_PAGADA') return;
+
+  const rem = Number(o.remainingUsd || 0);
+  const bcv = Number(state.settings.bcvRate || 52.50);
+  const ref2 = (document.getElementById('rcv2-bank-ref')?.value || '').trim();
+  const proof2 = uploadedUrls['rcv2-proof'] || '';
+
+  if (!ref2) return showAppToast('PAGO MÓVIL', 'Falta N° de Referencia', 'Ingresa la referencia del Pago Móvil de la 2da cuota.', 'amber', 5500);
+  if (!proof2) {
+    setFieldError('box-rcv2-proof', true);
+    return showAppToast('PAGO MÓVIL', 'Falta Comprobante', 'Sube la captura del comprobante de la 2da cuota.', 'red', 6000);
+  }
+  setFieldError('box-rcv2-proof', false);
+
+  await saveDoc('rcvOrders', o.id, {
+    secondPaymentSource: 'BANCO',
+    installment2Ves: +(rem * bcv).toFixed(2),
+    bankRef2: ref2,
+    bankProof2: proof2,
+    status: 'VERIFICANDO_CUOTA_2',
+    secondBankSentAt: new Date().toISOString()
+  });
+
+  uploadedUrls['rcv2-proof'] = '';
+  AppAudio.playCashRegister();
+  showAppToast('2DA CUOTA RCV ENVIADA', '✅ Comprobante recibido', RCV_DELIVERY_48H_MSG, 'emerald', 9500, false);
+  SystemAlerts.notify('✅ 2da Cuota RCV Recibida', RCV_DELIVERY_48H_MSG);
+  closeSecondRcvPayPanel();
+  openRcvBuyModal(true);
 }
 
 function copyPagoMovilData(what) {
@@ -8149,7 +8789,9 @@ function renderDriverDashboard(me) {
     ? 'px-4 py-1.5 rounded-xl text-xs font-extrabold bg-red-500/20 border border-red-400/50 text-red-200'
     : 'px-4 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950';
 
- // Sincronizar tarjeta SOS del conductor (mostrar botón "Cancelar SOS" si está activo)
+renderRcvCardForRole('driver', me);
+
+  // Sincronizar tarjeta SOS del conductor (mostrar botón "Cancelar SOS" si está activo)
   const mySos = (state.sosAlerts || []).find(s => s.driverId === me.id && s.active);
   const sosBtn = document.getElementById('btn-driver-sos');
   const sosTxt = document.getElementById('d-sos-status-txt');
