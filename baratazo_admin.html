@@ -178,14 +178,15 @@
           <span>Fichas Clientes & Conductores</span>
           <span id="badge-kyc" class="hidden bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
         </button>
+       <button onclick="switchTab('rcv')" id="nav-rcv" class="nav-item w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-slate-900 flex justify-between items-center">
+          <span>🛡️ Ventas RCV (Seguros)</span>
+          <span id="badge-rcv" class="hidden bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+        </button>
         <button onclick="switchTab('recharges')" id="nav-recharges" class="nav-item w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-slate-900 flex justify-between items-center">
           <span>Recargas (Bs / USD)</span>
           <span id="badge-rec" class="hidden bg-sky-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
         </button>
-       <button onclick="switchTab('income')" id="nav-income" class="nav-item w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-slate-900 flex justify-between items-center">
-          <span>💰 Registro de Ingresos (100/80/20%)</span>
-        </button>
-       <button onclick="switchTab('income')" id="nav-income" class="nav-item w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-slate-900 flex justify-between items-center">
+      <button onclick="switchTab('income')" id="nav-income" class="nav-item w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-slate-900 flex justify-between items-center">
           <span>💰 Registro de Ingresos (100/80/20%)</span>
         </button>
         <button onclick="switchTab('payouts')" id="nav-payouts" class="nav-item w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-slate-900 flex justify-between items-center">
@@ -194,10 +195,6 @@
         <button onclick="switchTab('cash')" id="nav-cash" class="nav-item w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-slate-900 flex justify-between items-center">
           <span>Control de Efectivo</span>
           <span id="badge-neg-bal" class="hidden bg-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
-        </button>
-        <button onclick="switchTab('risk')" id="nav-risk" class="nav-item w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-slate-900 flex justify-between items-center">
-          <span>⚠️ Negativos y Suspendidos</span>
-          <span id="badge-risk" class="hidden bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
         </button>
         <button onclick="switchTab('risk')" id="nav-risk" class="nav-item w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-slate-900 flex justify-between items-center">
           <span>⚠️ Negativos y Suspendidos</span>
@@ -414,12 +411,17 @@
           </div>
         </div>
 
-        <!-- Semáforo RCV -->
+       <!-- Semáforo de Vencimiento de Licencias de Conducir -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <h3 class="font-extrabold text-sm text-slate-900">Semáforo de Vencimiento de Pólizas RCV</h3>
-          <div id="rcv-alerts-box" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-900">🪪 Semáforo de Vencimiento de Licencias de Conducir</h3>
+              <p class="text-[11px] text-slate-500">Control automático según la fecha subida por el conductor junto a la foto de su licencia.</p>
+            </div>
+            <div id="lic-semaphore-counts" class="flex flex-wrap gap-1.5 text-[10px] font-extrabold"></div>
+          </div>
+          <div id="license-alerts-box" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
         </div>
-
         <!-- ZONA DE PELIGRO: REINICIO TOTAL A CERO PARA PRODUCCIÓN -->
         <div class="bg-red-50 p-5 rounded-2xl border-2 border-red-400 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -581,6 +583,81 @@
                 </tr>
               </thead>
               <tbody id="table-users" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    <!-- =================================================== -->
+      <!-- TAB 3B: VENTAS DE PÓLIZAS RCV (AGENCIA ALIADA)      -->
+      <!-- =================================================== -->
+      <section id="tab-rcv" class="hidden space-y-5">
+        <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-lg space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-base text-amber-400">🛡️ Ventas de Pólizas RCV — Agencia de Seguros Aliada</h3>
+             <p class="text-xs text-slate-300">Activa esta opción para mostrar la venta de RCV encima de Recargas. El usuario paga por Pago Móvil (1 pago o 2 cuotas a 15 días), sube su Carnet de Circulación y recibe su póliza en correo o WhatsApp en máx. 48 horas.</p>
+            </div>
+            <button type="button" id="btn-adm-toggle-rcv" onclick="toggleAdminRcvSales()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-black shadow shrink-0">
+              ✅ Activar Venta RCV
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs bg-white/5 border border-white/10 rounded-xl p-3.5">
+            <div>
+              <label class="font-bold text-slate-300 block mb-1">Precio Total del RCV ($ USD)</label>
+              <input id="adm-rcv-price" type="number" step="0.50" min="1" value="15" oninput="previewAdminRcvPrice()" class="w-full bg-slate-950 border border-slate-700 text-amber-300 rounded-xl px-3 py-2 font-black text-sm" />
+              <span id="adm-rcv-price-preview" class="text-[10px] text-emerald-300 block mt-1">2 cuotas de $7.50</span>
+            </div>
+            <div class="md:col-span-2 flex flex-col justify-between gap-2">
+              <div>
+                <label class="font-bold text-slate-300 block mb-1">Descripción visible para el Usuario</label>
+                <input id="adm-rcv-note" type="text" placeholder="Póliza RCV oficial emitida por agencia aliada y enviada en PDF a tu correo." class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-2" />
+              </div>
+              <div class="flex justify-end">
+                <button type="button" onclick="saveAdminRcvSettings()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-4 py-2 rounded-xl font-extrabold text-xs shadow">
+                  💾 Guardar Precio y Nota RCV
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border-2 border-red-300 shadow-sm">
+            <p class="text-xs text-red-700 font-bold">🏦 Pagos Banco por Verificar</p>
+            <p id="rcv-kpi-verify" class="text-2xl font-black text-red-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm">
+            <p class="text-xs text-amber-800 font-bold">📅 Cuota 1/2 (Plazo 15 días)</p>
+            <p id="rcv-kpi-part1" class="text-2xl font-black text-amber-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-sky-200 shadow-sm">
+            <p class="text-xs text-sky-800 font-bold">📧 100% Pagadas · Por Enviar</p>
+            <p id="rcv-kpi-ready" class="text-2xl font-black text-sky-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
+            <p class="text-xs text-emerald-800 font-bold">✅ Pólizas Enviadas al Correo</p>
+            <p id="rcv-kpi-sent" class="text-2xl font-black text-emerald-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+            <h3 class="font-extrabold text-sm text-slate-900">📋 Solicitudes de Pólizas RCV (Carnet, Cuotas y Envío al Correo)</h3>
+            <span class="text-xs text-slate-400">Paginado 10 en 10</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 uppercase">
+                <tr>
+                  <th class="p-3">Solicitante / Correo Destino</th>
+                  <th class="p-3">Vehículo / Carnet</th>
+                  <th class="p-3">Pago (Pagado / Resta)</th>
+                  <th class="p-3">Estado</th>
+                  <th class="p-3 text-right">Acciones Admin</th>
+                </tr>
+              </thead>
+              <tbody id="table-rcv-orders" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
@@ -1582,7 +1659,10 @@ let state = {
     apkMinBuild: 1,
     apkDownloadUrl: 'https://github.com/lucenawilmer325-png/baratazo-app/releases/download/v1.0/baratazo.apk',
     apkWebUrl: 'https://baratazo-app.onrender.com',
-    apkUpdateMessage: 'Hay una nueva versión de Baratazo disponible. Descárgala desde nuestra web oficial e instálala encima.'
+   apkUpdateMessage: 'Hay una nueva versión de Baratazo disponible. Descárgala desde nuestra web oficial e instálala encima.',
+    rcvSalesEnabled: false,
+    rcvPriceUsd: 15.00,
+    rcvAgencyNote: 'Póliza RCV oficial emitida por nuestra agencia aliada y enviada en PDF a tu correo.'
   },
   users: [],
   drivers: [],
@@ -1594,7 +1674,8 @@ let state = {
   walletEvents: [],
  failedDrivers: [],
   adminAlerts: [],
-  sosAlerts: []
+  sosAlerts: [],
+  rcvOrders: []
 };
 
 let currentCaptcha = '';
@@ -1611,7 +1692,7 @@ const pageState = {
   payouts: 1, push: 1, promos: 1, fichaHistory: 1,
   failedDrivers: 1, cashHistory: 1, promoMonitor: 1,
   profitHistory: 1, owedHistory: 1, tripsAudit: 1,
-  incomeTrips: 1, negAccounts: 1, suspendedAccounts: 1
+  incomeTrips: 1, negAccounts: 1, suspendedAccounts: 1, rcvOrders: 1
 };
 
 // =========================================================
@@ -1624,11 +1705,11 @@ const AdminAudio = {
   lastChimeAt: 0,
   seenByCol: {
     trips: new Set(), recharges: new Set(), users: new Set(), drivers: new Set(),
-    notifications: new Set(), failedDrivers: new Set(), adminAlerts: new Set(), sosAlerts: new Set()
+    notifications: new Set(), failedDrivers: new Set(), adminAlerts: new Set(), sosAlerts: new Set(), rcvOrders: new Set()
   },
   armed: {
     trips: false, recharges: false, users: false, drivers: false,
-    notifications: false, failedDrivers: false, adminAlerts: false, sosAlerts: false
+    notifications: false, failedDrivers: false, adminAlerts: false, sosAlerts: false, rcvOrders: false
   },
   init() {
     try {
@@ -1793,7 +1874,7 @@ function startRealtimeSync() {
     fsDb.collection('settings').doc('main').onSnapshot(doc => {
       if (doc.exists) { state.settings = { ...state.settings, ...doc.data() }; renderAll(); }
     });
-['users', 'drivers', 'trips', 'recharges', 'payouts', 'notifications', 'promotions', 'walletEvents', 'failedDrivers', 'adminAlerts', 'sosAlerts'].forEach(col => {
+['users', 'drivers', 'trips', 'recharges', 'payouts', 'notifications', 'promotions', 'walletEvents', 'failedDrivers', 'adminAlerts', 'sosAlerts', 'rcvOrders'].forEach(col => {
       fsDb.collection(col).onSnapshot(
         snap => {
           const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1808,7 +1889,8 @@ function startRealtimeSync() {
             notifications: () => true,
             failedDrivers: () => true,
             adminAlerts: x => !x.resolved,
-            sosAlerts: x => !!x.active
+            sosAlerts: x => !!x.active,
+          rcvOrders: x => ['VERIFICANDO_CUOTA_1', 'VERIFICANDO_FULL', 'VERIFICANDO_CUOTA_2', 'CUOTA_1_PAGADA', 'PAGADO_ESPERANDO_CORREO'].includes(x.status)
           };
           if (watchFilter[col]) {
             const relevant = rows.filter(watchFilter[col]);
@@ -2016,6 +2098,7 @@ function switchTab(tab) {
     overview: 'Resumen General, Tasa BCV y Fondo Diario',
     live: 'Viajes en Tiempo Real y Asignador Equitativo',
     profiles: 'Fichas de Clientes y Conductores (KYC, Saldo e Historial)',
+    rcv: 'Ventas de Pólizas RCV (Agencia Aliada · 2 Partes)',
     recharges: 'Aprobación de Recargas (Bs / USD)',
     income: 'Registro Exclusivo de Ingresos (100% · 80% Conductores · 20% Admin)',
     payouts: 'Liquidación Diaria de Conductores (80% Neto)',
@@ -2028,7 +2111,7 @@ function switchTab(tab) {
     analytics: 'Análisis de Uso, Servicios y Zonas de Alta Demanda'
   };
   document.getElementById('page-title').textContent = titles[tab] || 'Baratazo Admin';
-  ['overview', 'live', 'profiles', 'recharges', 'income', 'payouts', 'cash', 'risk', 'push', 'promos', 'failed', 'audit', 'analytics'].forEach(t => {
+  ['overview', 'live', 'profiles', 'rcv', 'recharges', 'income', 'payouts', 'cash', 'risk', 'push', 'promos', 'failed', 'audit', 'analytics'].forEach(t => {
     document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== tab);
     document.getElementById(`nav-${t}`)?.classList.toggle('nav-active', t === tab);
   });
@@ -2042,6 +2125,7 @@ function switchTab(tab) {
   }
   if (tab === 'income') renderIncomeHub();
   if (tab === 'risk') renderRiskControl();
+  if (tab === 'rcv') renderRcvAdminTab();
 
   toggleAdminDrawer(false);
   ['overview', 'income', 'profiles', 'recharges'].forEach(k => {
@@ -2164,6 +2248,7 @@ syncAdminApkUI();
 renderCashControl();
   renderIncomeHub();
   renderRiskControl();
+  renderRcvAdminTab();
   renderAuditHub();
   renderAnalytics();
   scheduleWeeklyAutoCleanup();
@@ -2223,23 +2308,62 @@ function renderTop5AndRcv() {
       </div>`).join('')
     : '<p class="text-slate-400 py-4 text-center">Sin usuarios con viajes aún.</p>';
 
-  document.getElementById('rcv-alerts-box').innerHTML = state.drivers.length
-    ? state.drivers.map(d => {
-      const days = parseDaysLeft(d.rcvExpiration);
-      let badge = '<span class="text-emerald-700 font-bold">Vigente</span>';
-      if (days !== null && days < 0) badge = '<span class="text-red-600 font-extrabold">VENCIDA</span>';
-      else if (days !== null && days <= 15) badge = `<span class="text-amber-600 font-extrabold">Vence en ${days}d</span>`;
-      return `<div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 border">
-        <div><b>${d.name}</b> (${d.plate})<div class="text-[10px] text-slate-400">RCV: ${d.rcvExpiration || 'N/A'}</div></div>
-        ${badge}
-      </div>`;
-    }).join('')
-    : '<p class="text-slate-400">Carga los datos demo para ver el semáforo RCV.</p>';
+ const licBox = document.getElementById('license-alerts-box');
+  const licCounts = document.getElementById('lic-semaphore-counts');
+  if (licBox) {
+    let expCount = 0, soonCount = 0, okCount = 0, noneCount = 0;
+    const sortedDrvs = [...state.drivers].sort((a, b) => {
+      const da = parseDaysLeft(a.licenseExpiration);
+      const db = parseDaysLeft(b.licenseExpiration);
+      return (da === null ? 99999 : da) - (db === null ? 99999 : db);
+    });
+
+    licBox.innerHTML = sortedDrvs.length
+      ? sortedDrvs.map(d => {
+        const expStr = d.licenseExpiration || '';
+        const days = parseDaysLeft(expStr);
+        let badge = '<span class="badge bg-slate-200 text-slate-600">⚪ Sin fecha</span>';
+        let borderCls = 'bg-slate-50 border-slate-200';
+        if (days === null) {
+          noneCount++;
+        } else if (days < 0) {
+          expCount++;
+          badge = `<span class="badge bg-red-600 text-white">🔴 VENCIDA (${Math.abs(days)}d)</span>`;
+          borderCls = 'bg-red-50 border-red-300';
+        } else if (days <= 30) {
+          soonCount++;
+          badge = `<span class="badge bg-amber-400 text-slate-950">🟡 Vence en ${days}d</span>`;
+          borderCls = 'bg-amber-50 border-amber-300';
+        } else {
+          okCount++;
+          badge = `<span class="badge bg-emerald-100 text-emerald-800">🟢 Vigente (${days}d)</span>`;
+          borderCls = 'bg-emerald-50/40 border-emerald-200';
+        }
+        return `<div onclick="openFicha('driver','${d.id}')" class="flex justify-between items-center gap-2 p-2.5 rounded-xl border cursor-pointer hover:shadow-xs transition ${borderCls}">
+          <div class="min-w-0">
+            <b class="block truncate">${escHtml(d.name)}</b>
+            <div class="text-[10px] text-slate-500">${escHtml(d.plate || 'Moto')} · Vence: <b>${expStr || 'Sin registrar'}</b></div>
+          </div>
+          <div class="shrink-0">${badge}</div>
+        </div>`;
+      }).join('')
+      : '<p class="text-slate-400">Sin conductores registrados para el semáforo de licencias.</p>';
+
+    if (licCounts) {
+      licCounts.innerHTML = `
+        <span class="badge bg-red-100 text-red-700">🔴 Vencidas: ${expCount}</span>
+        <span class="badge bg-amber-100 text-amber-900">🟡 ≤30d: ${soonCount}</span>
+        <span class="badge bg-emerald-100 text-emerald-800">🟢 Vigentes: ${okCount}</span>
+        ${noneCount ? `<span class="badge bg-slate-200 text-slate-700">⚪ Sin fecha: ${noneCount}</span>` : ''}
+      `;
+    }
+  }
 }
 
 function parseDaysLeft(str) {
   if (!str) return null;
-  let d = str.includes('/') ? new Date(str.split('/').reverse().join('-')) : new Date(str);
+  const iso = str.includes('/') ? str.split('/').reverse().join('-') : str;
+  const d = new Date(iso.length === 10 ? `${iso}T00:00:00` : iso);
   return isNaN(d.getTime()) ? null : Math.ceil((d - new Date()) / 86400000);
 }
 
@@ -2678,7 +2802,11 @@ const examTotal = rec.examTotal || 5;
     ? `<div><b>Correo:</b> ${rec.email || 'No registrado'}</div>
        <div><b>Moto:</b> ${rec.brandModel || 'N/A'} (${rec.year || '--'}) · <b>Color:</b> ${rec.color || '--'}</div>
        <div><b>Placa:</b> ${rec.plate} · <b>Chasis:</b> <span class="font-mono">${rec.chassisSerial || 'N/A'}</span></div>
-       <div><b>Experiencia:</b> ${rec.drivingYears || '--'} años</div>
+      <div><b>Experiencia:</b> ${rec.drivingYears || '--'} años</div>
+       <div class="flex items-center justify-between gap-2 pt-0.5">
+         <span><b>Vencimiento Licencia:</b> <b class="${(parseDaysLeft(rec.licenseExpiration) ?? 999) < 0 ? 'text-red-600' : 'text-slate-900'}">${rec.licenseExpiration || 'Sin fecha'}</b></span>
+         <button type="button" onclick="editDriverLicenseExp('${rec.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-bold text-[10px]">✏️ Fecha Lic.</button>
+       </div>
        <div class="mt-1.5 p-2 rounded-lg bg-white border border-slate-200">
          <div class="flex justify-between items-center">
            <b>Evaluación Vial:</b>
@@ -5254,10 +5382,10 @@ async function factoryResetSystem() {
 
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Eliminando todo...'; }
 
-  const collectionsToWipe = [
+ const collectionsToWipe = [
     'users', 'drivers', 'trips', 'recharges', 'payouts',
     'notifications', 'promotions', 'walletEvents', 'referrals',
-    'failedDrivers', 'adminAlerts', 'sosAlerts', 'registryIndex'
+    'failedDrivers', 'adminAlerts', 'sosAlerts', 'registryIndex', 'rcvOrders'
   ];
 
   let totalDeleted = 0;
@@ -5318,6 +5446,406 @@ async function factoryResetSystem() {
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '🗑️ Reinicio Total a Cero'; }
   }
+}
+// =========================================================
+// GESTIÓN ADMIN: VENCIMIENTO DE LICENCIA + VENTAS RCV
+// =========================================================
+async function editDriverLicenseExp(driverId) {
+  const d = (state.drivers || []).find(x => x.id === driverId);
+  if (!d) return;
+  const val = prompt(`Fecha de vencimiento de la Licencia de ${d.name} (formato AAAA-MM-DD, ej: 2028-05-20):`, d.licenseExpiration || '');
+  if (val === null) return;
+  const clean = val.trim();
+  if (clean && !/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+    return alert('Usa el formato AAAA-MM-DD (ejemplo: 2028-05-20).');
+  }
+  await saveDoc('drivers', d.id, { licenseExpiration: clean });
+  openFicha('driver', d.id, true);
+}
+
+function previewAdminRcvPrice() {
+  const price = Math.max(1, parseFloat(document.getElementById('adm-rcv-price')?.value) || 15);
+  const bcv = Number(state.settings.bcvRate || 52.50);
+  const half = +(price / 2).toFixed(2);
+  const el = document.getElementById('adm-rcv-price-preview');
+  if (el) el.textContent = `Bs. ${fmtVes(price * bcv)} · 2 cuotas de $${half.toFixed(2)} (Bs. ${fmtVes(half * bcv)} c/u)`;
+}
+
+async function toggleAdminRcvSales() {
+  const next = !state.settings.rcvSalesEnabled;
+  await saveDoc('settings', 'main', { rcvSalesEnabled: next });
+  alert(next ? '✅ Venta de RCV ACTIVADA. Ahora aparece a los usuarios encima de Recargas.' : '⏸️ Venta de RCV desactivada.');
+}
+
+async function saveAdminRcvSettings() {
+  const price = Math.max(1, parseFloat(document.getElementById('adm-rcv-price')?.value) || 15);
+  const note = (document.getElementById('adm-rcv-note')?.value || '').trim();
+  await saveDoc('settings', 'main', {
+    rcvPriceUsd: +price.toFixed(2),
+    rcvAgencyNote: note || 'Póliza RCV oficial emitida por nuestra agencia aliada y enviada en PDF a tu correo.'
+  });
+  alert(`✅ Precio de RCV guardado en $${price.toFixed(2)} USD (2 cuotas de $${(price / 2).toFixed(2)}).`);
+}
+
+const adminRcvRemChecked = new Set();
+
+function fmtAdminRcvDueBadge(dueMs) {
+  if (!dueMs) return '';
+  const diffMs = Number(dueMs) - Date.now();
+  const days = Math.ceil(diffMs / 86400000);
+  const dtStr = new Date(Number(dueMs)).toLocaleDateString('es-VE', { day: '2-digit', month: 'short', year: 'numeric' });
+  if (diffMs <= 0) return `<div class="text-[10px] font-black text-red-600 mt-0.5">📅 Vencida (${dtStr})</div>`;
+  if (diffMs <= 86400000) return `<div class="text-[10px] font-black text-red-600 mt-0.5">🔔 Vence mañana/hoy (${dtStr})</div>`;
+  return `<div class="text-[10px] font-bold text-amber-700 mt-0.5">📅 Vence ${dtStr} (en ${days}d)</div>`;
+}
+
+// Dispara automáticamente la notificación Push 1 día antes (<= 24h) si el Admin abre el panel
+function checkAdminRcvDueReminders(orders) {
+  const bcv = Number(state.settings.bcvRate || 52.50);
+  orders.forEach(o => {
+    if (o.status !== 'CUOTA_1_PAGADA' || !o.secondDueAt || o.reminder1DaySent || adminRcvRemChecked.has(o.id)) return;
+    if ((Number(o.secondDueAt) - Date.now()) <= 24 * 60 * 60 * 1000) {
+      adminRcvRemChecked.add(o.id);
+      adminSendRcvReminder(o.id, true);
+    }
+  });
+}
+
+async function adminSendRcvReminder(orderId, silent = false) {
+  const o = (state.rcvOrders || []).find(x => x.id === orderId);
+  if (!o) return;
+  const bcv = Number(state.settings.bcvRate || 52.50);
+  const rem = Number(o.remainingUsd || 0);
+  const dueStr = o.secondDueAt ? new Date(Number(o.secondDueAt)).toLocaleDateString('es-VE', { day: '2-digit', month: 'short', year: 'numeric' }) : 'mañana';
+  const pushId = `PUSH_RCV_REM_${o.id}`;
+
+  await saveDoc('rcvOrders', o.id, {
+    reminder1DaySent: true,
+    reminder1DaySentAt: new Date().toISOString()
+  });
+  await saveDoc('notifications', pushId, {
+    id: pushId,
+    target: 'ESPECIFICO',
+    targetPhone: String(o.userPhone || '').replace(/\D/g, ''),
+    type: 'ALERTA',
+    title: '📅 Recordatorio RCV: tu 2da cuota vence pronto',
+   body: `Hola ${o.userName}, recuerda cancelar la 2da cuota de tu Póliza RCV ($${rem.toFixed(2)} / Bs. ${fmtVes(rem * bcv)}) antes del ${dueStr} por Pago Móvil desde tu banco.`,
+    sentAt: new Date().toISOString(),
+    expireAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+  });
+  if (!silent) alert(`🔔 Notificación Push de recordatorio enviada a ${o.userName}.`);
+}
+
+function renderRcvAdminTab() {
+  const s = state.settings || {};
+  const bcv = Number(s.bcvRate || 52.50);
+  const enabled = !!s.rcvSalesEnabled;
+  const price = Number(s.rcvPriceUsd || 15.00);
+
+  const btnT = document.getElementById('btn-adm-toggle-rcv');
+  if (btnT) {
+    btnT.textContent = enabled ? '⏸️ Desactivar Venta RCV (ACTIVA)' : '✅ Activar Venta RCV en la App';
+    btnT.className = enabled
+      ? 'bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-xl text-xs font-black shadow shrink-0'
+      : 'bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-black shadow shrink-0';
+  }
+  const pIn = document.getElementById('adm-rcv-price');
+  const nIn = document.getElementById('adm-rcv-note');
+  if (pIn && document.activeElement !== pIn) pIn.value = price;
+  if (nIn && document.activeElement !== nIn) nIn.value = s.rcvAgencyNote || '';
+  previewAdminRcvPrice();
+
+  const orders = [...(state.rcvOrders || [])].sort((a, b) => {
+    const prio = {
+      VERIFICANDO_CUOTA_1: 0, VERIFICANDO_FULL: 0, VERIFICANDO_CUOTA_2: 0,
+      PAGADO_ESPERANDO_CORREO: 1, CUOTA_1_PAGADA: 2, ENVIADO_AL_CORREO: 3, RECHAZADO: 4
+    };
+    const diff = (prio[a.status] ?? 9) - (prio[b.status] ?? 9);
+    return diff !== 0 ? diff : new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+  });
+
+  checkAdminRcvDueReminders(orders);
+
+  const cVerify = orders.filter(o => ['VERIFICANDO_CUOTA_1', 'VERIFICANDO_FULL', 'VERIFICANDO_CUOTA_2'].includes(o.status)).length;
+  const cPart1  = orders.filter(o => o.status === 'CUOTA_1_PAGADA').length;
+  const cReady  = orders.filter(o => o.status === 'PAGADO_ESPERANDO_CORREO').length;
+  const cSent   = orders.filter(o => o.status === 'ENVIADO_AL_CORREO').length;
+
+  setBadge('badge-rcv', cVerify + cPart1 + cReady);
+  const setK = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setK('rcv-kpi-verify', cVerify);
+  setK('rcv-kpi-part1', cPart1);
+  setK('rcv-kpi-ready', cReady);
+  setK('rcv-kpi-sent', cSent);
+
+  const tbody = document.getElementById('table-rcv-orders');
+  if (!tbody) return;
+  const pg = paginateList(orders, 'rcvOrders');
+
+  tbody.innerHTML = pg.slice.length ? pg.slice.map(o => {
+    const bcvDay = Number(o.bcvUsed || bcv);
+    const rem = Number(o.remainingUsd || 0);
+    const paid = Number(o.paidUsd || 0);
+    const isVerifyingBank = ['VERIFICANDO_CUOTA_1', 'VERIFICANDO_FULL', 'VERIFICANDO_CUOTA_2'].includes(o.status);
+
+    const stMap = {
+      VERIFICANDO_CUOTA_1: '<span class="badge bg-red-600 text-white animate-pulse">🏦 VERIFICAR BANCO (1/2)</span>',
+      VERIFICANDO_FULL: '<span class="badge bg-red-600 text-white animate-pulse">🏦 VERIFICAR BANCO (100%)</span>',
+      VERIFICANDO_CUOTA_2: '<span class="badge bg-red-600 text-white animate-pulse">🏦 VERIFICAR 2DA CUOTA</span>',
+      CUOTA_1_PAGADA: '<span class="badge bg-amber-100 text-amber-900">✂️ CUOTA 1/2 PAGADA</span>',
+      PAGADO_ESPERANDO_CORREO: '<span class="badge bg-sky-100 text-sky-800">⏳ 100% PAGADO · ENVIAR</span>',
+      ENVIADO_AL_CORREO: '<span class="badge bg-emerald-100 text-emerald-800">📧 ENVIADO AL CORREO</span>',
+      RECHAZADO: '<span class="badge bg-red-100 text-red-700">✕ RECHAZADA</span>'
+    };
+    const stHtml = stMap[o.status] || statusBadge(o.status);
+
+    // Bloques de Referencia y Comprobante Bancario (1ra o 2da cuota)
+    let bankInfoHtml = '';
+    if (o.bankRef1) {
+      bankInfoHtml += `<div class="mt-1 p-1.5 rounded-lg bg-slate-900 text-white text-[10px] space-y-0.5">
+        <div class="flex items-center justify-between gap-1">
+          <span>🏦 Ref 1: <b class="text-amber-300 font-mono">${escHtml(o.bankRef1)}</b></span>
+          <button type="button" onclick="copyAdminText('${escHtml(o.bankRef1)}')" class="bg-amber-400 text-slate-950 px-1.5 rounded font-black text-[9px]">Copiar</button>
+        </div>
+        ${o.bankProof1 ? `<button type="button" onclick="openImg('${o.bankProof1}', 'Comprobante Banco RCV Ref: ${escHtml(o.bankRef1)}')" class="text-sky-300 underline font-bold">🖼️ Ver Comprobante Pago 1</button>` : ''}
+      </div>`;
+    }
+    if (o.bankRef2) {
+      bankInfoHtml += `<div class="mt-1 p-1.5 rounded-lg bg-slate-900 text-white text-[10px] space-y-0.5">
+        <div class="flex items-center justify-between gap-1">
+          <span>🏦 Ref 2: <b class="text-emerald-300 font-mono">${escHtml(o.bankRef2)}</b></span>
+          <button type="button" onclick="copyAdminText('${escHtml(o.bankRef2)}')" class="bg-emerald-400 text-slate-950 px-1.5 rounded font-black text-[9px]">Copiar</button>
+        </div>
+        ${o.bankProof2 ? `<button type="button" onclick="openImg('${o.bankProof2}', 'Comprobante 2da Cuota RCV Ref: ${escHtml(o.bankRef2)}')" class="text-sky-300 underline font-bold">🖼️ Ver Comprobante Pago 2</button>` : ''}
+      </div>`;
+    }
+
+    const dt = o.createdAt ? new Date(o.createdAt).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' }) : '--';
+    return `<tr class="${isVerifyingBank ? 'bg-red-50/50' : (o.status === 'PAGADO_ESPERANDO_CORREO' ? 'bg-sky-50/50' : 'hover:bg-slate-50')}">
+      <td class="p-3">
+        <span class="badge ${o.userRole === 'driver' ? 'bg-slate-900 text-amber-300' : 'bg-sky-100 text-sky-800'} mr-1">${o.userRole === 'driver' ? 'MOTO' : 'CLI'}</span>
+        <b>${escHtml(o.userName)}</b>
+        <div class="text-[10px] text-slate-500">${escHtml(o.userCedula || '--')} · ${escHtml(o.userPhone || '--')}</div>
+        <div class="text-[11px] font-bold text-sky-700 mt-0.5 flex items-center gap-1.5 flex-wrap">
+          <span>📧 ${escHtml(o.userEmail || '--')}</span>
+          ${o.userEmail ? `<button type="button" onclick="copyAdminText('${escHtml(o.userEmail)}')" class="bg-sky-100 text-sky-900 px-1.5 py-0.5 rounded text-[9px] font-extrabold">Copiar</button>` : ''}
+        </div>
+        <div class="text-[10px] text-slate-400">${dt}</div>
+      </td>
+      <td class="p-3 space-y-1">
+        <b>${escHtml(o.vehicleType || 'Vehículo')}</b> ${o.vehiclePlate ? `· <span class="font-mono font-bold">${escHtml(o.vehiclePlate)}</span>` : ''}
+        <div>
+          ${o.carnetPhoto
+            ? `<button type="button" onclick="openImg('${o.carnetPhoto}', 'Carnet Circulación RCV — ${escHtml(o.userName)}')" class="text-sky-600 underline font-bold text-[11px]">🪪 Ver Carnet Circulación</button>`
+            : '<span class="text-red-500">Sin carnet</span>'}
+        </div>
+        ${o.policyNumber ? `<div class="text-[10px] text-emerald-700 font-bold">Póliza: ${escHtml(o.policyNumber)}</div>` : ''}
+      </td>
+      <td class="p-3 min-w-[180px]">
+        <div class="text-[10px] font-bold text-slate-500">${o.paymentSource === 'BANCO' ? '🏦 Pago Móvil / Banco' : '💳 Saldo Baratazo'} · ${o.paymentPlan === 'FULL' ? '100%' : '2 Cuotas (15d)'}</div>
+        <div class="text-emerald-700 font-extrabold">Pagado: $${paid.toFixed(2)} <span class="font-normal text-slate-500">(Bs. ${fmtVes(paid * bcvDay)})</span></div>
+        ${rem > 0 ? `<div class="text-amber-700 font-extrabold">Resta: $${rem.toFixed(2)} <span class="font-normal">(Bs. ${fmtVes(rem * bcvDay)})</span></div>` : ''}
+        ${o.status === 'CUOTA_1_PAGADA' ? fmtAdminRcvDueBadge(o.secondDueAt) : ''}
+        ${bankInfoHtml}
+      </td>
+      <td class="p-3">${stHtml}${o.reminder1DaySent ? '<div class="text-[9px] text-emerald-700 font-bold mt-1">🔔 Recordatorio enviado</div>' : ''}</td>
+      <td class="p-3 text-right">
+        <div class="flex flex-wrap justify-end gap-1">
+          ${isVerifyingBank
+            ? `<button type="button" onclick="adminApproveRcvBankPayment('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-extrabold text-[11px]">✓ Aprobar Banco</button>
+               <button type="button" onclick="adminRejectRcvBankPayment('${o.id}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded-lg font-bold text-[11px]">✕ Rechazar</button>`
+            : ''}
+          ${o.status === 'CUOTA_1_PAGADA' && rem > 0
+            ? `<button type="button" onclick="adminSendRcvReminder('${o.id}', false)" class="bg-sky-100 hover:bg-sky-200 text-sky-900 px-2 py-1.5 rounded-lg font-bold text-[11px]">🔔 Recordar</button>
+               <button type="button" onclick="adminChargeSecondRcv('${o.id}')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-2.5 py-1.5 rounded-lg font-extrabold text-[11px]">💳 Cobrar 2da ($${rem.toFixed(2)})</button>`
+            : ''}
+          ${['CUOTA_1_PAGADA', 'PAGADO_ESPERANDO_CORREO'].includes(o.status)
+            ? `<button type="button" onclick="adminMarkRcvSent('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-extrabold text-[11px]">📧 Marcar Enviado</button>
+               <button type="button" onclick="adminRejectRcv('${o.id}')" class="bg-red-100 hover:bg-red-200 text-red-700 px-2 py-1.5 rounded-lg font-bold text-[11px]">Rechazar</button>`
+            : (!isVerifyingBank ? `<button type="button" onclick="openFicha('${o.userRole || 'user'}','${o.userId}')" class="bg-slate-900 text-amber-300 px-2.5 py-1.5 rounded-lg font-bold text-[11px]">Ver Ficha</button>` : '')}
+        </div>
+      </td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Sin solicitudes de pólizas RCV todavía.</td></tr>';
+
+  renderPaginationBar('table-rcv-orders', 'rcvOrders', pg.total);
+}
+
+async function adminApproveRcvBankPayment(orderId) {
+  const o = (state.rcvOrders || []).find(x => x.id === orderId);
+  if (!o) return;
+  const nowMs = Date.now();
+  let patch = {};
+  let pushTitle = '✅ Pago Bancario RCV Aprobado';
+  let pushBody = '';
+
+  if (o.status === 'VERIFICANDO_CUOTA_1') {
+    const dueMs = nowMs + (15 * 24 * 60 * 60 * 1000);
+    const dueStr = new Date(dueMs).toLocaleDateString('es-VE', { day: '2-digit', month: 'short', year: 'numeric' });
+    const c1 = Number(o.installment1Usd || (Number(o.totalUsd || 15) / 2));
+    const c2 = +(Number(o.totalUsd || 15) - c1).toFixed(2);
+    patch = {
+      status: 'CUOTA_1_PAGADA',
+      paidUsd: c1,
+      remainingUsd: c2,
+      installmentsPaid: 1,
+      firstPaidAt: new Date(nowMs).toISOString(),
+      secondDueAt: dueMs,
+      secondDueDateIso: new Date(dueMs).toISOString(),
+      reminder1DaySent: false
+    };
+    pushBody = `Aprobamos tu 1ra cuota RCV ($${c1.toFixed(2)} · Ref ${o.bankRef1}). Tu 2da cuota de $${c2.toFixed(2)} vence el ${dueStr} (en 15 días). Tu RCV será enviado a tu correo o WhatsApp en un lapso no mayor a 48 horas. ¡Mantente atento!`;
+  } else if (o.status === 'VERIFICANDO_FULL') {
+    patch = {
+      status: 'PAGADO_ESPERANDO_CORREO',
+      paidUsd: Number(o.totalUsd || 0),
+      remainingUsd: 0,
+      installmentsPaid: 1,
+      firstPaidAt: new Date(nowMs).toISOString()
+    };
+    pushBody = `Aprobamos tu pago completo RCV ($${Number(o.totalUsd || 0).toFixed(2)} · Ref ${o.bankRef1}). Tu RCV será enviado a tu correo o WhatsApp en un lapso no mayor a 48 horas. ¡Mantente atento!`;
+  } else if (o.status === 'VERIFICANDO_CUOTA_2') {
+    patch = {
+      status: 'PAGADO_ESPERANDO_CORREO',
+      paidUsd: Number(o.totalUsd || 0),
+      remainingUsd: 0,
+      installmentsPaid: 2,
+      secondInstallmentPaidAt: new Date(nowMs).toISOString()
+    };
+    pushBody = `Aprobamos tu 2da cuota RCV (Ref ${o.bankRef2}). Tu RCV será enviado a tu correo o WhatsApp en un lapso no mayor a 48 horas. ¡Mantente atento!`;
+  } else return;
+
+  if (!confirm(`¿Confirmas que verificaste la referencia bancaria de ${o.userName} y deseas aprobar este pago RCV?`)) return;
+  await saveDoc('rcvOrders', o.id, patch);
+
+  const pushId = `PUSH_RCV_OK_${Date.now()}`;
+  await saveDoc('notifications', pushId, {
+    id: pushId,
+    target: 'ESPECIFICO',
+    targetPhone: String(o.userPhone || '').replace(/\D/g, ''),
+    type: 'INFO',
+    title: pushTitle,
+    body: pushBody,
+    sentAt: new Date().toISOString(),
+    expireAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+  });
+
+  AdminAudio.playUniqueNotificationTone();
+  alert('✅ Pago bancario RCV aprobado y notificado al usuario.');
+}
+
+async function adminRejectRcvBankPayment(orderId) {
+  const o = (state.rcvOrders || []).find(x => x.id === orderId);
+  if (!o) return;
+  const isSecond = o.status === 'VERIFICANDO_CUOTA_2';
+  const msg = isSecond
+    ? `¿Rechazar el comprobante de la 2da cuota (Ref: ${o.bankRef2}) de ${o.userName}?\n\nLa solicitud volverá a "Cuota 1/2 Pagada" para que suba una referencia válida.`
+    : `¿Rechazar el comprobante bancario (Ref: ${o.bankRef1}) de ${o.userName}?`;
+  if (!confirm(msg)) return;
+
+  if (isSecond) {
+    await saveDoc('rcvOrders', o.id, {
+      status: 'CUOTA_1_PAGADA',
+      bankRef2: '',
+      bankProof2: ''
+    });
+  } else {
+    await saveDoc('rcvOrders', o.id, {
+      status: 'RECHAZADO',
+      rejectedAt: new Date().toISOString()
+    });
+  }
+
+  const pushId = `PUSH_RCV_REJ_${Date.now()}`;
+  await saveDoc('notifications', pushId, {
+    id: pushId,
+    target: 'ESPECIFICO',
+    targetPhone: String(o.userPhone || '').replace(/\D/g, ''),
+    type: 'ALERTA',
+    title: '❌ Comprobante bancario RCV rechazado',
+    body: isSecond
+      ? `No pudimos validar tu referencia de la 2da cuota RCV. Revisa los datos e intenta enviarla nuevamente.`
+      : `No pudimos validar tu comprobante bancario de RCV. Verifica tu referencia o escribe a Soporte.`,
+    sentAt: new Date().toISOString(),
+    expireAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+  });
+  alert('✅ Comprobante bancario rechazado y usuario notificado.');
+}
+
+async function adminChargeSecondRcv(orderId) {
+  const o = (state.rcvOrders || []).find(x => x.id === orderId);
+  if (!o || o.status !== 'CUOTA_1_PAGADA') return;
+  const col = o.userRole === 'driver' ? 'drivers' : 'users';
+  const balField = o.userRole === 'driver' ? 'dailyEarningsUsd' : 'balanceUsd';
+  const rec = (state[col] || []).find(x => x.id === o.userId);
+  const rem = Number(o.remainingUsd || 0);
+  const curBal = Number(rec?.[balField] || 0);
+
+  if (rec && curBal >= rem) {
+    if (!confirm(`¿Descontar la 2da cuota de $${rem.toFixed(2)} del saldo actual de ${o.userName} ($${curBal.toFixed(2)} disponibles)?`)) return;
+    await saveDoc(col, rec.id, { [balField]: +(curBal - rem).toFixed(2) });
+  } else {
+    if (!confirm(`${o.userName} tiene $${curBal.toFixed(2)} en saldo (faltan $${rem.toFixed(2)}).\n\n¿Marcar la 2da cuota como pagada igualmente (ej. pagó por fuera)?`)) return;
+  }
+
+  await saveDoc('rcvOrders', o.id, {
+    paidUsd: Number(o.totalUsd || (Number(o.paidUsd || 0) + rem)),
+    remainingUsd: 0,
+    installmentsPaid: 2,
+    status: 'PAGADO_ESPERANDO_CORREO',
+    secondInstallmentPaidAt: new Date().toISOString()
+  });
+  AdminAudio.playUniqueNotificationTone();
+  alert('✅ 2da cuota registrada. La póliza quedó 100% pagada y lista para envío.');
+}
+
+async function adminMarkRcvSent(orderId) {
+  const o = (state.rcvOrders || []).find(x => x.id === orderId);
+  if (!o) return;
+  const policyNum = prompt(`Confirmar envío de Póliza RCV al correo ${o.userEmail}.\nIngresa el N° de Póliza (opcional):`, o.policyNumber || '');
+  if (policyNum === null) return;
+
+  await saveDoc('rcvOrders', o.id, {
+    status: 'ENVIADO_AL_CORREO',
+    policyNumber: policyNum.trim(),
+    sentToEmailAt: new Date().toISOString()
+  });
+
+  const pushId = `PUSH_RCV_${Date.now()}`;
+  await saveDoc('notifications', pushId, {
+    id: pushId,
+    target: 'ESPECIFICO',
+    targetPhone: String(o.userPhone || '').replace(/\D/g, ''),
+    type: 'INFO',
+    title: '📧 ¡Tu Póliza RCV fue enviada al correo!',
+    body: `Ya enviamos tu póliza RCV (${o.vehicleType}${o.vehiclePlate ? ` ${o.vehiclePlate}` : ''})${policyNum.trim() ? ` N° ${policyNum.trim()}` : ''} a ${o.userEmail}. Revisa también Spam.`,
+    sentAt: new Date().toISOString(),
+    expireAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+  });
+
+  alert(`✅ Póliza marcada como enviada a ${o.userEmail} y notificación enviada al usuario.`);
+}
+
+async function adminRejectRcv(orderId) {
+  const o = (state.rcvOrders || []).find(x => x.id === orderId);
+  if (!o) return;
+  const saldoPaid = Number(o.paidViaSaldoUsd ?? (o.paymentSource === 'SALDO' ? (o.paidUsd || 0) : 0));
+  const confirmTxt = saldoPaid > 0
+    ? `¿Rechazar solicitud RCV de ${o.userName} y reembolsar $${saldoPaid.toFixed(2)} USD descontados de su saldo?`
+    : `¿Rechazar solicitud RCV de ${o.userName}? (Pagado vía banco: gestiona devolución directa si aplica).`;
+  if (!confirm(confirmTxt)) return;
+
+  const col = o.userRole === 'driver' ? 'drivers' : 'users';
+  const balField = o.userRole === 'driver' ? 'dailyEarningsUsd' : 'balanceUsd';
+  const rec = (state[col] || []).find(x => x.id === o.userId);
+  if (rec && saldoPaid > 0) {
+    await saveDoc(col, rec.id, { [balField]: +(Number(rec[balField] || 0) + saldoPaid).toFixed(2) });
+  }
+  await saveDoc('rcvOrders', o.id, {
+    status: 'RECHAZADO',
+    rejectedAt: new Date().toISOString()
+  });
+  alert(saldoPaid > 0 ? `✅ Solicitud rechazada y $${saldoPaid.toFixed(2)} reembolsados al saldo.` : '✅ Solicitud RCV rechazada.');
 }
 </script>
 </body>
